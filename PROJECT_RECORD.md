@@ -774,7 +774,7 @@ the source upload. Saved raw output/data evidence remains local; its historical
 links and point-in-time findings are preserved. Source-document links are made
 portable where the target is included.
 
-**Verification/result:** source preparation is in progress. The initial
+**Verification/result:** source publication completed. The initial
 234-file candidate set is 2,225,771 bytes; the credential-pattern scan found no
 matches and no model/database/photo/video/embedding/executable files were
 selected. The retained SG4 ZIP was inspected and contains 14 source/config/schema/
@@ -787,10 +787,14 @@ conditions. The first module-branch document rewrite did not recognize an
 angle-bracket Windows path containing spaces; its link parser was corrected.
 Final local branch checks passed for all five branches: 43/27/30/31/14 module
 files respectively, zero files from other modules, and identical non-Markdown
-module source/test blobs to the integrated snapshot. The final link classification
-is 157 included-source targets plus 128 existing local evidence targets, with zero
-missing targets. The source snapshot contains 234 files before adding the audit
-report itself. Remote push verification is pending and is recorded in the
+module source/test blobs to the integrated snapshot. After adding the audit
+links, the classification is 159 included-source targets plus 128 existing local
+evidence targets, with zero missing targets. The integrated source contains 235
+files including the audit report. An atomic push published `main` and all five
+module branches; a subsequent `git ls-remote --heads` check matched all six remote
+hashes to their local commits. The initial integrated upload commit is
+`5b4e79a`; the existing two-commit remote history remains its ancestor. Exact
+initial verified references, file/path/equivalence checks and limitations are in the
 [upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json). **Zero model/camera/Jetson frames or
 accuracy tests were run** for this source publication task.
 
@@ -827,7 +831,7 @@ The rejected portrait-test preference is persisted in
 | 2026-10-06 | SG4 stability alternative and app comparison | Preserved legacy/source/binary snapshot; added Observation tracker, jitter/gap recovery, current-box overlays and identity freshness guard. R13 records final suites, 805-frame recorded proxies, 32 jitter/crossing seeds each, mixed MOT outcomes, 580 real five-stage video frames, 3,000-frame soak and UI verification. Fresh external webcam could not open and remains unverified. |
 | 2026-10-06 | Retired portrait demo and started user testing server | Persisted no-future-Amina/Lena-demo-test preference; saved webcam/YuNet/Observation selection, launched localhost app and verified HTTP readiness. Zero camera/model frames tested; real camera and enrollment validation remain pending. [Evidence](H:/CV_Project/integration/output/server_launch_2026_10_06/report.json). |
 | 2026-10-06 | Fixed room-camera recognition gating | R14: enrollment valid but all 166 faces blocked by SG2 blur. Added optional camera-tolerant quality (30), kept Standard (80), froze session settings and exposed scores. Paired JPEG matched 0.7426; later user live run yielded 292 known observations and one Present student, without classroom accuracy ground truth. 42 selected app checks/build/desktop-mobile UI passed; fresh 20-frame diagnostic had zero detections. Two supplied files are one distinct photo. Server remains running. |
-| 2026-10-07 | Prepare GitHub source and five module-only branches | Preserve the original remote history/interface README; add source/data exclusions and a branch guide. Five isolated module trees pass source/test equivalence and path checks; credential-pattern and excluded-artifact scans have zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); remote publication/ref verification pending; no model/hardware benchmarks rerun. |
+| 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their
