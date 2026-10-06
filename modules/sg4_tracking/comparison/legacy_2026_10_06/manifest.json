@@ -1,0 +1,7 @@
+{
+  "date": "2026-10-06",
+  "binary": "H:\\CV_Project\\benchmarks\\bin\\attendance_tracker_2026_10_06_legacy.exe",
+  "binary_sha256": "7694f3e06cc4d3618c3bff164f311aace81087ec334b56f7e8fcefff71937031",
+  "source_sha256": "a1775297604f774e6d496b90dd74c91a7ccc04c6778934283e40e1a37f72ed32",
+  "reason": "Preserve pre-change tracker and defaults for comparison"
+}

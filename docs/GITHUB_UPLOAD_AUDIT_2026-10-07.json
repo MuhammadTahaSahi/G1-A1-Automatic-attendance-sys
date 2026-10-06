@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-07",
+  "scope": "SG1-SG5 source upload; zero new model/camera/Jetson tests",
+  "repository": "https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys",
+  "git_version": "git version 2.53.0.windows.2",
+  "original_remote_main": "f2f237b3473feacde895e151df304feb6e1ed362",
+  "source_snapshot": {
+    "file_count": 235,
+    "git_blob_bytes": 2231966,
+    "module_file_counts": {
+      "modules/sg1_face_detection": 43,
+      "modules/sg2_face_quality": 27,
+      "modules/sg3_face_recognition": 30,
+      "modules/sg4_tracking": 31,
+      "modules/sg5_attendance": 14
+    },
+    "credential_pattern_matches": [],
+    "excluded_artifact_matches": [],
+    "files_at_or_above_100MiB": [],
+    "original_readme_byte_equal": true,
+    "original_readme_sha256": "3968986117e9aba8a8e27c8d06bb69aa8c1aed151cc451b369bb1a1b77c8cb25",
+    "included_source_document_links": 159,
+    "existing_local_evidence_links": 128,
+    "external_or_anchor_links": 87,
+    "missing_document_targets": 0,
+    "credential_scan_limitation": "Pattern scan, not a guarantee; selected paths additionally inspected."
+  },
+  "module_branches": {
+    "sg1-face-detection": {
+      "head": "72d2e31760aa1599c92d2ad9b64313eeff73d6b8",
+      "module": "modules/sg1_face_detection",
+      "total_files": 50,
+      "module_files": 43,
+      "other_module_files": 0,
+      "production_and_test_blob_equivalence": true,
+      "cross_module_link_redirect_documents": [
+        "PROJECT_RECORD.md",
+        "modules/sg1_face_detection/README.md",
+        "modules/sg1_face_detection/docs/user_video_testing_2026-10-04.md"
+      ]
+    },
+    "sg2-face-quality": {
+      "head": "f5b1380749231937e9bad19ae8e9102eda7c4db4",
+      "module": "modules/sg2_face_quality",
+      "total_files": 34,
+      "module_files": 27,
+      "other_module_files": 0,
+      "production_and_test_blob_equivalence": true,
+      "cross_module_link_redirect_documents": [
+        "PROJECT_RECORD.md",
+        "modules/sg2_face_quality/README.md",
+        "modules/sg2_face_quality/docs/interface.md",
+        "modules/sg2_face_quality/docs/verification.md"
+      ]
+    },
+    "sg3-face-recognition": {
+      "head": "eb3fb4a6d1cb776f026f4cc831f7e6e5c3dc9f24",
+      "module": "modules/sg3_face_recognition",
+      "total_files": 37,
+      "module_files": 30,
+      "other_module_files": 0,
+      "production_and_test_blob_equivalence": true,
+      "cross_module_link_redirect_documents": [
+        "PROJECT_RECORD.md",
+        "modules/sg3_face_recognition/README.md",
+        "modules/sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md"
+      ]
+    },
+    "sg4-tracking": {
+      "head": "5a1b0214bbf8d4bd9081fe62dc8a27de3e20744e",
+      "module": "modules/sg4_tracking",
+      "total_files": 39,
+      "module_files": 31,
+      "other_module_files": 0,
+      "production_and_test_blob_equivalence": true,
+      "cross_module_link_redirect_documents": [
+        "PROJECT_RECORD.md",
+        "modules/sg4_tracking/README.md"
+      ]
+    },
+    "sg5-attendance": {
+      "head": "12e5451474a90359879b0264e66db06892bbb189",
+      "module": "modules/sg5_attendance",
+      "total_files": 21,
+      "module_files": 14,
+      "other_module_files": 0,
+      "production_and_test_blob_equivalence": true,
+      "cross_module_link_redirect_documents": [
+        "PROJECT_RECORD.md",
+        "modules/sg5_attendance/README.md"
+      ]
+    }
+  },
+  "publication": {
+    "status": "prepared_not_pushed"
+  },
+  "whitespace": {
+    "initial_result": "Existing blank lines at EOF and original README trailing spaces reported",
+    "publication_check": "Passed with blank-at-eof disabled and verbatim ORIGINAL_INTERFACE.md excluded"
+  },
+  "limitations": [
+    "Ignored raw reports, datasets, model weights, private enrollment and runtime state remain local",
+    "Fresh checkout requires dependencies/models/native and frontend builds",
+    "Module-only branches need main for cross-stage tests; SG6 not implemented",
+    "No new accuracy or Jetson runtime validation"
+  ]
+}

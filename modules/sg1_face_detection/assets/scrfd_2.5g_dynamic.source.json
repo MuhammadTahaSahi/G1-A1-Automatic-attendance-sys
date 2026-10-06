@@ -1,0 +1,6 @@
+{
+  "parent_sha256": "041f73f47371333d1d17a6fee6c8ab4e6aecabefe398ff32cca4e2d5eaee0af9",
+  "sha256": "bf228ee587ee4ef9aa183801878d9aa72b6549dfaf740372c209afed2ae0db81",
+  "transformation": "Only first-axis output metadata changed to symbolic anchor counts; neural weights unchanged",
+  "bytes": 3292168
+}
