@@ -92,7 +92,36 @@
     }
   },
   "publication": {
-    "status": "prepared_not_pushed"
+    "status": "pushed_and_remote_refs_verified",
+    "method": "git push --atomic --set-upstream origin main and SG1-SG5 branches",
+    "verification_method": "git ls-remote --heads origin, compared with each local ref",
+    "initial_verified_refs": {
+      "main": {
+        "local": "5b4e79a2f0394a23315aaca5de1776c01ec04829",
+        "remote": "5b4e79a2f0394a23315aaca5de1776c01ec04829"
+      },
+      "sg1-face-detection": {
+        "local": "72d2e31760aa1599c92d2ad9b64313eeff73d6b8",
+        "remote": "72d2e31760aa1599c92d2ad9b64313eeff73d6b8"
+      },
+      "sg2-face-quality": {
+        "local": "f5b1380749231937e9bad19ae8e9102eda7c4db4",
+        "remote": "f5b1380749231937e9bad19ae8e9102eda7c4db4"
+      },
+      "sg3-face-recognition": {
+        "local": "eb3fb4a6d1cb776f026f4cc831f7e6e5c3dc9f24",
+        "remote": "eb3fb4a6d1cb776f026f4cc831f7e6e5c3dc9f24"
+      },
+      "sg4-tracking": {
+        "local": "5a1b0214bbf8d4bd9081fe62dc8a27de3e20744e",
+        "remote": "5a1b0214bbf8d4bd9081fe62dc8a27de3e20744e"
+      },
+      "sg5-attendance": {
+        "local": "12e5451474a90359879b0264e66db06892bbb189",
+        "remote": "12e5451474a90359879b0264e66db06892bbb189"
+      }
+    },
+    "note": "This audit records the initial source publication. A following documentation commit records the completed result."
   },
   "whitespace": {
     "initial_result": "Existing blank lines at EOF and original README trailing spaces reported",
@@ -103,5 +132,23 @@
     "Fresh checkout requires dependencies/models/native and frontend builds",
     "Module-only branches need main for cross-stage tests; SG6 not implemented",
     "No new accuracy or Jetson runtime validation"
+  ],
+  "source_zip_inspection": {
+    "path": "modules/sg4_tracking/comparison/legacy_2026_10_06/source.zip",
+    "members": 14,
+    "scope": "source/config/schema/tests only",
+    "credential_pattern_matches": 0
+  },
+  "failed_attempts_and_fixes": [
+    {
+      "attempt": "Initial whitespace check",
+      "result": "Existing blank lines at EOF and original interface README trailing spaces",
+      "fix": "Preserve source and verbatim history; exclude those historical formatting conditions from the publication check"
+    },
+    {
+      "attempt": "First module-branch documentation rewrite",
+      "result": "Angle-bracket Windows path containing spaces was not recognized",
+      "fix": "Strip Markdown angle brackets before path classification; repeat branch generation and validation successfully"
+    }
   ]
 }
