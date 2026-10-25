@@ -121,3 +121,14 @@ For a real classroom deployment, enrollment data, quality/pose calibration, reco
 The workspace [audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) exercises the independent modules and their real process handoffs. Regression fixes now recover strongly matching, motion-compatible disjoint boxes after an occlusion, initialize disjoint motion at low capture FPS and let unobserved tracks yield full capacity to fresh detections. Identity voting and the version-1 output contract are preserved. Eight additional C++ cases cover recovery gating, low-FPS initialization and capacity eviction.
 
 Embeddings are normalized once per frame; incompatible appearance is rejected before the motion solve. Queue high-water marks are now 16 messages per peer for bounded deployment pressure. Use `benchmark --faces 60 --benchmark-frames 200 --appearance-dim 512 --crowded 1` for a denser workload. See [design and tuning](docs/design.md) for these changes and capacity limits.
+
+## Optional re-entry memory — 25 October 2026
+
+A student who is absent longer than the maximum track age normally returns on a fresh track and must collect five new recognition votes. Re-entry memory keeps a bounded record of each expired track's confirmed identity evidence and appearance template. A returning face that matches strongly by appearance gets that evidence back once one fresh reliable recognition agrees. The track ID still changes, and the wire contract is unchanged. It is off by default; enable it with:
+
+```powershell
+..\..\build\attendance_tracker.exe replay --input output\mock.jsonl --output output\tracks.jsonl --config config\observation_reentry.json
+python tools\reentry_experiment.py
+```
+
+In the [controlled experiment](docs/reentry_experiment.md), median return latency fell from 1,600 to 300 ms when recognition ran on every third frame. In the look-alike case, where recognition itself was wrong, memory lengthened the wrong confirmation from 6 to 30 frames. See [the mechanism and safeguards](docs/design.md#re-entry-memory-optional-added-25-october-2026) and the [verification](docs/verification.md#re-entry-memory--25-october-2026). This is synthetic evidence; real-video validation is pending.

@@ -219,7 +219,17 @@ tracks yield full-capacity slots to new detections; appearance is normalized onc
 per frame; queues are bounded to 16 messages per peer. MOT/KITTI testing led to
 box-height-aware initial/process/measurement covariance above a 64px reference.
 
-**Limits:** no persistent reidentification after an expired track; strong
+**25 October update — optional re-entry memory:** an expired track's confirmed
+identity evidence and appearance template can be restored to a returning face's
+new track. This requires a strong appearance match and one fresh reliable
+recognition that agrees, and it supplies at most four votes. It is off by default
+and output with it off is identical to before. Track IDs are still never reused.
+Controlled synthetic results and the look-alike failure case are in
+[the experiment](modules/sg4_tracking/docs/reentry_experiment.md); see the
+25 October history entry below.
+
+**Limits:** no general persistent reidentification after an expired track (the
+optional memory is bounded, opt-in and synthetic-tested only); strong
 acceleration can fragment this constant-velocity model; body-box benchmarks do
 not establish classroom face-tracking accuracy. Cached identity confidence is
 vote agreement. [Algorithm/configuration](modules/sg4_tracking/docs/design.md),
@@ -655,7 +665,7 @@ creating it did not rerun model, hardware or performance tests.
 | SG2 unit/process/math tests | Original crop math, projected pose/alignment, RGB/CHW normalization, score independence, expiry and ownership | 23 tests passed at build; later 25 after blur change; 50/50 controlled decisions correct: ten good accepted, ten each blurred/dark/bright/pixelated rejected | [SG2 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg2_face_quality/docs/verification.md) |
 | SG3 unit/model/gallery tests | SQLite lifecycle, centroids, ambiguity/thresholds, profile mismatch, batching/equivalence, metadata, leases, mock blocking, independent wheel/replay and real SG4 handoff | 28 tests passed; actual two-known/four-unknown demo probes behaved correctly, but were too small/correlated to estimate real accuracy | [SG3 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md) |
 | SG1→SG2→SG3→SG4 live-lease runs | Ordered boxes/quality, real models, two-second tensor leases, unique student ownership | Known demo 45 frames/90 known observations; street 100 frames/344 inferred unknown; classroom 257 frames/10 unknown; final tensor expiries zero after optimization | [Four-process verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md) |
-| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](modules/sg4_tracking/docs/verification.md), [audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
+| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; 44 at the 6 October stability change; 51 with re-entry memory (25 October, separate GCC 13.2 build); Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](modules/sg4_tracking/docs/verification.md), [audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
 | Seeded SG4 crossings/occlusions | 32 seeds, shuffled boxes, jitter/acceleration/timestamps, gaps, unknown/weak/wrong recognition | 7,680 frames; 44,916 scored observations had zero switches/wrong or missed confirmations after warmup; 556 ambiguous observations excluded; ideal signatures, not measured biometrics | [Audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
 | SG4 recovery/capacity/fault/load groups | Low-FPS startup, disjoint recovery, reentry, empty input, capacity eviction, 16 malformed-wire mutations, 3,000 frames/30 faces/512-value soak | All 41 groups passed after three original regressions were fixed; soak RSS ≈6.6MiB, no sustained growth beyond allowance | [Final groups](H:/CV_Project/integration/output/audit_2026-10-04/tracking_after/summary.json) |
 | Real-model boundary faults | 19 expired/missing/invalid source/tensor/profile/mock/gallery cases | All passed; skipped input remained null, malformed input errored; outputs safely consumed by native SG4 | [Boundary report](H:/CV_Project/integration/output/audit_2026-10-04/boundaries/summary.json) |
@@ -747,6 +757,70 @@ JetPack/TensorRT versions, rather than estimating deployment FPS from Windows.
 
 ## 8. Update history and rule for future entries
 
+### SG4 optional re-entry memory — 25 October 2026
+
+**SG4 / purpose:** a student absent longer than the maximum track age returned
+with no identity evidence. They needed five new supporting votes, which takes
+seconds when recognition is sparse. The user requested SG4 work for the mid
+evaluation on the `sg4-tracking` branch.
+
+**Implementation/configuration:** expired or evicted established tracks with an
+appearance template keep their confirmed identity evidence: the current identity,
+or evidence the observation profile released only for staleness. Memory holds one
+record per student, bounded by `max_reentry_records` (64) and `reentry_window_ms`.
+An unidentified track is compared on its first three frames with a fresh
+embedding. It must start after the record's last observation and have cosine
+distance ≤ `reentry_appearance_distance` (0.25); records are assigned one-to-one
+by Hungarian solve. The record then waits for the track's own reliable
+recognition to agree, and any reliable disagreement discards it. On agreement, at
+most `min_identity_votes − 1` (4) supporting votes are prepended. The normal
+establishment, 80% ratio and unique-ownership rules still apply, track IDs are
+not reused, and the v1 wire contract is unchanged. Default
+`reentry_window_ms: 0` keeps it off; the new profile
+`config/observation_reentry.json` enables it. Source:
+[tracker](modules/sg4_tracking/src/tracker.cpp),
+[design](modules/sg4_tracking/docs/design.md#re-entry-memory-optional-added-25-october-2026).
+
+**Tools/resources:** Windows 11 second workstation; MSYS2 UCRT64 GCC 13.2.0,
+CMake 3.31.6, Ninja, Release static link; Python 3.12.4 venv with NumPy 2.2.6 and
+jsonschema 4.25.1. Pinned Eigen/nlohmann/libzmq/cppzmq sources were reused from
+the existing local build; nothing new was downloaded. No camera, video, model,
+gallery or Jetson was used.
+
+**Tests/results (operational and synthetic, not classroom accuracy):**
+- Native suite: 51 passed, 0 failed (44 existing + 7 new).
+- SG4 process tests: 4 passed, 2 skipped.
+- With memory off: output is identical to the unchanged branch build on 74
+  inputs × 2 profiles (63,480 frames, `processing_ms` excluded). On the
+  integrated checkout, the seeded audit passed 41/41 groups, including the
+  3,000-frame soak, and the stability comparison passed 32 jitter + 32 crossing
+  seeds per profile.
+- With memory on, the same 32 crossing seeds: zero track-ID changes, wrong or
+  missing confirmations.
+- [Controlled experiment](modules/sg4_tracking/docs/reentry_experiment.md),
+  10 seeds × 180 s at 10 FPS, 120 returns per row, executable `095c21ab…5bf3`.
+  Median return latency fell from 500 to 200 ms, 1,600 to 300 ms and 3,200 to
+  700 ms at recognition strides 1, 3 and 6, with first-visit latency unchanged.
+
+These counts overlap earlier suites and must not be added to them.
+
+**Failed attempts/fixes:** (1) Matching during a track's first three
+*detections* missed late embeddings: a one-seed stride-3 smoke run had a
+1,470 ms p90. It now uses the first three fresh-embedding frames. (2) Inheriting
+the whole 30-vote buffer kept the S01 look-alike wrongly confirmed for 45
+consecutive frames at stride 6, versus 6 frames with memory off. Inheritance was
+capped at four votes, giving 30 frames. The remaining increase is a real
+limitation: memory speeds up a confident SG3 misrecognition (seed 8,
+similarity 0.66–0.72). In this test the 30-frame run stays below SG5's 60-frame
+Present rule.
+
+**Limitations:** synthetic random embeddings and a nearest-template recognizer
+stand in for MobileFaceNet scores. Seats were stationary, with one look-alike
+construction. Not validated on the instructor-provided classroom videos or real
+galleries; not measured on Jetson. This GCC 13.2 build is not the benchmarked
+w64devkit build. The app does not yet offer the profile. Integration into `main`
+is pending a reviewed merge.
+
 ### GitHub module upload — 7 October 2026
 
 **SG1–SG5 / source publication:** the user requested upload to
@@ -832,6 +906,7 @@ The rejected portrait-test preference is persisted in
 | 2026-10-06 | Retired portrait demo and started user testing server | Persisted no-future-Amina/Lena-demo-test preference; saved webcam/YuNet/Observation selection, launched localhost app and verified HTTP readiness. Zero camera/model frames tested; real camera and enrollment validation remain pending. [Evidence](H:/CV_Project/integration/output/server_launch_2026_10_06/report.json). |
 | 2026-10-06 | Fixed room-camera recognition gating | R14: enrollment valid but all 166 faces blocked by SG2 blur. Added optional camera-tolerant quality (30), kept Standard (80), froze session settings and exposed scores. Paired JPEG matched 0.7426; later user live run yielded 292 known observations and one Present student, without classroom accuracy ground truth. 42 selected app checks/build/desktop-mobile UI passed; fresh 20-frame diagnostic had zero detections. Two supplied files are one distinct photo. Server remains running. |
 | 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
+| 2026-10-25 | SG4 optional re-entry memory | Opt-in identity evidence for returning faces after a strong appearance match plus one fresh agreeing recognition, capped at four votes; IDs and wire contract unchanged. 51 native + 4 process tests passed (2 skipped); memory-off output identical to the previous build on 63,480 frames; integrated audits passed. Synthetic experiment: median return 1,600→300 ms at stride 3, but S01 look-alike wrong run 6→30 frames at stride 6 (first uncapped attempt 45). No camera/video/model/Jetson frames. [Experiment](modules/sg4_tracking/docs/reentry_experiment.md). |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their
