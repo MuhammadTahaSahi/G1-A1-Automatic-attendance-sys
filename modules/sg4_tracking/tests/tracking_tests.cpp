@@ -17,6 +17,24 @@ tracking::Detection detection(double x,std::optional<std::string> id=std::string
 }
 tracking::Frame frame(int i,std::vector<tracking::Detection> detections) { return {1,"test",i,i*33,std::move(detections)}; }
 tracking::Result settle(tracking::Tracker& t,int count=10) { tracking::Result r; for(int i=0;i<count;++i) r=t.update(frame(i,{detection(100+i)})); return r; }
+tracking::Config reentry(const std::string& algorithm,int window_ms=60000) {
+    tracking::Config c; c.association_algorithm=algorithm; c.reentry_window_ms=window_ms; return c;
+}
+// Confirms A, then runs empty frames through a 6.3 s absence that expires the
+// track in both profiles (and makes the observation identity stale first).
+void leave(tracking::Tracker& t) {
+    for(int i=0;i<10;++i) t.update(frame(i,{detection(100+i,"A",0.9,0.95,{1,0})}));
+    for(int i=10;i<200;++i) t.update(frame(i,{}));
+}
+// Re-entry hit (1-based) on which the returning face is first confirmed, 0 if never.
+int confirmed_hit(tracking::Tracker& t,const std::function<tracking::Detection(int)>& returning,const std::string& expected="A") {
+    for(int i=0;i<10;++i) {
+        const auto r=t.update(frame(200+i,{returning(i)}));
+        check(r.tracks.size()==1 && r.tracks[0].track_id==2,"re-entry reused or fragmented a track ID");
+        if(r.tracks[0].student_id) { check(*r.tracks[0].student_id==expected,"re-entry confirmed the wrong identity"); return i+1; }
+    }
+    return 0;
+}
 }
 int main() {
     int failures=0,passed=0;
@@ -285,6 +303,75 @@ int main() {
         for(int i=0;i<5;++i)t.update(frame(i,{detection(100,std::nullopt,0)}));
         t.update(frame(5,{}));const auto r=t.update(frame(6,{detection(600,std::nullopt,0)}));
         check(r.tracks.size()==2 && !r.tracks[0].observed && r.tracks[1].track_id==2,"unbounded recovery matched remote face");
+    });
+    test("Re-entry memory restores identity after one fresh agreement",[] {
+        for(const char* algorithm:{"legacy","observation"}) for(int window:{0,60000}) {
+            tracking::Tracker t(reentry(algorithm,window)); leave(t);
+            const int hit=confirmed_hit(t,[](int) { return detection(300,"A",0.9,0.95,{1,0}); });
+            check(hit==(window ? 3:5),"unexpected re-entry confirmation latency");
+        }
+    });
+    test("Re-entry memory helps when recognition is sparse",[] {
+        for(const char* algorithm:{"legacy","observation"}) for(int window:{0,60000}) {
+            tracking::Tracker t(reentry(algorithm,window)); leave(t);
+            // Recognition and its embedding arrive only on every fourth hit.
+            const int hit=confirmed_hit(t,[](int i) {
+                return i%4==3 ? detection(300,"A",0.9,0.95,{1,0}) : detection(300,std::nullopt,0.9,0);
+            });
+            check(hit==(window ? 4:0),"sparse recognition did not use re-entry memory");
+        }
+    });
+    test("Re-entry memory needs fresh agreeing recognition",[] {
+        for(const char* algorithm:{"legacy","observation"}) {
+            tracking::Tracker t(reentry(algorithm)); leave(t);
+            // Skipped recognition keeps the memory pending; a reliable B discards it.
+            const int hit=confirmed_hit(t,[](int i) {
+                return i<4 ? detection(300,std::nullopt,0.9,0,{1,0}) : detection(300,"B",0.9,0.95,{1,0});
+            },"B");
+            check(hit==9,"inherited evidence outvoted fresh recognition");
+        }
+    });
+    test("Re-entry memory cannot outvote fresh unknown evidence",[] {
+        for(const char* algorithm:{"legacy","observation"}) {
+            tracking::Tracker t(reentry(algorithm)); leave(t);
+            check(confirmed_hit(t,[](int) { return detection(300,"A",0.9,0.95,{1,0}); })==3,"memory not used");
+            // Four inherited + three fresh A votes: two fresh UNKNOWN votes must
+            // still drop the ratio below 0.8, as for a track's own evidence.
+            tracking::Result r;
+            for(int i=0;i<2;++i) r=t.update(frame(210+i,{detection(300,"UNKNOWN",0.9,0.2,{1,0})}));
+            check(!r.tracks[0].student_id,"inherited evidence kept identity against fresh rejection");
+        }
+    });
+    test("Re-entry memory rejects contradictory appearance",[] {
+        for(const char* algorithm:{"legacy","observation"}) {
+            tracking::Tracker t(reentry(algorithm)); leave(t);
+            check(confirmed_hit(t,[](int) { return detection(300,"A",0.9,0.95,{0,1}); })==5,"different appearance inherited evidence");
+        }
+    });
+    test("Re-entry memory expires and stays bounded",[] {
+        for(const char* algorithm:{"legacy","observation"}) {
+            tracking::Tracker t(reentry(algorithm,1000)); leave(t);
+            check(confirmed_hit(t,[](int) { return detection(300,"A",0.9,0.95,{1,0}); })==5,"expired memory was used");
+        }
+        auto c=reentry("legacy"); c.max_reentry_records=1; tracking::Tracker t(c); tracking::Result r;
+        for(int i=0;i<10;++i) t.update(frame(i,{detection(100,"A",0.9,0.95,{1,0}),detection(500,"B",0.9,0.95,{0,1})}));
+        for(int i=10;i<200;++i) t.update(frame(i,{}));
+        int a=0,b=0;
+        for(int i=0;i<6;++i) {
+            r=t.update(frame(200+i,{detection(100,"A",0.9,0.95,{1,0}),detection(500,"B",0.9,0.95,{0,1})}));
+            check(r.tracks.size()==2,"re-entry fragmented");
+            for(const auto& x:r.tracks) if(x.student_id) { auto& hit=*x.student_id=="A" ? a:b; if(!hit) hit=i+1; }
+        }
+        check(a==5 && b==3,"memory bound kept the wrong record");
+    });
+    test("Re-entry configuration is disabled by default and bounded",[] {
+        check(tracking::parse_config(nlohmann::json::object()).reentry_window_ms==0,"re-entry enabled by default");
+        check(tracking::parse_config({{"reentry_window_ms",30000},{"max_reentry_records",8},{"reentry_appearance_distance",0.2}}).max_reentry_records==8,"re-entry settings ignored");
+        rejects([] { tracking::parse_config({{"reentry_window_ms",-1}}); });
+        rejects([] { tracking::parse_config({{"reentry_window_ms",600001}}); });
+        rejects([] { tracking::parse_config({{"max_reentry_records",0}}); });
+        rejects([] { tracking::parse_config({{"reentry_appearance_distance",0.7}}); });
+        rejects([] { tracking::parse_config({{"reentry_appearance_distance",-0.1}}); });
     });
     std::cout<<passed<<" passed, "<<failures<<" failed\n"; return failures ? 1:0;
 }

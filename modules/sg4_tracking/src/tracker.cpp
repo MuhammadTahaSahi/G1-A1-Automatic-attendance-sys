@@ -53,7 +53,10 @@ void Config::validate() const {
         max_recovery_appearance_distance > max_appearance_distance ||
         !std::isfinite(process_noise) || process_noise <= 0 || !std::isfinite(measurement_noise) || measurement_noise <= 0 ||
         !std::isfinite(noise_reference_height) || noise_reference_height < 0 || noise_reference_height > 1e7 ||
-        !unit(appearance_ema) || appearance_ema <= 0)
+        !unit(appearance_ema) || appearance_ema <= 0 ||
+        reentry_window_ms < 0 || reentry_window_ms > 600000 || max_reentry_records < 1 || max_reentry_records > 4096 ||
+        !std::isfinite(reentry_appearance_distance) || reentry_appearance_distance < 0 ||
+        reentry_appearance_distance > max_appearance_distance)
         throw std::invalid_argument("invalid tracker configuration");
 }
 void validate_frame(const Frame& f, const Config& c) {
@@ -84,7 +87,7 @@ double intersection_over_union(const Box& a, const Box& b) {
     return uni > 0 ? inter/uni : 0;
 }
 Tracker::Tracker(Config c) : config_(c) { config_.validate(); }
-void Tracker::reset() { tracks_.clear(); last_frame_.reset(); last_timestamp_.reset(); stream_id_.clear(); /* IDs never reused in this process. */ }
+void Tracker::reset() { tracks_.clear(); retired_.clear(); last_frame_.reset(); last_timestamp_.reset(); stream_id_.clear(); /* IDs never reused in this process. */ }
 void Tracker::predict(Track& t, double dt) const {
     Mat8 f = Mat8::Identity(), q = Mat8::Zero();
     f.topRightCorner<4,4>() = Mat4::Identity()*dt;
@@ -151,6 +154,7 @@ void Tracker::observe(Track& t, const Detection& d, const Frame& f) {
     ++t.hits; t.last_ms=f.timestamp_ms; t.last_frame=f.frame_id;
     t.established = t.established || t.hits >= static_cast<std::uint64_t>(config_.min_track_hits);
     if (!d.appearance.empty() && d.quality >= config_.min_vote_quality) {
+        t.appearance_ms=f.timestamp_ms;
         auto a = normalized(d.appearance);
         if (t.appearance.empty()) t.appearance = std::move(a);
         else if (t.appearance.size() == a.size()) {
@@ -161,14 +165,16 @@ void Tracker::observe(Track& t, const Detection& d, const Frame& f) {
     if (!d.student_id || d.quality < config_.min_vote_quality) return;
     const bool reliable = known(d.student_id) && d.similarity >= config_.min_vote_similarity;
     if(reliable && (!t.identity || *t.identity==*d.student_id)) t.last_known_ms=f.timestamp_ms;
+    if(reliable && t.remembered && t.remembered->identity!=*d.student_id) t.remembered.reset();
     if (t.identity) {
         if (reliable && *t.identity != *d.student_id) ++t.conflicts;
         else if (reliable) t.conflicts=0;
-        if (t.conflicts >= config_.revoke_after_conflicts) { t.identity.reset(); t.votes.clear(); t.conflicts=0; }
+        if (t.conflicts >= config_.revoke_after_conflicts) { t.identity.reset(); t.votes.clear(); t.conflicts=0; t.remembered.reset(); }
     }
     const std::string id = reliable ? *d.student_id : "UNKNOWN";
     t.votes.push_back({id,d.quality*(reliable ? d.similarity : 1.0)});
     while (t.votes.size() > static_cast<std::size_t>(config_.vote_window)) t.votes.pop_front();
+    resolve_reentry(t,f.timestamp_ms);
 }
 double Tracker::identity_confidence(const Track& t) const {
     if (!t.identity) return 0;
@@ -179,7 +185,7 @@ double Tracker::identity_confidence(const Track& t) const {
 void Tracker::confirm_identities() {
     std::unordered_set<std::string> owned;
     for (auto& t:tracks_) {
-        if (t.identity && identity_confidence(t) < config_.confirmation_ratio) { t.identity.reset(); t.conflicts=0; }
+        if (t.identity && identity_confidence(t) < config_.confirmation_ratio) { t.identity.reset(); t.conflicts=0; t.remembered.reset(); }
         if(t.identity) owned.insert(*t.identity);
     }
     struct Candidate { std::size_t index; std::string id; double confidence,weight; };
@@ -202,6 +208,78 @@ void Tracker::confirm_identities() {
     });
     for(const auto& c:candidates) if(!owned.count(c.id) && !tracks_[c.index].identity) { tracks_[c.index].identity=c.id; owned.insert(c.id); }
 }
+void Tracker::retire(const Track& t) {
+    if(config_.reentry_window_ms<=0 || !t.established || t.appearance.empty()) return;
+    Evidence evidence;
+    if(t.identity) evidence={*t.identity,t.votes,0};
+    else if(t.remembered) evidence=*t.remembered;
+    else return;
+    evidence.last_ms=t.last_ms;
+    // One memory per student; the newest retirement replaces older evidence.
+    retired_.erase(std::remove_if(retired_.begin(),retired_.end(),[&](const Retired& r) {
+        return r.evidence.identity==evidence.identity;
+    }),retired_.end());
+    retired_.push_back({std::move(evidence),t.appearance});
+    while(retired_.size()>static_cast<std::size_t>(config_.max_reentry_records)) retired_.pop_front();
+}
+void Tracker::match_reentries(std::int64_t now) {
+    if(config_.reentry_window_ms<=0) return;
+    std::unordered_set<std::string> owned;
+    for(const auto& t:tracks_) { if(t.identity) owned.insert(*t.identity); if(t.reentry) owned.insert(t.reentry->identity); }
+    retired_.erase(std::remove_if(retired_.begin(),retired_.end(),[&](const Retired& r) {
+        return owned.count(r.evidence.identity)!=0 || now-r.evidence.last_ms>config_.reentry_window_ms;
+    }),retired_.end());
+    if(retired_.empty()) return;
+    // Unidentified tracks are compared only on frames with a fresh embedding,
+    // at most min_track_hits times, so sparse recognition still gets a chance
+    // but no face is retried indefinitely. A track that already overlapped the
+    // retired one in time is a different person.
+    std::vector<std::size_t> rows;
+    for(std::size_t i=0;i<tracks_.size();++i) {
+        auto& t=tracks_[i];
+        if(!t.identity && !t.reentry && t.appearance_ms==now && t.reentry_attempts<config_.min_track_hits) {
+            ++t.reentry_attempts; rows.push_back(i);
+        }
+    }
+    if(rows.empty()) return;
+    std::vector<std::vector<double>> costs(rows.size(),std::vector<double>(retired_.size()));
+    for(std::size_t i=0;i<rows.size();++i) for(std::size_t j=0;j<retired_.size();++j) {
+        const auto& t=tracks_[rows[i]]; const auto& r=retired_[j];
+        costs[i][j]=t.first_ms>r.evidence.last_ms && t.appearance.size()==r.appearance.size() ?
+            cosine_distance(t.appearance,r.appearance) : std::numeric_limits<double>::infinity();
+    }
+    const auto selected=assign(costs,config_.reentry_appearance_distance);
+    std::vector<bool> consumed(retired_.size(),false);
+    for(std::size_t i=0;i<rows.size();++i) if(selected[i]>=0) {
+        const auto j=static_cast<std::size_t>(selected[i]);
+        auto& t=tracks_[rows[i]]; t.reentry=retired_[j].evidence; consumed[j]=true;
+        t.reentry_attempts=config_.min_track_hits;
+        resolve_reentry(t,now);
+    }
+    std::deque<Retired> kept;
+    for(std::size_t j=0;j<retired_.size();++j) if(!consumed[j]) kept.push_back(std::move(retired_[j]));
+    retired_=std::move(kept);
+}
+void Tracker::resolve_reentry(Track& t,std::int64_t now) const {
+    if(!t.reentry) return;
+    if(now-t.reentry->last_ms>config_.reentry_window_ms) { t.reentry.reset(); return; }
+    // Appearance alone never restores an identity: the new track's own reliable
+    // recognitions must agree, and any reliable disagreement discards the memory.
+    bool agree=false;
+    for(const auto& v:t.votes) if(v.id!="UNKNOWN") {
+        if(v.id!=t.reentry->identity) { t.reentry.reset(); return; }
+        agree=true;
+    }
+    if(!agree) return;
+    // Memory supplies at most the supporting votes a fresh track is missing,
+    // so it cannot outweigh later fresh UNKNOWN or low-similarity evidence.
+    std::deque<Vote> votes;
+    for(const auto& v:t.reentry->votes) if(v.id==t.reentry->identity) votes.push_back(v);
+    while(votes.size()>static_cast<std::size_t>(config_.min_identity_votes-1)) votes.pop_front();
+    votes.insert(votes.end(),t.votes.begin(),t.votes.end());
+    while(votes.size()>static_cast<std::size_t>(config_.vote_window)) votes.pop_front();
+    t.votes=std::move(votes); t.reentry.reset();
+}
 Result Tracker::update(const Frame& f) {
     const auto start=std::chrono::steady_clock::now();
     validate_frame(f,config_);
@@ -216,7 +294,7 @@ Result Tracker::update(const Frame& f) {
     const double dt=last_timestamp_ ? (f.timestamp_ms-*last_timestamp_)/1000.0 : 0;
     tracks_.erase(std::remove_if(tracks_.begin(),tracks_.end(),[&](const Track& t) {
         const bool expired=f.timestamp_ms-t.last_ms>config_.max_age_ms || f.frame_id-t.last_frame>config_.max_age_frames;
-        if(expired) out.deleted_track_ids.push_back(t.id);
+        if(expired) { out.deleted_track_ids.push_back(t.id); retire(t); }
         return expired;
     }),tracks_.end());
     for(auto& t:tracks_) predict(t,dt);
@@ -275,7 +353,7 @@ Result Tracker::update(const Frame& f) {
         });
         std::unordered_set<std::uint64_t> evicted;
         for(std::size_t i=0;i<std::min(new_count-free_count,candidates.size());++i) {
-            evicted.insert(candidates[i]->id); out.deleted_track_ids.push_back(candidates[i]->id);
+            evicted.insert(candidates[i]->id); out.deleted_track_ids.push_back(candidates[i]->id); retire(*candidates[i]);
         }
         tracks_.erase(std::remove_if(tracks_.begin(),tracks_.end(),[&](const Track& t) {
             return evicted.count(t.id)!=0;
@@ -287,9 +365,12 @@ Result Tracker::update(const Frame& f) {
         t.first_ms=f.timestamp_ms;
         observe(t,f.detections[j],f); tracks_.push_back(std::move(t));
     }
+    match_reentries(f.timestamp_ms);
     if(config_.association_algorithm=="observation") for(auto& t:tracks_) {
         // Geometry recovery must not refresh old identity evidence on its own.
         if(t.last_known_ms<0 || f.timestamp_ms-t.last_known_ms>config_.identity_max_idle_ms) {
+            // Staleness is not contradiction; keep the evidence for re-entry memory.
+            if(t.identity && config_.reentry_window_ms>0) t.remembered=Evidence{*t.identity,t.votes,t.last_ms};
             t.identity.reset(); t.votes.clear(); t.conflicts=0;
         }
     }

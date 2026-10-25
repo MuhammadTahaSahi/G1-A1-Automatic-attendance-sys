@@ -69,6 +69,11 @@ struct Config {
     // Pixel covariance scales above this box height. Zero replays legacy noise.
     double noise_reference_height{64.0};
     double appearance_ema{0.2};
+    // Re-entry memory; zero disables it. An expired track's confirmed identity
+    // evidence can seed a new appearance-matched track after fresh agreement.
+    int reentry_window_ms{0};
+    int max_reentry_records{64};
+    double reentry_appearance_distance{0.25};
     void validate() const;
 };
 double intersection_over_union(const Box& a, const Box& b);

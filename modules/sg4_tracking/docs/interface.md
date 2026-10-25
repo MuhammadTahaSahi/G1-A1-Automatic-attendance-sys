@@ -43,7 +43,7 @@ The four required project fields are `track_id`, `student_id`, `confidence`, and
 
 | Field | Meaning |
 |---|---|
-| `track_id` | Process-local monotonically increasing ID; can change after a long absence. Uniqueness across launches requires the session/stream ID. |
+| `track_id` | Process-local monotonically increasing ID; can change after a long absence. Uniqueness across launches requires the session/stream ID. Optional re-entry memory never reuses an ID; it only carries identity evidence to the new track ([design](design.md)). |
 | `student_id` | Confirmed enrolled identity, otherwise `null`. At most one active track owns a student ID. |
 | `confidence` | Fraction of the recent eligible vote weight supporting the confirmed identity, not a calibrated probability. Pending tracks return `0`. |
 | `frames_seen` | Number of actual matched detections, including the initial detection. Prediction-only frames never increase it. |
