@@ -747,6 +747,39 @@ JetPack/TensorRT versions, rather than estimating deployment FPS from Windows.
 
 ## 8. Update history and rule for future entries
 
+### Class-dataset video GitHub release preparation — 28 October 2026
+
+**SG1–SG5 / resource publication:** at the user's request, the existing local
+`resources/Class_dataset/video_CR#28.mp4` is prepared for publication as the
+asset of repository release `class-dataset-video-2026-10-28`. The MP4 is
+1,681,396,461 bytes and has SHA-256
+`f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`.
+The source, capture conditions, labels, consent status and reuse license were not
+supplied in this task, so the upload does not establish permission for reuse or
+fitness as a representative labeled dataset. No identities or other biometric
+details are recorded here.
+
+**Tools/configuration:** Git **2.43.0**, Git LFS **3.4.1** and GitHub CLI
+**2.45.0** for Linux arm64. The initial exact-path LFS pointer passed local
+integrity checks, but GitHub rejected its push because the repository owner's
+LFS budget was exhausted. The unpublished pointer and tracking exception were
+removed while retaining the local MP4 under the repository's general `*.mp4`
+ignore rule. A GitHub release asset is used instead. System-wide package
+installation was unavailable because `sudo` required an interactive password,
+so the Ubuntu tools were extracted under temporary storage.
+
+**Verification/result:** the local file type, size and SHA-256 were checked.
+GitHub device authentication succeeded as the repository owner; the release
+asset upload and remote size/hash verification are pending. This preparation
+ran **zero video frames, models, accuracy tests, camera tests or Jetson tests**.
+The video remains a single source file, not a count of unique people or an
+accuracy sample.
+
+**Limitations:** the media is a release asset, not a file in Git history or a
+fresh checkout. Media duration, codecs, annotations, representativeness,
+consent and licensing remain unverified; these must be resolved before the file
+is used or redistributed beyond the requested repository upload.
+
 ### GitHub module upload — 7 October 2026
 
 **SG1–SG5 / source publication:** the user requested upload to
@@ -832,6 +865,7 @@ The rejected portrait-test preference is persisted in
 | 2026-10-06 | Retired portrait demo and started user testing server | Persisted no-future-Amina/Lena-demo-test preference; saved webcam/YuNet/Observation selection, launched localhost app and verified HTTP readiness. Zero camera/model frames tested; real camera and enrollment validation remain pending. [Evidence](H:/CV_Project/integration/output/server_launch_2026_10_06/report.json). |
 | 2026-10-06 | Fixed room-camera recognition gating | R14: enrollment valid but all 166 faces blocked by SG2 blur. Added optional camera-tolerant quality (30), kept Standard (80), froze session settings and exposed scores. Paired JPEG matched 0.7426; later user live run yielded 292 known observations and one Present student, without classroom accuracy ground truth. 42 selected app checks/build/desktop-mobile UI passed; fresh 20-frame diagnostic had zero detections. Two supplied files are one distinct photo. Server remains running. |
 | 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
+| 2026-10-28 | Prepare class-dataset video release asset | The exact-path LFS object passed local checks but GitHub rejected it because the repository owner's LFS budget was exhausted. Removed the unpublished pointer while retaining the ignored local MP4, then prepared the 1,681,396,461-byte file for release `class-dataset-video-2026-10-28`; SHA-256 `f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`. Release upload/verification pending. Source/license/consent and media/test characteristics were not supplied or validated. Zero frames or models were executed. |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their
