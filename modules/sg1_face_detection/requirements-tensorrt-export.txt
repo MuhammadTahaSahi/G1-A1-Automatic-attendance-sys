@@ -1,0 +1,2 @@
+# Export validation only. TensorRT/trtexec comes from the target Jetson's SDK.
+onnx==1.19.0

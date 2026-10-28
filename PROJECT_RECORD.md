@@ -26,7 +26,7 @@ originally referenced on `H:\`. They were design inputs, not evidence that an
 algorithm, accuracy claim or hardware-speed claim was correct. The current
 implementation and verification reports are the evidence; original plan files
 are not currently present at those root paths. SG3's fact-check decisions are
-preserved in [its decision record](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/decisions.md).
+preserved in [its decision record](modules/sg3_face_recognition/docs/decisions.md).
 
 | Stage | Job | Main input → output | Current implementation |
 |---|---|---|---|
@@ -68,13 +68,13 @@ Windows development environment, not an installed Jetson environment.
 | nlohmann/json / libzmq / cppzmq | Native SG4 JSON and transport | **3.12.0 / 4.3.5 / 4.11.0**, official release archives with pinned SHA-256 |
 | CMake / Ninja / w64devkit GCC | Windows native builds and C++ checks | **CMake 3.31.6**, **Ninja 1.11.1.4**, portable w64devkit **2.4.0**; source URLs/hashes in [CMake configuration](modules/sg4_tracking/CMakeLists.txt) and [Windows build script](modules/sg4_tracking/scripts/build_windows.ps1) |
 | SQLite / Python standard library | Galleries, atomic attendance persistence, CSV, HTTP server and helper scripts | [SQLite](https://www.sqlite.org/); SG5 uses WAL/transactions and one writer lease |
-| React / React DOM / Vite | Attendance Studio UI | **19.1.1 / 19.1.1 / 6.4.3**; [package lock](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/frontend/package-lock.json); current Node **24.18.0**, npm **11.16.0** |
+| React / React DOM / Vite | Attendance Studio UI | **19.1.1 / 19.1.1 / 6.4.3**; [package lock](app/frontend/package-lock.json); current Node **24.18.0**, npm **11.16.0** |
 | Python unittest / CTest / custom harnesses | Unit, real-model, native, IPC, replay, fault and load tests | `tests/` in each module, plus `integration/` and `benchmarks/tests/` |
 | TrackEval | HOTA, MOTA, IDF1, switches and fragmentation | [Official implementation](https://github.com/JonathonLuiten/TrackEval), commit `12c8791b303e0a0b50f753af204249e622d0281a`; MIT notice retained |
 | SciPy / pycocotools / tabulate | Benchmark helpers, pedestrian-mask decoding and report formatting | **1.15.3 / 2.0.11 / 0.9.0**; benchmark-only requirements |
-| SHA-256 / bounded archive handling | Source fingerprints, reproducibility and dataset integrity | Model/source manifests; [validated ZIP extractor](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/extract_dataset_zip.py) rejects traversal, links, Windows devices/streams and excessive size |
+| SHA-256 / bounded archive handling | Source fingerprints, reproducibility and dataset integrity | Model/source manifests; [validated ZIP extractor](benchmarks/extract_dataset_zip.py) rejects traversal, links, Windows devices/streams and excessive size |
 | Codex, PowerShell and in-app browser automation | Building/editing, official-source checks, downloads and rendered UI verification | Local commands and browser interaction; screenshots kept outside source tree |
-| Built-in ImageGen | Initial app visual concept | [Design brief](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/design/design.md), `app/design/concept.png`; working controls are React/CSS |
+| Built-in ImageGen | Initial app visual concept | [Design brief](app/design/design.md), `app/design/concept.png`; working controls are React/CSS |
 | TensorRT / NVIDIA `trtexec` | Prepared deployment build plans | [NVIDIA documentation](https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html); **dry-run preparation only, no target engine/inference verified** |
 
 We used pretrained ONNX models. We did **not** train a new face detector or
@@ -96,7 +96,7 @@ from real model inference.
 and InsightFace [v0.7 `buffalo_m`](https://github.com/deepinsight/insightface/releases/tag/v0.7),
 member `buffalo_m/det_2.5g.onnx`. SCRFD output-shape annotations were repaired for
 dynamic sizes; neural weights were unchanged. Hashes and download logic:
-[SG1 model source](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/sg1_face_detection/model.py).
+[SG1 model source](modules/sg1_face_detection/sg1_face_detection/model.py).
 
 **Current choices:** standalone SG1 defaults to SCRFD; the app defaults to
 **YuNet 640** and offers **YuNet classroom 960** and **SCRFD-2.5G**. The width
@@ -112,7 +112,7 @@ added the selectable 960 YuNet profile using WIDER development results.
 **Limits:** tiny/occluded faces, false detections and printed faces remain possible.
 Detection alone cannot establish identity or physical attendance. Real TensorRT
 conversion/runtime and target throughput are pending in the
-[SG1 Jetson checklist](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md).
+[SG1 Jetson checklist](modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md).
 
 ### SG2 — Quality, alignment and preprocessing
 
@@ -125,7 +125,7 @@ as `(pixel − 127.5) / 127.5`; rejected observations retain reasons and boxes.
 
 **Current baseline:** width AND height ≥32 original pixels; Laplacian variance
 ≥80; mean gray 45–210; yaw/pitch/roll limits 45°/35°/30°; minimum combined quality
-0.45. Defaults/configuration: [SG2 guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg2_face_quality/README.md).
+0.45. Defaults/configuration: [SG2 guide](modules/sg2_face_quality/README.md).
 These are provisional gates, not universally validated suitability thresholds.
 
 **6 October camera-gating fix:** the app now offers Standard (blur cutoff 80)
@@ -144,7 +144,7 @@ integration passed actual two-second live leases.
 
 **Limits:** generic pose and assumed intrinsics require real camera calibration.
 No dedicated mask/occlusion classifier is implemented. Accepted faces can still
-fail recognition. [Quality verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg2_face_quality/docs/verification.md).
+fail recognition. [Quality verification](modules/sg2_face_quality/docs/verification.md).
 
 ### SG3 — Recognition and enrollment
 
@@ -162,7 +162,7 @@ Their boxes still reach SG4. Unknown people are never enrolled automatically.
 
 The ONNX model already existed; only batch annotations were corrected, with graph
 nodes/weights and numerical batch equivalence checked. No PyTorch re-export was
-needed. [Model/source hashes](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/sg3_recognition/model.py).
+needed. [Model/source hashes](modules/sg3_face_recognition/sg3_recognition/model.py).
 
 **Changes caused by tests:** corrected PUSH/PULL binding roles; replaced expensive
 dense-vector schema validation with bounded numeric/vector checks, eliminating
@@ -172,7 +172,7 @@ six observed tensor expiries in the final street run. The app now recommends
 **Not adopted:** an enrollment-view-plus-centroid matching experiment improved
 calibration recall by only two probes; production matching was retained.
 Stronger models and threshold changes await representative calibration/test data.
-[Recognition verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md).
+[Recognition verification](modules/sg3_face_recognition/docs/verification.md).
 
 **6 October recognition investigation:** two supplied files successfully enrolled
 one identity but decoded to the same photo. A failing camera session skipped all
@@ -197,7 +197,7 @@ after gaps; actual detected boxes for live overlays. Virtual corrections add no
 hits/votes/attendance. Its profile permits 60 missing frames / 3 seconds and
 three tentative misses; positive identity evidence expires after 1.5 seconds.
 Wire schemas, recognition thresholds and SG5 policy remain unchanged. See
-[the dated comparison](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg4_stability_2026-10-06.md) and
+[the dated comparison](integration/sg4_stability_2026-10-06.md) and
 [alternative source](modules/sg4_tracking/src/observation.cpp).
 
 **Implementation:** our CPU-only C++17/Eigen tracker, using an eight-state
@@ -233,7 +233,7 @@ optional memory is bounded, opt-in and synthetic-tested only); strong
 acceleration can fragment this constant-velocity model; body-box benchmarks do
 not establish classroom face-tracking accuracy. Cached identity confidence is
 vote agreement. [Algorithm/configuration](modules/sg4_tracking/docs/design.md),
-[four-stage audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md).
+[four-stage audit](integration/deployment_readiness.md).
 
 ### SG5 — Attendance
 
@@ -258,8 +258,8 @@ absence. SG4 v1 does not expose fresh recognition on every frame, so SG5 counts
 confirmed track observations, including cached identity. The new Observation
 tracker bounds positive-identity staleness to 1.5 seconds; preserved legacy
 behavior lacks this timeout. Neither proves every cached observation is correct.
-[SG5 guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg5_attendance/README.md),
-[verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md).
+[SG5 guide](modules/sg5_attendance/README.md),
+[verification](integration/sg5_verification.md).
 
 ## 4. App and camera work
 
@@ -285,7 +285,7 @@ negative attendance, not positive recognition. Evidence:
 [after](H:/CV_Project/integration/output/camera_backend_probe/after.json).
 
 The app binds to localhost. It is a classroom testing prototype, not a public
-hosted service. [App instructions](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/README.md),
+hosted service. [App instructions](app/README.md),
 [launcher](<H:/CV_Project/Start Attendance App.cmd>).
 
 ## 5. Testing resources: what we obtained, did and learned
@@ -324,7 +324,7 @@ FPS, original 4K clip 3.55 FPS, smaller copy 39.87 FPS offline. Original pixels,
 ordered messages, boxes, leases and cleanup passed. The room webcam produced one
 box per frame. Video counts differed by resolution; there were no independent
 box labels. This established capture/handoff and resolution cost, not identity
-accuracy. [Report](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/live_testing.md).
+accuracy. [Report](modules/sg1_face_detection/docs/live_testing.md).
 
 ### R03 — User-provided classroom and street recordings
 
@@ -346,9 +346,9 @@ annotations, so counts and spot checks were not global accuracy scores.
 **Effect:** introduced SCRFD while keeping YuNet, and exposed SG2 camera-detail
 limits. On 257 classroom frames only **10/5,283** observations passed SG2;
 **5,176** triggered the native 32px size gate. Reports:
-[initial videos](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/user_video_testing_2026-10-04.md),
-[upgrade](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md),
-[SG2](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg2_face_quality/docs/verification.md).
+[initial videos](modules/sg1_face_detection/docs/user_video_testing_2026-10-04.md),
+[upgrade](modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md),
+[SG2](modules/sg2_face_quality/docs/verification.md).
 
 ### R04 — SCface public examples
 
@@ -374,9 +374,9 @@ would not establish a dependable classroom operating point.
 **Effect:** directly prompted the SG1 fallback and SG2 blur-scale improvement;
 demonstrated the remaining surveillance recognition weakness. A full-data
 adapter now separates enrollment/calibration/held-out cameras and retains quality
-failures. [Results](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/RESULTS.md),
+failures. [Results](benchmarks/RESULTS.md),
 [source hashes](H:/CV_Project/benchmarks/data/sources.json),
-[adapter workflow](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/README.md).
+[adapter workflow](benchmarks/README.md).
 
 ### R05 — Kaggle FER2013
 
@@ -389,7 +389,7 @@ accepts 339; SCRFD image hits 434, accepts 312. Every accepted crop reached SG3
 and was UNKNOWN against the one-subject gallery. Expression labels are not
 identity labels. This exercised expression/quality/unknown paths, not student
 recognition accuracy or a verified human false-acceptance rate.
-[Results](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/RESULTS.md),
+[Results](benchmarks/RESULTS.md),
 [metadata](H:/CV_Project/benchmarks/data/fer_metadata.json).
 
 ### R06 — MOT16/MOT20 and TrackEval
@@ -420,7 +420,7 @@ switches **4,258→171**. Public-detection MOT16 IDF1 also improved; crowded MOT
 public-detection recall remained weak. Prediction availability improved, but one
 window's conditional center error worsened. These are local body-geometry subset
 results, not leaderboard scores or face-tracking accuracy.
-[Full result/limits](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/RESULTS.md),
+[Full result/limits](benchmarks/RESULTS.md),
 [before](H:/CV_Project/benchmarks/output/baseline/tracking/report.json),
 [after](H:/CV_Project/benchmarks/output/improved/tracking/report.json).
 
@@ -474,7 +474,7 @@ box ignores, missed-face denominators, small/large/pose/occlusion buckets and
 **Effect/limits:** added YuNet 960 to the app; small-face gain interval was
 +11.3 to +18.6 percentage points, but heavy-occlusion recall was only 22.1% for
 960. These are local subset metrics, not official WIDER easy/medium/hard AP.
-[Protocol/results](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/FACE_DATASET_RESULTS.md),
+[Protocol/results](benchmarks/FACE_DATASET_RESULTS.md),
 [held-out JSON](H:/CV_Project/benchmarks/output/wider_heldout/report.json).
 
 ### R10 — LFW
@@ -606,7 +606,7 @@ switching, named Present demo and console checks; startup preview 404s fixed.
 **zero frames**, no live tracking pass. Source feeds with blur/exposure problems
 or distant false boxes still require camera/detector attention. Initial portable
 compiler PATH and two new test-fixture API errors were corrected before final
-checks. [Complete results, commands and evidence](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg4_stability_2026-10-06.md).
+checks. [Complete results, commands and evidence](integration/sg4_stability_2026-10-06.md).
 
 ### R14 — User-supplied enrollment and room-camera recognition blockage
 
@@ -642,7 +642,7 @@ attempts failed from concurrent user capture, initialization timing and a hidden
 option locator; corrected harness passed. No retired portrait-based module test
 or enrollment-duplicate fixture was rerun.
 
-[Complete investigation/code/QA evidence](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/recognition_quality_2026-10-06.md),
+[Complete investigation/code/QA evidence](integration/recognition_quality_2026-10-06.md),
 [numeric gate report](H:/CV_Project/integration/output/recognition_quality_2026_10_06/report.json),
 [anonymous live summary](H:/CV_Project/integration/output/recognition_quality_2026_10_06/user_live_session.json).
 Enrollment self-checks and repeated live observations do not measure independent
@@ -660,31 +660,31 @@ creating it did not rerun model, hardware or performance tests.
 
 | Test family / milestone | What was checked | Recorded result and practical meaning | Evidence |
 |---|---|---|---|
-| Initial SG1 suite and packaging | Real localization, empty/dim/blurred inputs, coordinates, NMS/tiling, schemas, storage/leases/quotas, metrics, IPC, wheel assets | 30 tests passed; real 45-frame demo passed; later suites expanded it | [Initial SG1 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/verification.md) |
-| SG1 detector upgrade | Both real detectors, dynamic head shapes, normalization/stride, refinement budgets and shutdown cleanup | 42 tests passed at upgrade; later 45 included TensorRT-plan tests and broad audit had 48 | [Upgrade](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md) |
-| SG2 unit/process/math tests | Original crop math, projected pose/alignment, RGB/CHW normalization, score independence, expiry and ownership | 23 tests passed at build; later 25 after blur change; 50/50 controlled decisions correct: ten good accepted, ten each blurred/dark/bright/pixelated rejected | [SG2 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg2_face_quality/docs/verification.md) |
-| SG3 unit/model/gallery tests | SQLite lifecycle, centroids, ambiguity/thresholds, profile mismatch, batching/equivalence, metadata, leases, mock blocking, independent wheel/replay and real SG4 handoff | 28 tests passed; actual two-known/four-unknown demo probes behaved correctly, but were too small/correlated to estimate real accuracy | [SG3 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md) |
-| SG1→SG2→SG3→SG4 live-lease runs | Ordered boxes/quality, real models, two-second tensor leases, unique student ownership | Known demo 45 frames/90 known observations; street 100 frames/344 inferred unknown; classroom 257 frames/10 unknown; final tensor expiries zero after optimization | [Four-process verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md) |
-| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; 44 at the 6 October stability change; 51 with re-entry memory (25 October, separate GCC 13.2 build); Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](modules/sg4_tracking/docs/verification.md), [audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
-| Seeded SG4 crossings/occlusions | 32 seeds, shuffled boxes, jitter/acceleration/timestamps, gaps, unknown/weak/wrong recognition | 7,680 frames; 44,916 scored observations had zero switches/wrong or missed confirmations after warmup; 556 ambiguous observations excluded; ideal signatures, not measured biometrics | [Audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
+| Initial SG1 suite and packaging | Real localization, empty/dim/blurred inputs, coordinates, NMS/tiling, schemas, storage/leases/quotas, metrics, IPC, wheel assets | 30 tests passed; real 45-frame demo passed; later suites expanded it | [Initial SG1 verification](modules/sg1_face_detection/docs/verification.md) |
+| SG1 detector upgrade | Both real detectors, dynamic head shapes, normalization/stride, refinement budgets and shutdown cleanup | 42 tests passed at upgrade; later 45 included TensorRT-plan tests and broad audit had 48 | [Upgrade](modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md) |
+| SG2 unit/process/math tests | Original crop math, projected pose/alignment, RGB/CHW normalization, score independence, expiry and ownership | 23 tests passed at build; later 25 after blur change; 50/50 controlled decisions correct: ten good accepted, ten each blurred/dark/bright/pixelated rejected | [SG2 verification](modules/sg2_face_quality/docs/verification.md) |
+| SG3 unit/model/gallery tests | SQLite lifecycle, centroids, ambiguity/thresholds, profile mismatch, batching/equivalence, metadata, leases, mock blocking, independent wheel/replay and real SG4 handoff | 28 tests passed; actual two-known/four-unknown demo probes behaved correctly, but were too small/correlated to estimate real accuracy | [SG3 verification](modules/sg3_face_recognition/docs/verification.md) |
+| SG1→SG2→SG3→SG4 live-lease runs | Ordered boxes/quality, real models, two-second tensor leases, unique student ownership | Known demo 45 frames/90 known observations; street 100 frames/344 inferred unknown; classroom 257 frames/10 unknown; final tensor expiries zero after optimization | [Four-process verification](modules/sg3_face_recognition/docs/verification.md) |
+| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; 44 at the 6 October stability change; 51 with re-entry memory (25 October, separate GCC 13.2 build); Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](modules/sg4_tracking/docs/verification.md), [audit](integration/deployment_readiness.md) |
+| Seeded SG4 crossings/occlusions | 32 seeds, shuffled boxes, jitter/acceleration/timestamps, gaps, unknown/weak/wrong recognition | 7,680 frames; 44,916 scored observations had zero switches/wrong or missed confirmations after warmup; 556 ambiguous observations excluded; ideal signatures, not measured biometrics | [Audit](integration/deployment_readiness.md) |
 | SG4 recovery/capacity/fault/load groups | Low-FPS startup, disjoint recovery, reentry, empty input, capacity eviction, 16 malformed-wire mutations, 3,000 frames/30 faces/512-value soak | All 41 groups passed after three original regressions were fixed; soak RSS ≈6.6MiB, no sustained growth beyond allowance | [Final groups](H:/CV_Project/integration/output/audit_2026-10-04/tracking_after/summary.json) |
 | Real-model boundary faults | 19 expired/missing/invalid source/tensor/profile/mock/gallery cases | All passed; skipped input remained null, malformed input errored; outputs safely consumed by native SG4 | [Boundary report](H:/CV_Project/integration/output/audit_2026-10-04/boundaries/summary.json) |
 | Transport pressure | Brief versus permanently stalled downstream consumer | 180 outputs recovered after brief pause; permanent stall produced explicit bounded timeout, peak SG4 RSS <17MiB | [Transport report](H:/CV_Project/integration/output/audit_2026-10-04/transport/summary.json) |
 | Full four-stage audit and final-binary recheck | Six real process runs; all messages replayed through final binary; further live-lease runs | 1,946 frames/25,863 observations acquired and replayed; 345 additional final-process frames passed; unknown scenes did not inherit demo identity | [Final verification](H:/CV_Project/integration/output/audit_2026-10-04/final_verification.json) |
-| SG4 dense CPU profiling | 100 warmup +200 measured frames, crowded candidate sets/512-value signatures | Final core mean: 30 faces 0.473ms, 60 faces 1.703ms, 256 faces 26.743ms; excludes models/JSON/IPC and is not Jetson FPS | [Audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) |
-| SG5 policy/persistence/independence | Temporal AND thresholds, inflated upstream counts, lost/pending/weak/unlisted IDs, gaps, fragments, duplicates, restart/rollback/writer races, CSV safety and schema/import isolation | 35 tests passed; SG5 imports no model libraries; 80-frame real SG4 PUSH→SG5 PULL gave 76 eligible observations and Present | [SG5 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md) |
-| Independent SG5 mock | 530 frames with solid evidence, fragmented/reentered person, ghost and unseen roster member | Two expected people Present; ghost/unseen Absent; reentry merged into one row with two segments | [SG5 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md) |
+| SG4 dense CPU profiling | 100 warmup +200 measured frames, crowded candidate sets/512-value signatures | Final core mean: 30 faces 0.473ms, 60 faces 1.703ms, 256 faces 26.743ms; excludes models/JSON/IPC and is not Jetson FPS | [Audit](integration/deployment_readiness.md) |
+| SG5 policy/persistence/independence | Temporal AND thresholds, inflated upstream counts, lost/pending/weak/unlisted IDs, gaps, fragments, duplicates, restart/rollback/writer races, CSV safety and schema/import isolation | 35 tests passed; SG5 imports no model libraries; 80-frame real SG4 PUSH→SG5 PULL gave 76 eligible observations and Present | [SG5 verification](integration/sg5_verification.md) |
+| Independent SG5 mock | 530 frames with solid evidence, fragmented/reentered person, ghost and unseen roster member | Two expected people Present; ghost/unseen Absent; reentry merged into one row with two segments | [SG5 verification](integration/sg5_verification.md) |
 | First real five-stage attendance cases | Sustained 180-frame demo, brief 40-frame demo, empty 30-frame source, 60-frame unknown street | All 310 video frames passed; sustained Present with 176 qualifying observations; brief/empty/street Absent | [Five-stage report](H:/CV_Project/integration/output/sg5_validation/report.json) |
-| SG5 unknown-track soak | 10,000 frames, bounded in-memory histories, no unknown persistence | 51 cached histories at end; zero persisted unknown segments; ≈361KiB traced heap growth; instrumented mean/p95 5.10/8.92ms | [SG5 verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md) |
-| Enrollment robustness | Group photo, missing folder, empty/corrupt photos, failed import, model fingerprints | Ambiguous group rejected without changing source; bad files reported; valid reference retained; failed imports preserved active gallery | [SG5/UI verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md) |
-| Duplicate enrollment photos | Three byte-identical copies imported with real YuNet 960/SG2/MobileFaceNet | One gallery sample, two `duplicate_photo` rejections, reference count one | [Regression test](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/tests/test_enrollment_duplicates.py) |
-| UI/HTTP/browser checks | Import/start/stop/error/CSV, named boxes, stage totals, detector choice, diagnostic views, origin/path restrictions and responsive layout | Initial 12 app tests; later 35, currently 36. JSX setup and Windows atomic-file race fixed; final production build/browser console passed | [UI verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md), [app guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/README.md) |
+| SG5 unknown-track soak | 10,000 frames, bounded in-memory histories, no unknown persistence | 51 cached histories at end; zero persisted unknown segments; ≈361KiB traced heap growth; instrumented mean/p95 5.10/8.92ms | [SG5 verification](integration/sg5_verification.md) |
+| Enrollment robustness | Group photo, missing folder, empty/corrupt photos, failed import, model fingerprints | Ambiguous group rejected without changing source; bad files reported; valid reference retained; failed imports preserved active gallery | [SG5/UI verification](integration/sg5_verification.md) |
+| Duplicate enrollment photos | Three byte-identical copies imported with real YuNet 960/SG2/MobileFaceNet | One gallery sample, two `duplicate_photo` rejections, reference count one | [Regression test](app/tests/test_enrollment_duplicates.py) |
+| UI/HTTP/browser checks | Import/start/stop/error/CSV, named boxes, stage totals, detector choice, diagnostic views, origin/path restrictions and responsive layout | Initial 12 app tests; later 35, currently 36. JSX setup and Windows atomic-file race fixed; final production build/browser console passed | [UI verification](integration/sg5_verification.md), [app guide](app/README.md) |
 | Simulated live capture | Newest-frame/drop handling and release through real SG1–SG5 | 30 frames passed; source was simulated, not a physical camera accuracy test | [Live fixture](H:/CV_Project/integration/output/classroom_live_validation/report.json) |
 | Detector selection, all five stages | YuNet/SCRFD/960, positive demo, new gallery, brief/empty/unknown scenes | Latest eight cases/820 video frames passed. Same warmed 1080p street frames: detector medians 13.0/27.3/150.5ms for 640/960/SCRFD | [Latest fixed run](H:/CV_Project/integration/output/detector_selection/793d757b69234b79917fcb1d9bd10aa6/report.json) |
-| Repeated SCface five-stage controls | Accepted/rejected pose/scale probes replayed to check temporal evidence | 720 frame invocations; expected positive probes marked, rejected probe unmarked; repeated stills are not independent video accuracy data | [Dataset audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/RESULTS.md) |
+| Repeated SCface five-stage controls | Accepted/rejected pose/scale probes replayed to check temporal evidence | 720 frame invocations; expected positive probes marked, rejected probe unmarked; repeated stills are not independent video accuracy data | [Dataset audit](benchmarks/RESULTS.md) |
 | Broad public-data regression snapshot | SG1 48 +SG2 25 +SG3 28 +SG4 IPC 5 +SG4 C++ 36 +SG5 35 +app 35 +benchmark 8 | **220** checks passed at that milestone, plus 41 tracking groups; retained as historical evidence | [Snapshot JSON](H:/CV_Project/benchmarks/output/summary.json) |
 | Latest focused regression/UI snapshot | App 36 +benchmark 18; scorer/split/path/extraction checks; rendered 960 demo | **54** checks passed; UI 180 frames, named green box, one Present mark, zero console warnings/errors; these overlap earlier suites | [Face audit summary](H:/CV_Project/benchmarks/output/face_audit_summary.json) |
-| TensorRT build-plan/model checks | YuNet fixed graph, SCRFD model and dynamic shapes, MobileFaceNet batch-1..8 preparation | Dry runs/model parity checks passed; **no actual TensorRT engine, Jetson inference or thermal/throughput result** | [SG1 TODO](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md), [SG3 TODO](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) |
+| TensorRT build-plan/model checks | YuNet fixed graph, SCRFD model and dynamic shapes, MobileFaceNet batch-1..8 preparation | Dry runs/model parity checks passed; **no actual TensorRT engine, Jetson inference or thermal/throughput result** | [SG1 TODO](modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md), [SG3 TODO](modules/sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) |
 
 ## 7. Resource rights, reproducibility and remaining work
 
@@ -692,8 +692,8 @@ Model-weight rights and code licenses are separate. OpenCV YuNet's packaged
 notice is MIT; InsightFace's supplied SCRFD/MobileFaceNet pretrained packs carry
 non-commercial research restrictions. Model conversion does not change rights.
 See the [upstream notice](https://github.com/deepinsight/insightface/blob/master/python-package/README.md#license)
-and local [SCRFD](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg1_face_detection/sg1_face_detection/scrfd.NOTICE)
-/ [MobileFaceNet](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/sg3_recognition/mobilefacenet.NOTICE)
+and local [SCRFD](modules/sg1_face_detection/sg1_face_detection/scrfd.NOTICE)
+/ [MobileFaceNet](modules/sg3_face_recognition/sg3_recognition/mobilefacenet.NOTICE)
 notices. Eventual use needs suitable rights or permitted replacement weights.
 
 Research photo galleries/embeddings remain separate from the user's student
@@ -703,8 +703,8 @@ are preserved in [earlier sources](H:/CV_Project/benchmarks/data/sources.json),
 [Roboflow source](H:/CV_Project/benchmarks/data/roboflow_classroom_source.json)
 and [dataset notices](H:/CV_Project/benchmarks/data/NOTICE.md). Reports preserve
 settings, raw counts and scope. Benchmark/integration commands are in
-[benchmark instructions](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/README.md) and
-[integration instructions](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/README.md).
+[benchmark instructions](benchmarks/README.md) and
+[integration instructions](integration/README.md).
 
 Remaining work is recorded here rather than treated as completed:
 
@@ -756,6 +756,39 @@ for eventual target-built engines and sustained runtime tests using compatible
 JetPack/TensorRT versions, rather than estimating deployment FPS from Windows.
 
 ## 8. Update history and rule for future entries
+
+### Class-dataset video GitHub release preparation — 28 October 2026
+
+**SG1–SG5 / resource publication:** at the user's request, the existing local
+`resources/Class_dataset/video_CR#28.mp4` is prepared for publication as the
+asset of repository release `class-dataset-video-2026-10-28`. The MP4 is
+1,681,396,461 bytes and has SHA-256
+`f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`.
+The source, capture conditions, labels, consent status and reuse license were not
+supplied in this task, so the upload does not establish permission for reuse or
+fitness as a representative labeled dataset. No identities or other biometric
+details are recorded here.
+
+**Tools/configuration:** Git **2.43.0**, Git LFS **3.4.1** and GitHub CLI
+**2.45.0** for Linux arm64. The initial exact-path LFS pointer passed local
+integrity checks, but GitHub rejected its push because the repository owner's
+LFS budget was exhausted. The unpublished pointer and tracking exception were
+removed while retaining the local MP4 under the repository's general `*.mp4`
+ignore rule. A GitHub release asset is used instead. System-wide package
+installation was unavailable because `sudo` required an interactive password,
+so the Ubuntu tools were extracted under temporary storage.
+
+**Verification/result:** the local file type, size and SHA-256 were checked.
+GitHub device authentication succeeded as the repository owner; the release
+asset upload and remote size/hash verification are pending. This preparation
+ran **zero video frames, models, accuracy tests, camera tests or Jetson tests**.
+The video remains a single source file, not a count of unique people or an
+accuracy sample.
+
+**Limitations:** the media is a release asset, not a file in Git history or a
+fresh checkout. Media duration, codecs, annotations, representativeness,
+consent and licensing remain unverified; these must be resolved before the file
+is used or redistributed beyond the requested repository upload.
 
 ### SG4 optional re-entry memory — 25 October 2026
 
@@ -869,7 +902,7 @@ module branches; a subsequent `git ls-remote --heads` check matched all six remo
 hashes to their local commits. The initial integrated upload commit is
 `5b4e79a`; the existing two-commit remote history remains its ancestor. Exact
 initial verified references, file/path/equivalence checks and limitations are in the
-[upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json). **Zero model/camera/Jetson frames or
+[upload audit](docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json). **Zero model/camera/Jetson frames or
 accuracy tests were run** for this source publication task.
 
 **Limitations:** a fresh checkout still needs dependency installation, permitted
@@ -905,8 +938,9 @@ The rejected portrait-test preference is persisted in
 | 2026-10-06 | SG4 stability alternative and app comparison | Preserved legacy/source/binary snapshot; added Observation tracker, jitter/gap recovery, current-box overlays and identity freshness guard. R13 records final suites, 805-frame recorded proxies, 32 jitter/crossing seeds each, mixed MOT outcomes, 580 real five-stage video frames, 3,000-frame soak and UI verification. Fresh external webcam could not open and remains unverified. |
 | 2026-10-06 | Retired portrait demo and started user testing server | Persisted no-future-Amina/Lena-demo-test preference; saved webcam/YuNet/Observation selection, launched localhost app and verified HTTP readiness. Zero camera/model frames tested; real camera and enrollment validation remain pending. [Evidence](H:/CV_Project/integration/output/server_launch_2026_10_06/report.json). |
 | 2026-10-06 | Fixed room-camera recognition gating | R14: enrollment valid but all 166 faces blocked by SG2 blur. Added optional camera-tolerant quality (30), kept Standard (80), froze session settings and exposed scores. Paired JPEG matched 0.7426; later user live run yielded 292 known observations and one Present student, without classroom accuracy ground truth. 42 selected app checks/build/desktop-mobile UI passed; fresh 20-frame diagnostic had zero detections. Two supplied files are one distinct photo. Server remains running. |
-| 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
+| 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
 | 2026-10-25 | SG4 optional re-entry memory | Opt-in identity evidence for returning faces after a strong appearance match plus one fresh agreeing recognition, capped at four votes; IDs and wire contract unchanged. 51 native + 4 process tests passed (2 skipped); memory-off output identical to the previous build on 63,480 frames; integrated audits passed. Synthetic experiment: median return 1,600→300 ms at stride 3, but S01 look-alike wrong run 6→30 frames at stride 6 (first uncapped attempt 45). No camera/video/model/Jetson frames. [Experiment](modules/sg4_tracking/docs/reentry_experiment.md). |
+| 2026-10-28 | Prepare class-dataset video release asset | The exact-path LFS object passed local checks but GitHub rejected it because the repository owner's LFS budget was exhausted. Removed the unpublished pointer while retaining the ignored local MP4, then prepared the 1,681,396,461-byte file for release `class-dataset-video-2026-10-28`; SHA-256 `f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`. Release upload/verification pending. Source/license/consent and media/test characteristics were not supplied or validated. Zero frames or models were executed. |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their

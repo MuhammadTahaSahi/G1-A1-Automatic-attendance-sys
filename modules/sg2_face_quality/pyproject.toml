@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attendance-sg2-face-quality"
+version = "0.1.0"
+description = "Isolated face quality, pose, alignment, and normalized tensor publisher"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "opencv-python>=4.10,<5", "pyzmq>=25,<28", "jsonschema>=4.20,<5"]
+
+[project.scripts]
+sg2 = "sg2_face_quality.cli:main"
+
+[tool.setuptools]
+packages = ["sg2_face_quality"]
+
+[tool.setuptools.package-data]
+sg2_face_quality = ["schemas/*.json", "yunet.LICENSE"]

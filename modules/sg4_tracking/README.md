@@ -5,7 +5,7 @@ sessions) and **Legacy tracker** (preserved comparison). The alternative tolerat
 face-box size jitter, recovers using bounded last-observation geometry, repairs
 the filter after gaps, draws actual current boxes and expires stale identity
 evidence. Standalone defaults and old saved sessions remain legacy. See the
-[comparison, regressions and limits](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg4_stability_2026-10-06.md).
+[comparison, regressions and limits](../../integration/sg4_stability_2026-10-06.md).
 
 Run the alternative independently with `--config config/observation.json` in
 replay, IPC or benchmark mode; use `--config config/default.json` for legacy.
@@ -13,7 +13,7 @@ Neither mode changes SG3/SG5's version-1 contract. Previous source/configuration
 and binary hashes are preserved in
 [the snapshot](comparison/legacy_2026_10_06/manifest.json).
 
-Latest [dataset validation](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/benchmarks/RESULTS.md) adds box-height-aware covariance (`noise_reference_height: 64`). Initial, process and measurement noise scale together, preserving appearance safeguards and the version-1 wire contract. Set the reference height to 0 for legacy fixed pixel noise. The selected held-out noisy MOT windows improve from 4,258 to 171 ID switches; this is a pedestrian geometry test, not measured classroom face accuracy. The fast falling-ball proxy still fragments under the constant-velocity model.
+Latest [dataset validation](../../benchmarks/RESULTS.md) adds box-height-aware covariance (`noise_reference_height: 64`). Initial, process and measurement noise scale together, preserving appearance safeguards and the version-1 wire contract. Set the reference height to 0 for legacy fixed pixel noise. The selected held-out noisy MOT windows improve from 4,258 to 171 ID switches; this is a pedestrian geometry test, not measured classroom face accuracy. The fast falling-ball proxy still fragments under the constant-velocity model.
 
 This project implements the tracking and identity association module from `H:\AttendanceSystemInstructions.txt`. It accepts face boxes, quality scores, and recognition matches from SG-3, then emits track IDs, confirmed student IDs, confidence, and observation counts for SG-5.
 
@@ -112,13 +112,13 @@ For live identity testing, the next needed inputs are a webcam or classroom reco
 
 ## SG-3 recognition integration — 4 October 2026
 
-[SG-3](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/README.md) now publishes the exact existing version-1 input fields. The C++ tracker required no implementation changes. Separate-process tests cover known-demo confirmation, unknown rejections, rejected-quality boxes with null identities, street/classroom recordings, and exact box/quality forwarding. See the [four-module verification report](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/modules/sg3_face_recognition/docs/verification.md).
+[SG-3](../sg3_face_recognition/README.md) now publishes the exact existing version-1 input fields. The C++ tracker required no implementation changes. Separate-process tests cover known-demo confirmation, unknown rejections, rejected-quality boxes with null identities, street/classroom recordings, and exact box/quality forwarding. See the [four-module verification report](../sg3_face_recognition/docs/verification.md).
 
 For a real classroom deployment, enrollment data, quality/pose calibration, recognition/vote thresholds and Jetson profiling remain pending. SG-3 holds a frozen enrollment/model snapshot for a session; restart recognition and tracking after enrollment changes to clear previous votes. Use one camera stream per tracker process and align runtime detection limits. Current defaults permit 256 detections per frame and votes at quality ≥0.5 / similarity ≥0.65.
 
 ## Rigorous four-module audit
 
-The workspace [audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/deployment_readiness.md) exercises the independent modules and their real process handoffs. Regression fixes now recover strongly matching, motion-compatible disjoint boxes after an occlusion, initialize disjoint motion at low capture FPS and let unobserved tracks yield full capacity to fresh detections. Identity voting and the version-1 output contract are preserved. Eight additional C++ cases cover recovery gating, low-FPS initialization and capacity eviction.
+The workspace [audit](../../integration/deployment_readiness.md) exercises the independent modules and their real process handoffs. Regression fixes now recover strongly matching, motion-compatible disjoint boxes after an occlusion, initialize disjoint motion at low capture FPS and let unobserved tracks yield full capacity to fresh detections. Identity voting and the version-1 output contract are preserved. Eight additional C++ cases cover recovery gating, low-FPS initialization and capacity eviction.
 
 Embeddings are normalized once per frame; incompatible appearance is rejected before the motion solve. Queue high-water marks are now 16 messages per peer for bounded deployment pressure. Use `benchmark --faces 60 --benchmark-frames 200 --appearance-dim 512 --crowded 1` for a denser workload. See [design and tuning](docs/design.md) for these changes and capacity limits.
 
