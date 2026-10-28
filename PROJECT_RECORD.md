@@ -788,9 +788,11 @@ with zero frames; no new camera, GPU, model-accuracy or biometric test passed.
 [README.md](README.md), branch differences are in
 [the branch guide](docs/GIT_BRANCHES.md), and the privacy-preserving hardware
 check remains in [Hardware_testing](Hardware_testing/README.md). The retired
-portrait demo is no longer promoted in current SG1 instructions. GitHub `main`
-publication and remote hash verification are pending the final commit/push in
-this task; ignored venvs/builds/models/outputs/private media remain local.
+portrait demo is no longer promoted in current SG1 instructions. The complete
+source update was published to GitHub `main` in layout commit
+`84b76dd00034769b655e693223768f7ee32a9a33`; the push completed successfully and
+the remote branch was then hash-verified. Ignored venvs, builds, downloaded
+models, generated outputs and private media remain local.
 
 ### Jetson ARM64 environment, native build and camera diagnostic — 28 October 2026
 
@@ -975,7 +977,7 @@ The rejected portrait-test preference is persisted in
 | 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
 | 2026-10-28 | Prepare class-dataset video release asset | The exact-path LFS object passed local checks but GitHub rejected it because the repository owner's LFS budget was exhausted. Removed the unpublished pointer while retaining the ignored local MP4, then prepared the 1,681,396,461-byte file for release `class-dataset-video-2026-10-28`; SHA-256 `f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`. Release upload/verification pending. Source/license/consent and media/test characteristics were not supplied or validated. Zero frames or models were executed. |
 | 2026-10-28 | Fresh Jetson ARM64 environment/build/hardware check | On the Orin Nano Developer Kit, created local Python 3.11.18 `.venv`, installed all requested ARM64 pins and CMake 3.31.6, downloaded/verified YuNet and SCRFD, built native Release SG4, passed CTest 1/1, a 180-frame synthetic SG4 IPC demo and all 35 SG5 tests after fixing the Linux tracker name. Real-model CPU blank-frame probes ran once per detector. Camera test captured 0/20 frames; V4L2 had no device and Argus/GPU failed with CUDA status 100. No TensorRT/camera/accuracy pass claimed. [Dependencies](Dependencies.txt); [diagnostic](Hardware_testing/camera_face_detection.py). |
-| 2026-10-28 | Move SG1–SG5 from `modules/` to repository root | Preserved all five complete trees, updated live paths/CMake/docs, retained historical absolute evidence and module-only branch snapshots, and added SG1/SG2/SG5 root import bridges after the first SG5 run exposed namespace shadowing. Fresh ARM64 build/CTest 1/1, four SG4 process checks plus two expected artifact skips, 180-frame synthetic demo and final SG5 35/35 passed. Non-output links and stale live-path scan passed; camera remained unavailable with zero frames. GitHub publication pending final push. |
+| 2026-10-28 | Move SG1–SG5 from `modules/` to repository root | Preserved all five complete trees, updated live paths/CMake/docs, retained historical absolute evidence and module-only branch snapshots, and added SG1/SG2/SG5 root import bridges after the first SG5 run exposed namespace shadowing. Fresh ARM64 build/CTest 1/1, four SG4 process checks plus two expected artifact skips, 180-frame synthetic demo and final SG5 35/35 passed. Non-output links and stale live-path scan passed; camera remained unavailable with zero frames. Published to GitHub `main` as layout commit `84b76dd00034769b655e693223768f7ee32a9a33`; remote hash verification passed. |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their
