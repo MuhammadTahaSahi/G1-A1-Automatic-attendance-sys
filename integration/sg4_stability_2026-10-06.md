@@ -21,8 +21,8 @@ The alternative is our C++ implementation inspired by the last-observation
 recovery and re-update ideas in the [OC-SORT paper](https://openaccess.thecvf.com/content/CVPR2023/html/Cao_Observation-Centric_SORT_Rethinking_SORT_for_Robust_Multi-Object_Tracking_CVPR_2023_paper.html)
 and [official repository](https://github.com/noahcao/OC_SORT). It is **not a full
 OC-SORT/Deep OC-SORT reproduction**, and introduces no extra runtime library or
-model. [Source](../modules/sg4_tracking/src/observation.cpp),
-[profile](../modules/sg4_tracking/config/observation.json).
+model. [Source](../sg4_tracking/src/observation.cpp),
+[profile](../sg4_tracking/config/observation.json).
 
 - Localization noise scales with face width/height; box-size noise allows head-turn
   jitter. SG2 recognition quality is not treated as detector localization confidence.
@@ -43,8 +43,8 @@ model. [Source](../modules/sg4_tracking/src/observation.cpp),
 
 The previous algorithm branch, original configuration, and a source/binary
 snapshot are preserved. Legacy equality was checked on 283 identical messages,
-excluding processing time. [Snapshot manifest](../modules/sg4_tracking/comparison/legacy_2026_10_06/manifest.json),
-[original sources ZIP](../modules/sg4_tracking/comparison/legacy_2026_10_06/source.zip).
+excluding processing time. [Snapshot manifest](../sg4_tracking/comparison/legacy_2026_10_06/manifest.json),
+[original sources ZIP](../sg4_tracking/comparison/legacy_2026_10_06/source.zip).
 
 ## Recorded webcam geometry: current baseline versus alternative
 
@@ -174,11 +174,11 @@ student identity can reconfirm from new recognition evidence.
 
 ```powershell
 .venv\Scripts\ctest.exe --test-dir build --output-on-failure
-.venv\Scripts\python.exe -m unittest discover -s modules/sg4_tracking/tests -p "test_*.py" -v
+.venv\Scripts\python.exe -m unittest discover -s sg4_tracking/tests -p "test_*.py" -v
 .venv\Scripts\python.exe -m integration.test_tracking_stability --seeds 32
 .venv\Scripts\python.exe -m integration.test_tracker_pipeline
-.venv\Scripts\python.exe -m benchmarks.tracking --tag observation_recheck --config modules/sg4_tracking/config/observation.json --cases MOT16-05 MOT16-11 MOT20-03 MOT20-05 --scenarios stress
-build\attendance_tracker.exe replay --config modules/sg4_tracking/config/observation.json --input frames.jsonl --output tracks.jsonl
+.venv\Scripts\python.exe -m benchmarks.tracking --tag observation_recheck --config sg4_tracking/config/observation.json --cases MOT16-05 MOT16-11 MOT20-03 MOT20-05 --scenarios stress
+build\attendance_tracker.exe replay --config sg4_tracking/config/observation.json --input frames.jsonl --output tracks.jsonl
 ```
 
 Use `config/default.json` for legacy. For Linux/Jetson, rebuild the same sources

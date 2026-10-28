@@ -95,7 +95,7 @@ def temporal(directory, gallery, image_path, detector):
     engine = AttendanceEngine(directory/'attendance.sqlite',{'SCFACE-001':'SCface public subject 001'},
                               gallery_digest=models.gallery.digest,label='Repeated still integration fixture')
     process = subprocess.Popen([str(ROOT/'build/attendance_tracker.exe'),'replay','--config',
-                                str(ROOT/'modules/sg4_tracking/config/default.json')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+                                str(ROOT/'sg4_tracking/config/default.json')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE,text=True,creationflags=subprocess.CREATE_NO_WINDOW if sys.platform=='win32' else 0)
     image = canvas(cv2.imread(str(image_path)))
     counts = Counter()

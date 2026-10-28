@@ -7,7 +7,7 @@ def prepare():
     import numpy as np
     student = PHOTO_ROOT/'DEMO001'
     student.mkdir(parents=True, exist_ok=True)
-    photo = cv2.imread(str(ROOT/'modules/sg1_face_detection/output/samples/lena.jpg'))
+    photo = cv2.imread(str(ROOT/'sg1_face_detection/output/samples/lena.jpg'))
     if photo is None:
         raise RuntimeError('Demo portrait fixture missing; use your own student photo folder')
     scene = np.full((480, 640, 3), 40, np.uint8)

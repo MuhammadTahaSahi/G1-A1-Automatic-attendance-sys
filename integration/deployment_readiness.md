@@ -14,7 +14,7 @@ Embeddings are now normalized once per frame, and incompatible appearance is rej
 
 SG4 ZeroMQ queue limits are now 16 messages per peer rather than 1,000. With embedding messages capped at 4 MiB, this reduces possible queued-message memory. Queue limits are per peer and are not a total-process memory ceiling. A briefly paused consumer recovered every output; a permanently stalled consumer caused an explicit downstream timeout with bounded memory. A supervisor/restart policy is still required for unattended service.
 
-Changes are isolated to [SG4 tracking](../modules/sg4_tracking/src/tracker.cpp), [SG4 CLI/transport](../modules/sg4_tracking/src/main.cpp), its configuration/tests/docs and test-only integration tooling. The SG1/SG2/SG3 inference implementations, model weights, quality gates and recognition thresholds were preserved. The SG4 version-1 wire contract is preserved.
+Changes are isolated to [SG4 tracking](../sg4_tracking/src/tracker.cpp), [SG4 CLI/transport](../sg4_tracking/src/main.cpp), its configuration/tests/docs and test-only integration tooling. The SG1/SG2/SG3 inference implementations, model weights, quality gates and recognition thresholds were preserved. The SG4 version-1 wire contract is preserved.
 
 ## Input and output correctness
 

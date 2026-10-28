@@ -4,8 +4,8 @@ from .common import ROOT
 
 DEFAULT_TRACKER='observation'
 TRACKER_CONFIGS={
-    'observation': ROOT/'modules/sg4_tracking/config/observation.json',
-    'legacy': ROOT/'modules/sg4_tracking/config/default.json',
+    'observation': ROOT/'sg4_tracking/config/observation.json',
+    'legacy': ROOT/'sg4_tracking/config/default.json',
 }
 
 

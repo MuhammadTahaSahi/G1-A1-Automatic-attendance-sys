@@ -1,6 +1,8 @@
 # Attendance System — Implementation and Testing Record
 
-**Last updated: 7 October 2026.** Workspace: `H:\CV_Project`.
+**Last updated: 28 October 2026.** Current Jetson workspace:
+`/home/jetson/Desktop/G1-A1-Automatic-attendance-sys`; earlier Windows evidence
+retains its original `H:\CV_Project` paths.
 
 This is the living record of what we built, which tools and resources we used,
 what we tested, what each test showed, and what changed because of it. Future
@@ -26,7 +28,7 @@ originally referenced on `H:\`. They were design inputs, not evidence that an
 algorithm, accuracy claim or hardware-speed claim was correct. The current
 implementation and verification reports are the evidence; original plan files
 are not currently present at those root paths. SG3's fact-check decisions are
-preserved in [its decision record](modules/sg3_face_recognition/docs/decisions.md).
+preserved in [its decision record](sg3_face_recognition/docs/decisions.md).
 
 | Stage | Job | Main input → output | Current implementation |
 |---|---|---|---|
@@ -36,8 +38,8 @@ preserved in [its decision record](modules/sg3_face_recognition/docs/decisions.m
 | SG4 | Tracking and identity association | All recognition observations → persistent tracks and confirmed identities | Selectable legacy or observation-based C++ tracker; temporal identity votes |
 | SG5 | Attendance | Confirmed, currently observed tracks → attendance rows and evidence | CPU Python policy engine, SQLite and CSV |
 
-Production source is isolated under `modules/sg1_face_detection` through
-`modules/sg5_attendance`. `app/` composes the modules; `integration/` tests their
+Production source is isolated under `sg1_face_detection` through
+`sg5_attendance`. `app/` composes the modules; `integration/` tests their
 handoffs; `benchmarks/` holds independent research data, evaluators and reports.
 SG4 does not detect/recognize faces; SG5 does not run neural models.
 
@@ -66,7 +68,7 @@ Windows development environment, not an installed Jetson environment.
 | pyzmq / JSON Schema | Independent process communication and contract validation | **27.1.0 / jsonschema 4.25.1**; [ZeroMQ](https://zeromq.org/) and [JSON Schema](https://json-schema.org/) |
 | C++17 / Eigen | SG4 Kalman matrices and tracking core | Eigen **3.4.0** from its official GitLab release |
 | nlohmann/json / libzmq / cppzmq | Native SG4 JSON and transport | **3.12.0 / 4.3.5 / 4.11.0**, official release archives with pinned SHA-256 |
-| CMake / Ninja / w64devkit GCC | Windows native builds and C++ checks | **CMake 3.31.6**, **Ninja 1.11.1.4**, portable w64devkit **2.4.0**; source URLs/hashes in [CMake configuration](modules/sg4_tracking/CMakeLists.txt) and [Windows build script](modules/sg4_tracking/scripts/build_windows.ps1) |
+| CMake / Ninja / w64devkit GCC | Windows native builds and C++ checks | **CMake 3.31.6**, **Ninja 1.11.1.4**, portable w64devkit **2.4.0**; source URLs/hashes in [CMake configuration](sg4_tracking/CMakeLists.txt) and [Windows build script](sg4_tracking/scripts/build_windows.ps1) |
 | SQLite / Python standard library | Galleries, atomic attendance persistence, CSV, HTTP server and helper scripts | [SQLite](https://www.sqlite.org/); SG5 uses WAL/transactions and one writer lease |
 | React / React DOM / Vite | Attendance Studio UI | **19.1.1 / 19.1.1 / 6.4.3**; [package lock](app/frontend/package-lock.json); current Node **24.18.0**, npm **11.16.0** |
 | Python unittest / CTest / custom harnesses | Unit, real-model, native, IPC, replay, fault and load tests | `tests/` in each module, plus `integration/` and `benchmarks/tests/` |
@@ -96,7 +98,7 @@ from real model inference.
 and InsightFace [v0.7 `buffalo_m`](https://github.com/deepinsight/insightface/releases/tag/v0.7),
 member `buffalo_m/det_2.5g.onnx`. SCRFD output-shape annotations were repaired for
 dynamic sizes; neural weights were unchanged. Hashes and download logic:
-[SG1 model source](modules/sg1_face_detection/sg1_face_detection/model.py).
+[SG1 model source](sg1_face_detection/sg1_face_detection/model.py).
 
 **Current choices:** standalone SG1 defaults to SCRFD; the app defaults to
 **YuNet 640** and offers **YuNet classroom 960** and **SCRFD-2.5G**. The width
@@ -112,7 +114,7 @@ added the selectable 960 YuNet profile using WIDER development results.
 **Limits:** tiny/occluded faces, false detections and printed faces remain possible.
 Detection alone cannot establish identity or physical attendance. Real TensorRT
 conversion/runtime and target throughput are pending in the
-[SG1 Jetson checklist](modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md).
+[SG1 Jetson checklist](sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md).
 
 ### SG2 — Quality, alignment and preprocessing
 
@@ -125,7 +127,7 @@ as `(pixel − 127.5) / 127.5`; rejected observations retain reasons and boxes.
 
 **Current baseline:** width AND height ≥32 original pixels; Laplacian variance
 ≥80; mean gray 45–210; yaw/pitch/roll limits 45°/35°/30°; minimum combined quality
-0.45. Defaults/configuration: [SG2 guide](modules/sg2_face_quality/README.md).
+0.45. Defaults/configuration: [SG2 guide](sg2_face_quality/README.md).
 These are provisional gates, not universally validated suitability thresholds.
 
 **6 October camera-gating fix:** the app now offers Standard (blur cutoff 80)
@@ -144,7 +146,7 @@ integration passed actual two-second live leases.
 
 **Limits:** generic pose and assumed intrinsics require real camera calibration.
 No dedicated mask/occlusion classifier is implemented. Accepted faces can still
-fail recognition. [Quality verification](modules/sg2_face_quality/docs/verification.md).
+fail recognition. [Quality verification](sg2_face_quality/docs/verification.md).
 
 ### SG3 — Recognition and enrollment
 
@@ -162,7 +164,7 @@ Their boxes still reach SG4. Unknown people are never enrolled automatically.
 
 The ONNX model already existed; only batch annotations were corrected, with graph
 nodes/weights and numerical batch equivalence checked. No PyTorch re-export was
-needed. [Model/source hashes](modules/sg3_face_recognition/sg3_recognition/model.py).
+needed. [Model/source hashes](sg3_face_recognition/sg3_recognition/model.py).
 
 **Changes caused by tests:** corrected PUSH/PULL binding roles; replaced expensive
 dense-vector schema validation with bounded numeric/vector checks, eliminating
@@ -172,7 +174,7 @@ six observed tensor expiries in the final street run. The app now recommends
 **Not adopted:** an enrollment-view-plus-centroid matching experiment improved
 calibration recall by only two probes; production matching was retained.
 Stronger models and threshold changes await representative calibration/test data.
-[Recognition verification](modules/sg3_face_recognition/docs/verification.md).
+[Recognition verification](sg3_face_recognition/docs/verification.md).
 
 **6 October recognition investigation:** two supplied files successfully enrolled
 one identity but decoded to the same photo. A failing camera session skipped all
@@ -188,7 +190,7 @@ blockage, not the broader held-out recognition accuracy limitation. See R14.
 the previous **Legacy tracker** remains selectable and independently runnable.
 Standalone default configuration and saved sessions without a tracker field keep
 legacy behavior. Original sources/config/binary fingerprints are preserved in
-[the snapshot](modules/sg4_tracking/comparison/legacy_2026_10_06/manifest.json).
+[the snapshot](sg4_tracking/comparison/legacy_2026_10_06/manifest.json).
 
 The new mode adds face-size-aware localization/size noise independent of SG2
 recognition quality; fresh/lost matching passes; bounded last-observation recovery
@@ -198,7 +200,7 @@ hits/votes/attendance. Its profile permits 60 missing frames / 3 seconds and
 three tentative misses; positive identity evidence expires after 1.5 seconds.
 Wire schemas, recognition thresholds and SG5 policy remain unchanged. See
 [the dated comparison](integration/sg4_stability_2026-10-06.md) and
-[alternative source](modules/sg4_tracking/src/observation.cpp).
+[alternative source](sg4_tracking/src/observation.cpp).
 
 **Implementation:** our CPU-only C++17/Eigen tracker, using an eight-state
 constant-velocity Kalman filter for box center/size/velocities, capture-time
@@ -222,7 +224,7 @@ box-height-aware initial/process/measurement covariance above a 64px reference.
 **Limits:** no persistent reidentification after an expired track; strong
 acceleration can fragment this constant-velocity model; body-box benchmarks do
 not establish classroom face-tracking accuracy. Cached identity confidence is
-vote agreement. [Algorithm/configuration](modules/sg4_tracking/docs/design.md),
+vote agreement. [Algorithm/configuration](sg4_tracking/docs/design.md),
 [four-stage audit](integration/deployment_readiness.md).
 
 ### SG5 — Attendance
@@ -248,7 +250,7 @@ absence. SG4 v1 does not expose fresh recognition on every frame, so SG5 counts
 confirmed track observations, including cached identity. The new Observation
 tracker bounds positive-identity staleness to 1.5 seconds; preserved legacy
 behavior lacks this timeout. Neither proves every cached observation is correct.
-[SG5 guide](modules/sg5_attendance/README.md),
+[SG5 guide](sg5_attendance/README.md),
 [verification](integration/sg5_verification.md).
 
 ## 4. App and camera work
@@ -314,7 +316,7 @@ FPS, original 4K clip 3.55 FPS, smaller copy 39.87 FPS offline. Original pixels,
 ordered messages, boxes, leases and cleanup passed. The room webcam produced one
 box per frame. Video counts differed by resolution; there were no independent
 box labels. This established capture/handoff and resolution cost, not identity
-accuracy. [Report](modules/sg1_face_detection/docs/live_testing.md).
+accuracy. [Report](sg1_face_detection/docs/live_testing.md).
 
 ### R03 — User-provided classroom and street recordings
 
@@ -336,9 +338,9 @@ annotations, so counts and spot checks were not global accuracy scores.
 **Effect:** introduced SCRFD while keeping YuNet, and exposed SG2 camera-detail
 limits. On 257 classroom frames only **10/5,283** observations passed SG2;
 **5,176** triggered the native 32px size gate. Reports:
-[initial videos](modules/sg1_face_detection/docs/user_video_testing_2026-10-04.md),
-[upgrade](modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md),
-[SG2](modules/sg2_face_quality/docs/verification.md).
+[initial videos](sg1_face_detection/docs/user_video_testing_2026-10-04.md),
+[upgrade](sg1_face_detection/docs/detector_upgrade_2026-10-04.md),
+[SG2](sg2_face_quality/docs/verification.md).
 
 ### R04 — SCface public examples
 
@@ -650,12 +652,12 @@ creating it did not rerun model, hardware or performance tests.
 
 | Test family / milestone | What was checked | Recorded result and practical meaning | Evidence |
 |---|---|---|---|
-| Initial SG1 suite and packaging | Real localization, empty/dim/blurred inputs, coordinates, NMS/tiling, schemas, storage/leases/quotas, metrics, IPC, wheel assets | 30 tests passed; real 45-frame demo passed; later suites expanded it | [Initial SG1 verification](modules/sg1_face_detection/docs/verification.md) |
-| SG1 detector upgrade | Both real detectors, dynamic head shapes, normalization/stride, refinement budgets and shutdown cleanup | 42 tests passed at upgrade; later 45 included TensorRT-plan tests and broad audit had 48 | [Upgrade](modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md) |
-| SG2 unit/process/math tests | Original crop math, projected pose/alignment, RGB/CHW normalization, score independence, expiry and ownership | 23 tests passed at build; later 25 after blur change; 50/50 controlled decisions correct: ten good accepted, ten each blurred/dark/bright/pixelated rejected | [SG2 verification](modules/sg2_face_quality/docs/verification.md) |
-| SG3 unit/model/gallery tests | SQLite lifecycle, centroids, ambiguity/thresholds, profile mismatch, batching/equivalence, metadata, leases, mock blocking, independent wheel/replay and real SG4 handoff | 28 tests passed; actual two-known/four-unknown demo probes behaved correctly, but were too small/correlated to estimate real accuracy | [SG3 verification](modules/sg3_face_recognition/docs/verification.md) |
-| SG1→SG2→SG3→SG4 live-lease runs | Ordered boxes/quality, real models, two-second tensor leases, unique student ownership | Known demo 45 frames/90 known observations; street 100 frames/344 inferred unknown; classroom 257 frames/10 unknown; final tensor expiries zero after optimization | [Four-process verification](modules/sg3_face_recognition/docs/verification.md) |
-| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](modules/sg4_tracking/docs/verification.md), [audit](integration/deployment_readiness.md) |
+| Initial SG1 suite and packaging | Real localization, empty/dim/blurred inputs, coordinates, NMS/tiling, schemas, storage/leases/quotas, metrics, IPC, wheel assets | 30 tests passed; real 45-frame demo passed; later suites expanded it | [Initial SG1 verification](sg1_face_detection/docs/verification.md) |
+| SG1 detector upgrade | Both real detectors, dynamic head shapes, normalization/stride, refinement budgets and shutdown cleanup | 42 tests passed at upgrade; later 45 included TensorRT-plan tests and broad audit had 48 | [Upgrade](sg1_face_detection/docs/detector_upgrade_2026-10-04.md) |
+| SG2 unit/process/math tests | Original crop math, projected pose/alignment, RGB/CHW normalization, score independence, expiry and ownership | 23 tests passed at build; later 25 after blur change; 50/50 controlled decisions correct: ten good accepted, ten each blurred/dark/bright/pixelated rejected | [SG2 verification](sg2_face_quality/docs/verification.md) |
+| SG3 unit/model/gallery tests | SQLite lifecycle, centroids, ambiguity/thresholds, profile mismatch, batching/equivalence, metadata, leases, mock blocking, independent wheel/replay and real SG4 handoff | 28 tests passed; actual two-known/four-unknown demo probes behaved correctly, but were too small/correlated to estimate real accuracy | [SG3 verification](sg3_face_recognition/docs/verification.md) |
+| SG1→SG2→SG3→SG4 live-lease runs | Ordered boxes/quality, real models, two-second tensor leases, unique student ownership | Known demo 45 frames/90 known observations; street 100 frames/344 inferred unknown; classroom 257 frames/10 unknown; final tensor expiries zero after optimization | [Four-process verification](sg3_face_recognition/docs/verification.md) |
+| Native SG4/core/IPC suites | Kalman/assignment, lifecycle, identity revocation/ownership, parsing, malformed messages and IPC | Initial 26 C++ + five process checks; 34 C++ at recovery audit; 36 after covariance change; Hungarian checked against exhaustive solutions in 100 trials | [Initial SG4](sg4_tracking/docs/verification.md), [audit](integration/deployment_readiness.md) |
 | Seeded SG4 crossings/occlusions | 32 seeds, shuffled boxes, jitter/acceleration/timestamps, gaps, unknown/weak/wrong recognition | 7,680 frames; 44,916 scored observations had zero switches/wrong or missed confirmations after warmup; 556 ambiguous observations excluded; ideal signatures, not measured biometrics | [Audit](integration/deployment_readiness.md) |
 | SG4 recovery/capacity/fault/load groups | Low-FPS startup, disjoint recovery, reentry, empty input, capacity eviction, 16 malformed-wire mutations, 3,000 frames/30 faces/512-value soak | All 41 groups passed after three original regressions were fixed; soak RSS ≈6.6MiB, no sustained growth beyond allowance | [Final groups](H:/CV_Project/integration/output/audit_2026-10-04/tracking_after/summary.json) |
 | Real-model boundary faults | 19 expired/missing/invalid source/tensor/profile/mock/gallery cases | All passed; skipped input remained null, malformed input errored; outputs safely consumed by native SG4 | [Boundary report](H:/CV_Project/integration/output/audit_2026-10-04/boundaries/summary.json) |
@@ -674,7 +676,7 @@ creating it did not rerun model, hardware or performance tests.
 | Repeated SCface five-stage controls | Accepted/rejected pose/scale probes replayed to check temporal evidence | 720 frame invocations; expected positive probes marked, rejected probe unmarked; repeated stills are not independent video accuracy data | [Dataset audit](benchmarks/RESULTS.md) |
 | Broad public-data regression snapshot | SG1 48 +SG2 25 +SG3 28 +SG4 IPC 5 +SG4 C++ 36 +SG5 35 +app 35 +benchmark 8 | **220** checks passed at that milestone, plus 41 tracking groups; retained as historical evidence | [Snapshot JSON](H:/CV_Project/benchmarks/output/summary.json) |
 | Latest focused regression/UI snapshot | App 36 +benchmark 18; scorer/split/path/extraction checks; rendered 960 demo | **54** checks passed; UI 180 frames, named green box, one Present mark, zero console warnings/errors; these overlap earlier suites | [Face audit summary](H:/CV_Project/benchmarks/output/face_audit_summary.json) |
-| TensorRT build-plan/model checks | YuNet fixed graph, SCRFD model and dynamic shapes, MobileFaceNet batch-1..8 preparation | Dry runs/model parity checks passed; **no actual TensorRT engine, Jetson inference or thermal/throughput result** | [SG1 TODO](modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md), [SG3 TODO](modules/sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) |
+| TensorRT build-plan/model checks | YuNet fixed graph, SCRFD model and dynamic shapes, MobileFaceNet batch-1..8 preparation | Dry runs/model parity checks passed; **no actual TensorRT engine, Jetson inference or thermal/throughput result** | [SG1 TODO](sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md), [SG3 TODO](sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) |
 
 ## 7. Resource rights, reproducibility and remaining work
 
@@ -682,8 +684,8 @@ Model-weight rights and code licenses are separate. OpenCV YuNet's packaged
 notice is MIT; InsightFace's supplied SCRFD/MobileFaceNet pretrained packs carry
 non-commercial research restrictions. Model conversion does not change rights.
 See the [upstream notice](https://github.com/deepinsight/insightface/blob/master/python-package/README.md#license)
-and local [SCRFD](modules/sg1_face_detection/sg1_face_detection/scrfd.NOTICE)
-/ [MobileFaceNet](modules/sg3_face_recognition/sg3_recognition/mobilefacenet.NOTICE)
+and local [SCRFD](sg1_face_detection/sg1_face_detection/scrfd.NOTICE)
+/ [MobileFaceNet](sg3_face_recognition/sg3_recognition/mobilefacenet.NOTICE)
 notices. Eventual use needs suitable rights or permitted replacement weights.
 
 Research photo galleries/embeddings remain separate from the user's student
@@ -746,6 +748,112 @@ for eventual target-built engines and sustained runtime tests using compatible
 JetPack/TensorRT versions, rather than estimating deployment FPS from Windows.
 
 ## 8. Update history and rule for future entries
+
+### SG1–SG5 root-directory relocation — 28 October 2026
+
+**Implementation/layout:** at the user's request, the complete
+`sg1_face_detection/`, `sg2_face_quality/`, `sg3_face_recognition/`,
+`sg4_tracking/` and `sg5_attendance/` trees were moved from `modules/` directly
+into the repository root on `main`; internal source/test/docs/assets structure
+was preserved and the now-empty `modules/` directory was removed. Root CMake,
+app/integration/benchmark paths, tests, dependency commands, module guides and
+current relative documentation links were updated. Historical absolute
+`H:/CV_Project/modules/...` evidence, the immutable 7 October upload audit and
+the five point-in-time module-only branch layouts remain unchanged.
+
+Moving project folders to the import root initially caused Python to resolve
+the outer SG1/SG2/SG5 directories as namespace packages instead of their inner
+installed packages. The first relocated SG5 run therefore had two IPC tests
+pass and one test-module import error. Root import/entry-point bridges now route
+those project directories to their implementation packages; all four editable
+installs resolve to the new root paths and `python -m` entry points for SG1, SG2
+and SG5 load successfully. SG3's project and import names already differ and did
+not need a bridge.
+
+**Executed validation:** CMake 3.31.6 `--fresh` regenerated the standard build
+from root `sg4_tracking/`; the ARM64 Release build and CTest **1/1** passed.
+Four SG4 Python process checks passed and two optional recorded-artifact cases
+were skipped because their generated recordings were not requested. The safe
+synthetic SG4 ZeroMQ demo passed **180/180 frames** from the new root wrapper;
+mean core and round-trip times were 0.0221 ms and 1.4760 ms on this run, excluding
+camera/detection/recognition. After the import bridge fix, all **35 SG5 tests**
+passed including native SG4-to-SG5 IPC. App Observation/Legacy config paths,
+all requested package imports, editable source URLs, CLI entry points, `pip
+check`, Python syntax, non-output relative Markdown links and live old-path scans
+passed. The no-camera diagnostic still correctly returned `camera_unavailable`
+with zero frames; no new camera, GPU, model-accuracy or biometric test passed.
+
+**Documentation/publication:** current setup is in
+[Dependencies.txt](Dependencies.txt), root layout/commands are in
+[README.md](README.md), branch differences are in
+[the branch guide](docs/GIT_BRANCHES.md), and the privacy-preserving hardware
+check remains in [Hardware_testing](Hardware_testing/README.md). The retired
+portrait demo is no longer promoted in current SG1 instructions. GitHub `main`
+publication and remote hash verification are pending the final commit/push in
+this task; ignored venvs/builds/models/outputs/private media remain local.
+
+### Jetson ARM64 environment, native build and camera diagnostic — 28 October 2026
+
+**SG1/SG4/SG5 implementation and configuration:** the actual host identifies as
+an **NVIDIA Jetson Orin Nano Developer Kit**, ARM64, 15 W mode, Ubuntu 24.04.4,
+L4T R39.2 / JetPack 7.2 and kernel `6.8.12-1021-tegra`. CUDA 13.2 and TensorRT
+10.16.2.10 packages are installed. The OS Python 3.12.3 did not meet the requested
+3.10/3.11 constraint, so uv 0.13.6 installed project-local CPython 3.11.18 and a
+fresh `.venv`; CMake 3.31.6 was installed in that venv. All direct pins in the
+new [root requirements](requirements.txt) installed as ARM64 wheels, SG1 and SG5
+were installed editable, and `pip check` passed. Exact reproduction commands,
+resolved tools and limitations are in [Dependencies.txt](Dependencies.txt).
+
+The fresh `build/` was configured from Linux source with GCC/G++ 13.3.0 and two
+parallel Release jobs. CMake downloaded the pinned Eigen 3.4.0, nlohmann/json
+3.12.0, libzmq 4.3.5 and cppzmq 4.11.0 sources. No Windows build directory or
+venv was reused. The platform-safe [root demo](tools/run_demo.py) deliberately
+uses synthetic SG4 geometry and avoids SG1's retired portrait fixture. The SG4
+demo now reports the actual platform instead of a hardcoded Windows label. The
+SG5 native IPC test now selects `attendance_tracker` on Linux rather than always
+looking for `attendance_tracker.exe`.
+
+**Models/resources and access:** the pinned MIT-noticed YuNet model and the
+non-commercial-research InsightFace SCRFD detector were downloaded from the
+public sources already recorded in SG1. SHA-256 values are respectively
+`8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` and
+`bf228ee587ee4ef9aa183801878d9aa72b6549dfaf740372c209afed2ae0db81`.
+SCRFD provenance generation now retains source/archive/member, transformation,
+size and license fields without rewriting tracked metadata on repeat downloads.
+
+**Executed tests/results on the Jetson:** CTest passed its one native test
+executable. The synthetic SG4 ZeroMQ demo passed all **180 frames** with mean
+core time 0.0322 ms and mean Python/C++ round trip 1.5559 ms; these synthetic
+geometry timings exclude detection, camera and recognition. After the Linux
+binary-name fix, all **35 SG5 tests** passed, including real native SG4-to-SG5
+IPC; the first run had 34 passes and one skipped native test. One all-black
+synthetic frame per real detector executed on CPU: YuNet 31.841 ms and SCRFD
+89.065 ms, both with zero faces. These are single cold operational probes, not
+throughput or accuracy measurements. Evidence:
+[SG4 demo summary](integration/output/jetson_sg4_demo/summary.json),
+[saved camera report](Hardware_testing/output/camera_face_detection_report.json),
+[camera diagnostic source](Hardware_testing/camera_face_detection.py), and
+[hardware instructions](Hardware_testing/README.md).
+
+**Camera/GPU failure and limits:** the bounded camera diagnostic requested 20
+frames at 1280×720/30 with YuNet but captured **zero frames**. No `/dev/video*`
+node exists. `/dev/media0`, the Argus socket/service and `nvarguscamerasrc` are
+present, but the five-buffer no-storage probe reported `NvRmGpuLibOpen failed`,
+CUDA status 100, then crashed inside the NVIDIA stack and timed out. `nvidia-smi`
+found no device and `trtexec` reported no CUDA-capable device. The pip OpenCV
+wheel has V4L2 but no GStreamer support. Three idle `tegrastats` samples showed
+about 48°C and 4.8–4.9 W, but this was not a sustained model/camera workload.
+No camera frames, TensorRT engine, GPU inference, biometric accuracy, enrollment
+or attendance claim passed. Fix GPU device/driver exposure and connect/configure
+the intended camera before repeating the privacy-preserving diagnostic.
+
+**Failed attempts and fixes:** sudo package installation was unavailable because
+an interactive password is required; missing Python 3.11/venv and CMake were
+therefore installed locally. The first bootstrap pip attempt encountered an
+unreadable global Cython metadata directory; isolated `python -S` bootstrap fixed
+it. The user-specified root demo path was absent; a safe synthetic wrapper was
+added rather than running the prohibited SG1 portrait demo. The camera failures
+remain unresolved hardware/driver blockers, not silently converted to a pass.
 
 ### Class-dataset video GitHub release preparation — 28 October 2026
 
@@ -866,6 +974,8 @@ The rejected portrait-test preference is persisted in
 | 2026-10-06 | Fixed room-camera recognition gating | R14: enrollment valid but all 166 faces blocked by SG2 blur. Added optional camera-tolerant quality (30), kept Standard (80), froze session settings and exposed scores. Paired JPEG matched 0.7426; later user live run yielded 292 known observations and one Present student, without classroom accuracy ground truth. 42 selected app checks/build/desktop-mobile UI passed; fresh 20-frame diagnostic had zero detections. Two supplied files are one distinct photo. Server remains running. |
 | 2026-10-07 | Publish GitHub source and five module-only branches | Uploaded 235 integrated source/documentation files on main and five isolated module trees, retaining the original history/interface README. Atomic push succeeded; all six remote hashes matched local refs. Module source/test equivalence and path checks passed; credential-pattern/excluded-artifact scans had zero matches. Corrected angle-bracket link parsing; retained historical whitespace. [Upload audit](docs/GITHUB_UPLOAD_AUDIT_2026-10-07.json); zero new model/camera/Jetson tests. |
 | 2026-10-28 | Prepare class-dataset video release asset | The exact-path LFS object passed local checks but GitHub rejected it because the repository owner's LFS budget was exhausted. Removed the unpublished pointer while retaining the ignored local MP4, then prepared the 1,681,396,461-byte file for release `class-dataset-video-2026-10-28`; SHA-256 `f5c1cfca95e1cc6d9f26f05be7a15bc4c7539685c58df0155d4ae0a59464cc97`. Release upload/verification pending. Source/license/consent and media/test characteristics were not supplied or validated. Zero frames or models were executed. |
+| 2026-10-28 | Fresh Jetson ARM64 environment/build/hardware check | On the Orin Nano Developer Kit, created local Python 3.11.18 `.venv`, installed all requested ARM64 pins and CMake 3.31.6, downloaded/verified YuNet and SCRFD, built native Release SG4, passed CTest 1/1, a 180-frame synthetic SG4 IPC demo and all 35 SG5 tests after fixing the Linux tracker name. Real-model CPU blank-frame probes ran once per detector. Camera test captured 0/20 frames; V4L2 had no device and Argus/GPU failed with CUDA status 100. No TensorRT/camera/accuracy pass claimed. [Dependencies](Dependencies.txt); [diagnostic](Hardware_testing/camera_face_detection.py). |
+| 2026-10-28 | Move SG1–SG5 from `modules/` to repository root | Preserved all five complete trees, updated live paths/CMake/docs, retained historical absolute evidence and module-only branch snapshots, and added SG1/SG2/SG5 root import bridges after the first SG5 run exposed namespace shadowing. Fresh ARM64 build/CTest 1/1, four SG4 process checks plus two expected artifact skips, 180-frame synthetic demo and final SG5 35/35 passed. Non-output links and stale live-path scan passed; camera remained unavailable with zero frames. GitHub publication pending final push. |
 
 For each future meaningful build or test, update the affected stage/resource/test
 row and append an entry below this history. Preserve old results with their

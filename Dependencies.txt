@@ -1,0 +1,124 @@
+# Attendance System Jetson Dependencies
+
+Updated: 28 October 2026
+
+## Verified target
+
+- Board: NVIDIA Jetson Orin Nano Developer Kit, ARM64, 15 W power mode
+- OS: Ubuntu 24.04.4 LTS; L4T R39.2; JetPack 7.2
+- Kernel: `6.8.12-1021-tegra`
+- CUDA/TensorRT installed: CUDA 13.2 / TensorRT 10.16.2.10
+- Project Python: project-local CPython 3.11.18 in `.venv`
+- CMake: project-local 3.31.6 in `.venv/bin/cmake`
+- C/C++: GCC/G++ 13.3.0; C++17 Release build
+
+The OS default Python is 3.12.3 and does not meet this project's requested
+3.10/3.11 constraint. System CMake and `python3.12-venv` were absent, and sudo
+requires an interactive password. A project-local Python/CMake setup was used;
+no Windows build or virtual-environment directory was copied.
+
+## System packages verified
+
+`build-essential`, `g++`, `python3-dev`, `wget`, and `git` are installed from
+Ubuntu. A non-interactive `sudo apt-get update` was attempted and rejected
+because sudo authentication was unavailable. If an administrator wants the OS
+packages installed globally, run:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential g++ python3-dev python3-venv wget git cmake
+```
+
+Ubuntu 24.04's default Python remains 3.12, so use the project-local Python 3.11
+workflow below even after installing the system packages.
+
+## Recreate the local Python 3.11 environment
+
+The host's global pip also encountered an unreadable third-party
+`cython-3.2.9.dist-info` directory. `-S` isolates the bootstrap from that global
+site state.
+
+```bash
+env PYTHONPATH=/usr/lib/python3/dist-packages \
+  python3 -S -m pip install --target .tools/uv-bootstrap uv
+
+env PYTHONPATH=.tools/uv-bootstrap \
+  UV_PYTHON_INSTALL_DIR=.tools/python UV_CACHE_DIR=.tools/uv-cache \
+  python3 -S -m uv python install 3.11
+
+env PYTHONPATH=.tools/uv-bootstrap \
+  UV_PYTHON_INSTALL_DIR=.tools/python UV_CACHE_DIR=.tools/uv-cache \
+  python3 -S -m uv venv --seed --python 3.11 .venv
+
+.venv/bin/python -m pip install cmake==3.31.6
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-deps \
+  -e sg1_face_detection -e sg2_face_quality \
+  -e sg3_face_recognition -e sg5_attendance
+```
+
+The direct pins are in `requirements.txt`:
+
+- numpy 2.2.6
+- opencv-python 4.12.0.88
+- onnxruntime 1.30.0
+- onnx 1.19.0
+- pyzmq 27.2.0
+- jsonschema 4.26.0
+- attrs 26.1.0
+- jsonschema-specifications 2025.9.1
+- referencing 0.37.0
+- rpds-py 2026.9.1
+- typing_extensions 4.16.0
+
+`pip check` passed. Resolved transitive packages include flatbuffers 25.12.19,
+ml_dtypes 0.6.0, packaging 26.3, protobuf 7.36.2, and wheel/setuptools from the
+seeded environment.
+
+## Detector models
+
+```bash
+.venv/bin/python -m sg1_face_detection download-model --detector yunet
+.venv/bin/python -m sg1_face_detection download-model --detector scrfd
+```
+
+- YuNet SHA-256: `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`
+- SCRFD prepared graph SHA-256: `bf228ee587ee4ef9aa183801878d9aa72b6549dfaf740372c209afed2ae0db81`
+
+YuNet uses the packaged OpenCV Zoo license. The pretrained InsightFace SCRFD
+pack is restricted to non-commercial research; see the module notice and source
+JSON. Both files were downloaded from their pinned public sources and verified.
+
+## Fresh native build and checks
+
+```bash
+env PATH="$PWD/.venv/bin:/usr/bin:/bin" \
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+env PATH="$PWD/.venv/bin:/usr/bin:/bin" \
+  cmake --build build --parallel 2
+env PATH="$PWD/.venv/bin:/usr/bin:/bin" \
+  ctest --test-dir build --output-on-failure
+.venv/bin/python tools/run_demo.py
+.venv/bin/python -m unittest discover -s sg5_attendance/tests -v
+```
+
+The fresh ARM64 build fetched the checksum-pinned Eigen 3.4.0,
+nlohmann/json 3.12.0, libzmq 4.3.5, and cppzmq 4.11.0 sources. CTest passed
+1/1, the safe synthetic SG4 IPC demo passed 180 frames, and all 35 SG5 tests
+passed including native SG4-to-SG5 IPC. These are operational tests, not face
+recognition accuracy results.
+
+## Camera diagnostic
+
+```bash
+.venv/bin/python Hardware_testing/camera_face_detection.py --camera 0 --frames 120
+```
+
+The current OpenCV wheel supports V4L2 but not GStreamer. On this run there was
+no `/dev/video*` node, so the diagnostic loaded YuNet successfully but captured
+zero frames and reported `camera_unavailable`. `/dev/media0`, the Argus socket,
+and `nvarguscamerasrc` exist, but the bounded Argus probe failed with
+`NvRmGpuLibOpen failed`, CUDA status 100, and no CUDA-capable device. `trtexec`
+failed for the same GPU-access reason. Fix the NVIDIA device/driver exposure and
+connect a camera before rerunning; do not treat the current result as a camera,
+detector-accuracy, or TensorRT pass.

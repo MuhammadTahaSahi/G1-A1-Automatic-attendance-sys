@@ -207,7 +207,7 @@ def main():
     p.add_argument('--output-dir',type=Path,required=True); p.add_argument('--seeds',type=int,default=32)
     p.add_argument('--soak-frames',type=int,default=3000); args=p.parse_args()
     out=args.output_dir.resolve(); out.mkdir(parents=True,exist_ok=True); binary=args.binary.resolve()
-    validate=Draft202012Validator(json.loads((ROOT/'modules/sg4_tracking/schemas/output.schema.json').read_text())).validate
+    validate=Draft202012Validator(json.loads((ROOT/'sg4_tracking/schemas/output.schema.json').read_text())).validate
     cases=[]; start=time.perf_counter()
     def case(name,body):
         try:

@@ -2,14 +2,16 @@
 
 Repository: [G1-A1-Automatic-attendance-sys](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys).
 
-The complete integrated source lives on `main`. Each implemented SG module has
-a separate branch containing only that module plus repository housekeeping,
-its branch README, and the preserved original interface instructions.
-Module paths stay under `modules/` so their standalone commands remain familiar.
+The complete integrated source lives on `main`. Since 28 October 2026, its five
+module directories live directly in the repository root. Each implemented SG
+module also has a separate, point-in-time branch containing only that module
+plus repository housekeeping, its branch README, and the preserved original
+interface instructions. Those 7 October module-branch snapshots retain their
+original `modules/` paths and do not update automatically with `main`.
 
 | Branch | Module source | Role |
 |---|---|---|
-| [`main`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main) | All five modules, app, integration and benchmark tooling | Integrated development and cross-stage tests |
+| [`main`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main) | Root `sg1_face_detection/` through `sg5_attendance/`, app, integration and benchmark tooling | Integrated development and cross-stage tests |
 | [`sg1-face-detection`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg1-face-detection) | `modules/sg1_face_detection/` | Face detection |
 | [`sg2-face-quality`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg2-face-quality) | `modules/sg2_face_quality/` | Face quality, alignment and preprocessing |
 | [`sg3-face-recognition`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg3-face-recognition) | `modules/sg3_face_recognition/` | Face recognition and enrollment |
@@ -38,16 +40,16 @@ checkout; standalone mocks and module tests are described in the module README.
 
 The module branches are independent source snapshots derived from the original
 repository history. Changes pushed to one branch do not update `main`
-automatically. To bring a module revision into the integrated checkout, review
-the change, copy only its owned path, and commit it on `main`, for example:
+automatically. Their paths differ from the current root layout, so review and
+port changes into the matching root module rather than restoring the old
+`modules/` directory wholesale. For example:
 
 ```powershell
 git switch main
 git fetch origin
-git restore --source origin/sg4-tracking -- modules/sg4_tracking
-git diff
-# After review and the relevant tests:
-git add modules/sg4_tracking
+git diff main..origin/sg4-tracking -- modules/sg4_tracking
+# Port reviewed changes into sg4_tracking/, then run the relevant tests:
+git add sg4_tracking
 git commit -m "Integrate SG4 module update"
 ```
 

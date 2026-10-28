@@ -14,7 +14,7 @@ def main():
     import numpy as np
     output=ROOT/'integration/output/sg4_2026_10_06/pipeline'/uuid.uuid4().hex
     photos=output/'photos/DEMO001';photos.mkdir(parents=True)
-    shutil.copy2(ROOT/'modules/sg1_face_detection/output/samples/lena.jpg',photos/'front.jpg')
+    shutil.copy2(ROOT/'sg1_face_detection/output/samples/lena.jpg',photos/'front.jpg')
     library=import_folder(photos.parent,output/'gallery',detector='yunet')
     library['roster']['DEMO001']='Demo student'
     atomic_json(output/'library.json',library)

@@ -39,7 +39,7 @@ def main():
             directory = output/detector
             models = Models(directory/'leases',database,detector=detector)
             engine = AttendanceEngine(directory/'attendance.sqlite',{name:name for name in gallery.ids},gallery_digest=gallery.digest)
-            tracker = subprocess.Popen([str(ROOT/'build/attendance_tracker.exe'),'replay','--config',str(ROOT/'modules/sg4_tracking/config/default.json')],
+            tracker = subprocess.Popen([str(ROOT/'build/attendance_tracker.exe'),'replay','--config',str(ROOT/'sg4_tracking/config/default.json')],
                                        stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,
                                        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform=='win32' else 0)
             counts = Counter(); timings = []; records = []
