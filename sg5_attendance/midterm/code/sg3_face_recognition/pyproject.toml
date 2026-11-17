@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attendance-sg3-recognition"
+version = "0.1.0"
+description = "Isolated enrollment, open-set recognition and SG-4 observation publisher"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "onnxruntime>=1.20,<2", "onnx>=1.17,<2", "pyzmq>=25,<28", "jsonschema>=4.20,<5"]
+
+[project.scripts]
+sg3 = "sg3_recognition.cli:main"
+
+[tool.setuptools]
+packages = ["sg3_recognition"]
+
+[tool.setuptools.package-data]
+sg3_recognition = ["schemas/*.json", "*.NOTICE"]

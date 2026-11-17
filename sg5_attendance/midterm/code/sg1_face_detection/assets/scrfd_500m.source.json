@@ -1,0 +1,8 @@
+{
+  "url": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_sc.zip",
+  "archive_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+  "archive_member": "det_500m.onnx",
+  "model_sha256": "5e4447f50245bbd7966bd6c0fa52938c61474a04ec7def48753668a9d8b4ea3a",
+  "license": "InsightFace non-commercial research pretrained weights",
+  "license_url": "https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md"
+}

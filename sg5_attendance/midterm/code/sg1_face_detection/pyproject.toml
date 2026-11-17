@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attendance-sg1-face-detection"
+version = "0.2.0"
+description = "Isolated SG-1 face localization and frame-path publisher"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "opencv-python>=4.10,<5", "pyzmq>=25,<28", "jsonschema>=4.20,<5", "onnxruntime>=1.20,<2", "onnx>=1.19,<2"]
+
+[project.scripts]
+sg1 = "sg1_face_detection.cli:main"
+
+[tool.setuptools]
+packages = ["sg1_face_detection"]
+
+[tool.setuptools.package-data]
+sg1_face_detection = ["schemas/*.json", "yunet.LICENSE", "scrfd.NOTICE"]
+

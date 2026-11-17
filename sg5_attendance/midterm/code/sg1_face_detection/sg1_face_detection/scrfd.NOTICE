@@ -1,0 +1,14 @@
+SG-1 uses pretrained SCRFD-2.5G detection weights from InsightFace's buffalo_m v0.7 pack.
+https://github.com/deepinsight/insightface/releases/tag/v0.7
+https://github.com/deepinsight/insightface/blob/master/detection/scrfd/README.md
+
+InsightFace library code is MIT licensed; its provided pretrained models are
+licensed for NON-COMMERCIAL RESEARCH PURPOSES ONLY. This includes these weights.
+https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md
+Commercial deployment requires appropriate permission/weights from the owner.
+
+This SG-1 adapter implements face localization only. No recognition, gender, age,
+or identity models are extracted or loaded. The model's output shape annotations
+are repaired for dynamic frame sizes; all neural weights remain unchanged.
+Local preprocessing, decoding, coordinate mapping, optional small-face refinement,
+and duplicate suppression are implemented in sg1_face_detection/scrfd.py.

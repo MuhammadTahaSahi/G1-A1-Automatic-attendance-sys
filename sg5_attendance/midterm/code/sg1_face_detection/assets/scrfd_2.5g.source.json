@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_m.zip",
+  "archive_sha256": "d98264bd8f2dc75cbc2ddce2a14e636e02bb857b3051c234b737bf3b614edca9",
+  "member": "buffalo_m/det_2.5g.onnx",
+  "sha256": "041f73f47371333d1d17a6fee6c8ab4e6aecabefe398ff32cca4e2d5eaee0af9",
+  "bytes": 3292009,
+  "license": "Pretrained weights: non-commercial research only",
+  "license_url": "https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md"
+}
