@@ -96,6 +96,14 @@ formula-like student IDs/names. `sg5 export --database ... --session-id ...
 --output ...` exports any stored session.
 
 The five-stage UI/orchestration lives separately in [app](../app/README.md).
-The verification report is [integration/sg5_verification.md](../integration/sg5_verification.md).## AI / open-source disclosure
-AI-generated code: Claude
-Open-source code: none
+The verification report is [integration/sg5_verification.md](../integration/sg5_verification.md).
+
+## Primary and backup algorithm
+
+- **Primary:** Consecutive-streak attendance rule (default Policy: 60 consecutive eligible observations AND 3 seconds, SG4 confidence >= 0.80). Reason: it rejects flicker, brief misidentifications and passers-by, so a student is only marked Present after sustained, confirmed evidence.
+- **Backup:** The same module run with a relaxed policy via `--policy policy.json` (lower `min_frames` / `min_duration_ms`, larger `max_gap_ms`). Reason: if the strict rule marks real students Absent because of occlusion or a low frame rate, the relaxed settings still produce a usable attendance sheet without changing any code.
+
+## AI / open-source disclosure
+
+- **AI-generated code:** Claude (Anthropic), used for writing and debugging parts of the code and tests.
+- **Open-source code:** none copied or adapted. Dependencies: Python standard library, SQLite and ZeroMQ (pyzmq).
