@@ -18,6 +18,7 @@ from .profiling import Profiler
 from .protocol import make_message
 
 
+
 def parser():
     root = argparse.ArgumentParser(prog="sg1", description="SG-1 face localization and original-frame publisher")
     sub = root.add_subparsers(dest="command", required=True)
@@ -69,9 +70,10 @@ def annotate(image, faces, name, frame_id):
         x, y, w, h = face.bbox
         cv2.rectangle(output, (round(x), round(y)), (round(x + w), round(y + h)), (70, 220, 130), 2)
         cv2.putText(output, f"{face.confidence:.2f}", (round(x), max(15, round(y) - 5)), cv2.FONT_HERSHEY_SIMPLEX, .45, (70, 220, 130), 1, cv2.LINE_AA)
-    cv2.putText(output, f"SG-1 {name} | frame {frame_id} | faces {len(faces)}", (12, 25), cv2.FONT_HERSHEY_SIMPLEX, .55, (255, 255, 255), 1, cv2.LINE_AA)
+    # Add a dark 36-px strip above the image so the header never covers a face
+    output = cv2.copyMakeBorder(output, 36, 0, 0, 0, cv2.BORDER_CONSTANT, value=(30, 30, 30))
+    cv2.putText(output, f"SG-1 {name} | frame {frame_id} | faces {len(faces)}", (12, 24), cv2.FONT_HERSHEY_SIMPLEX, .55, (255, 255, 255), 1, cv2.LINE_AA)
     return output
-
 
 def run(args):
     if args.max_frames < 0 or args.warmup < 0 or args.max_frame_mb < 1 or (args.camera is not None and args.camera < 0):
@@ -178,7 +180,7 @@ def run(args):
                             raise RuntimeError("Cannot write annotated image")
                     else:
                         if video is None:
-                            video = cv2.VideoWriter(str(args.annotated_output), cv2.VideoWriter_fourcc(*"mp4v"), fps, (image.shape[1], image.shape[0]))
+                            video = cv2.VideoWriter(str(args.annotated_output), cv2.VideoWriter_fourcc(*"mp4v"), fps, (overlay.shape[1], overlay.shape[0]))
                             if not video.isOpened():
                                 raise RuntimeError("Cannot write annotated video")
                         video.write(overlay)
@@ -233,3 +235,4 @@ def main(argv=None):
     except (ValueError, OSError, RuntimeError, cv2.error, zmq.ZMQError) as error:
         print(f"SG-1 error: {error}", file=sys.stderr)
         return 1
+    
