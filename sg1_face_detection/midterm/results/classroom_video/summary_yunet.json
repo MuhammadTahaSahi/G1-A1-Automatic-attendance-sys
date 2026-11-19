@@ -1,0 +1,91 @@
+{
+  "module": "SG1",
+  "status": "passed",
+  "handoff_status": "passed",
+  "detection_accuracy_status": "not_scored_without_independent_labels",
+  "source": "output/classroom_tests/pexels_6209575_classroom.mp4",
+  "frames": 457,
+  "dimensions": [
+    [
+      4096,
+      2160
+    ]
+  ],
+  "frames_with_faces": 457,
+  "face_observations": 2119,
+  "faces_per_frame": {
+    "min": 2,
+    "max": 6,
+    "mean": 4.636761487964989
+  },
+  "confidence": {
+    "min": 0.6011561751365662,
+    "max": 0.9458896517753601,
+    "mean": 0.8968732020887579
+  },
+  "checks": [
+    "ordered frame IDs",
+    "increasing timestamps",
+    "output schema",
+    "unique snapshot paths",
+    "readable unexpired original BGR snapshots",
+    "bounding boxes within source dimensions",
+    "exact pixels match independent source decode",
+    "publisher and consumer frame counts agree",
+    "expired snapshot cleanup"
+  ],
+  "all_leases_cleaned": true,
+  "sustained_fps": 3.88123140098729,
+  "latency_ms": {
+    "capture_ms": {
+      "mean": 25.681199999830554,
+      "p50": 24.329499996383674,
+      "p95": 30.915520001144614,
+      "p99": 48.378864002588664
+    },
+    "inference_ms": {
+      "mean": 88.90441728680557,
+      "p50": 86.91859999817098,
+      "p95": 101.95271999982651,
+      "p99": 124.45250399730867
+    },
+    "frame_store_ms": {
+      "mean": 46.509109409046445,
+      "p50": 51.66760000429349,
+      "p95": 61.276200000429526,
+      "p99": 66.95077999960631
+    },
+    "publish_and_log_ms": {
+      "mean": 0.21823304133434704,
+      "p50": 0.20220000442350283,
+      "p95": 0.3527200038661249,
+      "p99": 0.4235439994954504
+    },
+    "capture_to_publish_ms": {
+      "mean": 162.24415842439566,
+      "p50": 163.69859999394976,
+      "p95": 182.43594000377925,
+      "p99": 217.3409439969691
+    }
+  },
+  "consumer_snapshot_load_ms": {
+    "mean": 30.25290853400838,
+    "p95": 35.805840003013145
+  },
+  "config": {
+    "score_threshold": 0.6,
+    "nms_threshold": 0.3,
+    "max_input_width": 1280,
+    "tile_size": 0,
+    "tile_overlap": 0.2,
+    "top_k": 5000,
+    "max_faces": 1000
+  },
+  "detector": {
+    "name": "yunet",
+    "model_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "score_threshold": 0.6
+  },
+  "recording": "output/classroom_tests/yunet/detections.mp4 (not in Git; see demo_link.md)",
+  "scope": "Face counts are observations, not recall or identity counts; accuracy needs independent labels. Latency ends at local publish, before SG-2."
+}

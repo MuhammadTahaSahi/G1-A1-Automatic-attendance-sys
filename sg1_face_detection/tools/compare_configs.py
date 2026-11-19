@@ -1,14 +1,20 @@
-"""SG1 W5 task: compare detector configurations on the same test images.
+"""SG1 task: compare detector configurations on the same test images.
 
-Run from modules/sg1_face_detection:
-    python tools/compare_configs.py
+Run from the repository root, for example:
+    # earlier week-5 test images (default folders)
+    python sg1_face_detection/tools/compare_configs.py
 
-For every image in test_images/ and every configuration below it:
-  - runs SCRFD once to warm up, then RUNS more times to measure speed
-  - saves an image with boxes and a JSON file with boxes + confidence in results/
-  - prints a comparison table and saves it as results/comparison.csv
+    # any other folder of images, e.g. classroom photos
+    python sg1_face_detection/tools/compare_configs.py --images path/to/images --output sg1_face_detection/output/compare --runs 3
+
+For every image and every configuration below it:
+  - runs the detector once to warm up, then --runs more times to measure speed
+  - saves an image with boxes and a JSON file with boxes + confidence in the output folder
+  - prints a comparison table and saves it as comparison.csv
+  - prints and saves summary.csv: average boxes, latency and FPS per configuration
 You then fill in the Correct / Wrong columns by looking at the result images.
 """
+import argparse
 import csv
 import json
 import sys
@@ -33,38 +39,49 @@ CONFIGS = {
     "res1280":  lambda: ScrfdDetector(DEFAULT_SCRFD_MODEL, ScrfdConfig(input_long_side=1280)),
     "yunet":    lambda: YuNetDetector(DEFAULT_MODEL, DetectorConfig()),  # score 0.6, width 1280
 }
-RUNS = 10  # timed runs per image (after 1 warm-up run)
 
 IMAGE_TYPES = (".jpg", ".jpeg", ".png")
 SKIP_WORDS = ("_result", "_after")  # old annotated outputs are not test inputs
 
 
 def main():
-    images = sorted(p for p in (ROOT / "test_images").iterdir()
-                    if p.suffix.lower() in IMAGE_TYPES and not any(w in p.stem for w in SKIP_WORDS))
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--images", type=Path, default=ROOT / "test_images", help="Folder of test images")
+    p.add_argument("--output", type=Path, default=ROOT / "results", help="Folder for annotated images, JSON and CSV")
+    p.add_argument("--runs", type=int, default=10, help="Timed runs per image (after 1 warm-up run)")
+    p.add_argument("--configs", nargs="+", choices=list(CONFIGS), default=list(CONFIGS), help="Which configurations to run")
+    args = p.parse_args()
+
+    if not args.images.is_dir():
+        sys.exit(f"Image folder not found: {args.images}")
+    images = sorted(f for f in args.images.iterdir()
+                    if f.suffix.lower() in IMAGE_TYPES and not any(w in f.stem for w in SKIP_WORDS))
     if not images:
-        sys.exit("No test images found in test_images/")
-    out = ROOT / "results"
-    out.mkdir(exist_ok=True)
+        sys.exit(f"No test images found in {args.images}")
+    if not DEFAULT_SCRFD_MODEL.exists():
+        sys.exit(f"SCRFD model missing: {DEFAULT_SCRFD_MODEL}\nRun: python -m sg1_face_detection download-model")
+    out = args.output
+    out.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for name, make_detector in CONFIGS.items():
+    for name in args.configs:
         if name == "yunet" and not DEFAULT_MODEL.exists():
             print("Skipping yunet: run  python -m sg1_face_detection download-model --detector yunet")
             continue
-        detector = make_detector()
-        for path in images:
+        detector = CONFIGS[name]()
+        for n, path in enumerate(images, 1):
             image = cv2.imread(str(path))
             if image is None:
                 print(f"Skipping unreadable image: {path.name}")
                 continue
             faces = detector.detect(image)  # warm-up run, not timed
             times = []
-            for _ in range(RUNS):
+            for _ in range(args.runs):
                 start = time.perf_counter()
                 faces = detector.detect(image)
                 times.append((time.perf_counter() - start) * 1000)
             ms = sum(times) / len(times)
+            print(f"[{name}] {n}/{len(images)} {path.name}: {len(faces)} faces, {ms:.1f} ms")
 
             label = name if name == "yunet" else f"scrfd-{name}"
             cv2.imwrite(str(out / f"{path.stem}_{name}.jpg"), annotate(image, faces, label, 0))
@@ -73,22 +90,45 @@ def main():
 
             scores = [f.confidence for f in faces]
             rows.append({
-                "image": path.stem, "config": name, "boxes": len(faces),
+                "image": path.stem, "config": name, "width": image.shape[1], "height": image.shape[0],
+                "boxes": len(faces),
                 "min_conf": round(min(scores), 2) if scores else "",
                 "mean_conf": round(sum(scores) / len(scores), 2) if scores else "",
                 "ms": round(ms, 1), "fps": round(1000 / ms, 1),
                 "real_faces": "", "correct": "", "wrong": "", "missed": "", "precision": "", "recall": "",
             })
 
+    if not rows:
+        sys.exit("No images were processed.")
     with open(out / "comparison.csv", "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"{'image':<12}{'config':<10}{'boxes':>6}{'min_conf':>9}{'mean_conf':>10}{'ms':>8}{'fps':>7}")
-    for r in sorted(rows, key=lambda r: (r["image"], r["config"])):
-        print(f"{r['image']:<12}{r['config']:<10}{r['boxes']:>6}{r['min_conf']!s:>9}{r['mean_conf']!s:>10}{r['ms']:>8}{r['fps']:>7}")
-    print(f"\nSaved images, JSON outputs and comparison.csv in {out}")
+    # One line per configuration: averages over all images
+    summary = []
+    for name in args.configs:
+        r = [x for x in rows if x["config"] == name]
+        if not r:
+            continue
+        mean_ms = sum(x["ms"] for x in r) / len(r)
+        summary.append({
+            "config": name, "images": len(r),
+            "total_boxes": sum(x["boxes"] for x in r),
+            "mean_boxes": round(sum(x["boxes"] for x in r) / len(r), 1),
+            "mean_ms": round(mean_ms, 1),
+            "max_ms": round(max(x["ms"] for x in r), 1),
+            "mean_fps": round(1000 / mean_ms, 1),
+        })
+    with open(out / "summary.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=summary[0].keys())
+        writer.writeheader()
+        writer.writerows(summary)
+
+    print(f"\n{'config':<10}{'images':>7}{'boxes':>7}{'mean_boxes':>11}{'mean_ms':>9}{'max_ms':>8}{'fps':>7}")
+    for s in summary:
+        print(f"{s['config']:<10}{s['images']:>7}{s['total_boxes']:>7}{s['mean_boxes']:>11}{s['mean_ms']:>9}{s['max_ms']:>8}{s['mean_fps']:>7}")
+    print(f"\nSaved images, JSON, comparison.csv and summary.csv in {out}")
 
 
 if __name__ == "__main__":
