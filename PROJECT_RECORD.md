@@ -1000,3 +1000,47 @@ inspected, downloaded, executed, measured, failed, adopted or pending according
 to what actually happened. Keep test counts, repeated observations and unique
 people distinct; keep CPU/model-only timings separate from full-system/Jetson
 timings. Claims based on a tiny or correlated sample must retain that limitation.
+
+### SG5 advisory reproduction — 22 November 2026
+
+Fetched all origin branches and based an isolated review branch on `774709c`.
+Preserved Bahram's November 17 midterm files (`e535bca`, `3ef6a1a`, `f99baf4`)
+and the original checkout's uncommitted experiments. No production policy or
+other subgroup source was changed. Added concrete primary/backup JSON, an
+SG5-only pinned dependency file, seven synthetic policy controls, a snapshot
+benchmark runner, disclosure, and an advisory/manual-evidence checklist.
+
+Fresh Python 3.12.10 venv with jsonschema 4.26.0 and pyzmq 27.2.0 installed;
+`pip check` clean. Production and preserved-snapshot SG5 suites each passed
+35/35 (same cases, not 70 independent tests), including native SG4 socket IPC;
+new controls passed 7/7. Fresh GNU 14.2.0 Release SG4 build using existing cached
+CMake dependency sources passed CTest 1/1 (44 internal cases). Initial sandbox
+runs had two ZeroMQ permission failures each; preserved logs and successful
+socket-enabled reruns are linked in the report. Both documented CLI mock runs
+processed 530 synthetic frames and marked the expected two identities Present.
+
+Five measured 530-frame runs per policy after a discarded warmup measured
+primary mean/p95 1.3535/2.0013 ms and backup 1.5385/2.2733 ms per ingest including
+SQLite WAL/FULL commit on Windows x64 CPU. These are synthetic per-call timings,
+not camera FPS, recognition accuracy, or Jetson results. Raw samples, hashes,
+versions, exclusions and desktop-contention limitations are retained.
+
+[Reproduction and attribution](sg5_attendance/midterm/README_reproduction.md),
+[verification](sg5_attendance/midterm/verification_2026-11-22.md), and
+[advisory audit](sg5_attendance/midterm/advisory_audit.md).
+OpenAI Codex generated the follow-up artifacts; the historical Claude disclosure
+remains unchanged. Existing SG5 issues #33–#35 were assigned to verified submitter
+`bahr4mm`, with current status/blockers documented and issues kept open. Project
+V2 access is blocked by missing project scopes; no board field update is claimed.
+Demo access/content, full member names, actual evaluation evidence, classroom
+calibration/manual comparison/teacher review, and approved email remain pending.
+No retired portrait test, real camera/Jetson test, or email submission was run.
+
+Update-history entry: 2026-11-22 — SG5 additive post-midterm advisory audit and
+reproduction; preserved submitted work, measured synthetic CPU evidence, recorded
+socket sandbox failure/recovery and unresolved human evidence/board blockers.
+
+Follow-up export check caught Windows newline translation in the new benchmark
+CSV writer. Fixed with `newline=""`, reran timing, and verified all ten CSVs.
+The final values above supersede the preliminary run; original submission files
+remain untouched.

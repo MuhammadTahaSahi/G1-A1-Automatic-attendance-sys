@@ -1,0 +1,135 @@
+[
+  {
+    "branch": "origin/main",
+    "head": "774709c4335dbe805ea6892530a2b245b05d3f22",
+    "last_commit": "774709c armeeen Merge pull request #47 from itx-hdr/sg1-midterm",
+    "files": 643,
+    "sg5_files": 16,
+    "sg5_diff_after_layout_mapping": []
+  },
+  {
+    "branch": "origin/sg1-face-detection",
+    "head": "d77ded4c0051146ec709223c9b9198916d4463de",
+    "last_commit": "d77ded4 Hamza Yaqoob Record completed GitHub upload verification for SG1: Face detection",
+    "files": 50,
+    "sg5_files": 0,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/pyproject.toml",
+      "sg5_attendance/sg5_attendance/__init__.py",
+      "sg5_attendance/sg5_attendance/__main__.py",
+      "sg5_attendance/sg5_attendance/cli.py",
+      "sg5_attendance/sg5_attendance/engine.py",
+      "sg5_attendance/sg5_attendance/files.py",
+      "sg5_attendance/sg5_attendance/lease.py",
+      "sg5_attendance/sg5_attendance/mock.py",
+      "sg5_attendance/sg5_attendance/protocol.py",
+      "sg5_attendance/sg5_attendance/schemas/sg4.input.schema.json",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py",
+      "sg5_attendance/tools/mock_tracker.py"
+    ]
+  },
+  {
+    "branch": "origin/sg1-midterm",
+    "head": "f188cd54dfcb6e8ea971c856f6c76d59d37bb8dd",
+    "last_commit": "f188cd5 aamy SG1: midterm submission folder with class video (CR28) and Pexels results, latency, code snapshot, demo link",
+    "files": 336,
+    "sg5_files": 16,
+    "sg5_diff_after_layout_mapping": []
+  },
+  {
+    "branch": "origin/sg1-week5",
+    "head": "15b3a16aa4837bff59dce27e5232332d8c0b498a",
+    "last_commit": "15b3a16 aamy SG1: header strip fix + detector configuration comparison script",
+    "files": 236,
+    "sg5_files": 14,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py"
+    ]
+  },
+  {
+    "branch": "origin/sg2-face-quality",
+    "head": "b81691f1eb2b0c766cf3fdfc1fe11e8a04406dff",
+    "last_commit": "b81691f abdulrehman543778 Lead SG2 README with native Run and Debug workflow",
+    "files": 118,
+    "sg5_files": 0,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/pyproject.toml",
+      "sg5_attendance/sg5_attendance/__init__.py",
+      "sg5_attendance/sg5_attendance/__main__.py",
+      "sg5_attendance/sg5_attendance/cli.py",
+      "sg5_attendance/sg5_attendance/engine.py",
+      "sg5_attendance/sg5_attendance/files.py",
+      "sg5_attendance/sg5_attendance/lease.py",
+      "sg5_attendance/sg5_attendance/mock.py",
+      "sg5_attendance/sg5_attendance/protocol.py",
+      "sg5_attendance/sg5_attendance/schemas/sg4.input.schema.json",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py",
+      "sg5_attendance/tools/mock_tracker.py"
+    ]
+  },
+  {
+    "branch": "origin/sg3-face-recognition",
+    "head": "620b82aed0968dc05a54b4fae26115013c5c4a7d",
+    "last_commit": "620b82a Hamza Yaqoob Record completed GitHub upload verification for SG3: Face recognition",
+    "files": 37,
+    "sg5_files": 0,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/pyproject.toml",
+      "sg5_attendance/sg5_attendance/__init__.py",
+      "sg5_attendance/sg5_attendance/__main__.py",
+      "sg5_attendance/sg5_attendance/cli.py",
+      "sg5_attendance/sg5_attendance/engine.py",
+      "sg5_attendance/sg5_attendance/files.py",
+      "sg5_attendance/sg5_attendance/lease.py",
+      "sg5_attendance/sg5_attendance/mock.py",
+      "sg5_attendance/sg5_attendance/protocol.py",
+      "sg5_attendance/sg5_attendance/schemas/sg4.input.schema.json",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py",
+      "sg5_attendance/tools/mock_tracker.py"
+    ]
+  },
+  {
+    "branch": "origin/sg4-tracking",
+    "head": "991e69330778024a357d8c20c26351ec1412b117",
+    "last_commit": "991e693 Hamza Al Zuhair App: add Observation + re-entry memory tracker option",
+    "files": 298,
+    "sg5_files": 14,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py"
+    ]
+  },
+  {
+    "branch": "origin/sg5-attendance",
+    "head": "f91ae48e15d99f4433dc0f42189ed985b085ea5d",
+    "last_commit": "f91ae48 Hamza Yaqoob Record completed GitHub upload verification for SG5: Attendance decision and persistence",
+    "files": 21,
+    "sg5_files": 14,
+    "sg5_diff_after_layout_mapping": [
+      "sg5_attendance/README.md",
+      "sg5_attendance/__init__.py",
+      "sg5_attendance/__main__.py",
+      "sg5_attendance/tests/test_ipc.py",
+      "sg5_attendance/tests/test_sg5.py"
+    ]
+  }
+]

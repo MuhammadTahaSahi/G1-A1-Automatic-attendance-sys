@@ -1,5 +1,11 @@
 # SG5 — attendance decisions
 
+Post-midterm submission: [preserved evaluation README](midterm/README_mid_evaluation.md).
+For the additive 22 November advisory audit, explicit primary/backup policies,
+SG5-only setup, tests, measured synthetic latency and AI/dependency disclosure,
+see [reproduction guide](midterm/README_reproduction.md). Bahram's original
+submission remains unchanged; the production default below is unchanged.
+
 Independent CPU-only Python module. It consumes the exact SG4 v1 JSON contract
 and imports no camera, face detection, recognition, NumPy, OpenCV, ONNX or GPU
 runtime. It runs alone with mocks/replays or connects to SG4 with ZeroMQ.
