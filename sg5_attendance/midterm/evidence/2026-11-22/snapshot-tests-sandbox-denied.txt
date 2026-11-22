@@ -1,0 +1,68 @@
+test_pub_sub_ingests_mock_and_finalizes (test_ipc.TransportTests.test_pub_sub_ingests_mock_and_finalizes) ... ERROR
+test_pull_consumer_matches_native_sg4_push_binding (test_ipc.TransportTests.test_pull_consumer_matches_native_sg4_push_binding) ... ERROR
+test_atomic_status_retries_windows_sharing_race (test_sg5.AttendanceTests.test_atomic_status_retries_windows_sharing_race) ... ok
+test_cannot_resume_with_changed_roster_or_policy (test_sg5.AttendanceTests.test_cannot_resume_with_changed_roster_or_policy) ... ok
+test_concurrent_writer_rejected_but_readers_allowed (test_sg5.AttendanceTests.test_concurrent_writer_rejected_but_readers_allowed) ... ok
+test_conflicting_duplicate_rejected (test_sg5.AttendanceTests.test_conflicting_duplicate_rejected) ... ok
+test_contiguous_fragment_can_continue_student_streak (test_sg5.AttendanceTests.test_contiguous_fragment_can_continue_student_streak) ... ok
+test_contract_mutations (test_sg5.AttendanceTests.test_contract_mutations) ... ok
+test_cpu_dependency_isolation (test_sg5.AttendanceTests.test_cpu_dependency_isolation) ... ok
+test_duplicate_latest_is_idempotent (test_sg5.AttendanceTests.test_duplicate_latest_is_idempotent) ... ok
+test_duration_blocks_high_rate_burst (test_sg5.AttendanceTests.test_duration_blocks_high_rate_burst) ... ok
+test_failed_transaction_does_not_credit_observation (test_sg5.AttendanceTests.test_failed_transaction_does_not_credit_observation) ... ok
+test_flush_closed_unknown_tracks_is_bounded (test_sg5.AttendanceTests.test_flush_closed_unknown_tracks_is_bounded) ... ok
+test_formula_like_names_are_safe_in_csv (test_sg5.AttendanceTests.test_formula_like_names_are_safe_in_csv) ... ok
+test_fragments_merge_student_but_not_separated_streaks (test_sg5.AttendanceTests.test_fragments_merge_student_but_not_separated_streaks) ... ok
+test_identity_switch_does_not_transfer_student_streak (test_sg5.AttendanceTests.test_identity_switch_does_not_transfer_student_streak) ... ok
+test_inflated_frames_seen_not_credited (test_sg5.AttendanceTests.test_inflated_frames_seen_not_credited) ... ok
+test_invalid_policy_and_roster (test_sg5.AttendanceTests.test_invalid_policy_and_roster) ... ok
+test_json_duplicate_keys_and_nonfinite (test_sg5.AttendanceTests.test_json_duplicate_keys_and_nonfinite) ... ok
+test_lost_prediction_never_counts (test_sg5.AttendanceTests.test_lost_prediction_never_counts) ... ok
+test_low_confidence_resets_streak (test_sg5.AttendanceTests.test_low_confidence_resets_streak) ... ok
+test_missing_frame_resets_strict_consecutive_rule (test_sg5.AttendanceTests.test_missing_frame_resets_strict_consecutive_rule) ... ok
+test_out_of_order_and_stream_change (test_sg5.AttendanceTests.test_out_of_order_and_stream_change) ... ok
+test_pending_and_unknown_create_no_students (test_sg5.AttendanceTests.test_pending_and_unknown_create_no_students) ... ok
+test_present_is_sticky_and_absent_roster_exported (test_sg5.AttendanceTests.test_present_is_sticky_and_absent_roster_exported) ... ok
+test_requested_mock_scenarios (test_sg5.AttendanceTests.test_requested_mock_scenarios) ... ok
+test_restart_preserves_evidence_and_deduplicates (test_sg5.AttendanceTests.test_restart_preserves_evidence_and_deduplicates) ... ok
+test_resume_cannot_change_gallery (test_sg5.AttendanceTests.test_resume_cannot_change_gallery) ... ok
+test_schema_snapshot_matches_sg4 (test_sg5.AttendanceTests.test_schema_snapshot_matches_sg4) ... ok
+test_tentative_track_ineligible (test_sg5.AttendanceTests.test_tentative_track_ineligible) ... ok
+test_three_observations_and_elapsed_threshold (test_sg5.AttendanceTests.test_three_observations_and_elapsed_threshold) ... ok
+test_time_gap_resets_even_with_continuous_frame_ids (test_sg5.AttendanceTests.test_time_gap_resets_even_with_continuous_frame_ids) ... ok
+test_track_history_regression_rejected_atomically (test_sg5.AttendanceTests.test_track_history_regression_rejected_atomically) ... ok
+test_track_id_reuse_rejected_after_flush (test_sg5.AttendanceTests.test_track_id_reuse_rejected_after_flush) ... ok
+test_unlisted_identity_ignored (test_sg5.AttendanceTests.test_unlisted_identity_ignored) ... ok
+
+======================================================================
+ERROR: test_pub_sub_ingests_mock_and_finalizes (test_ipc.TransportTests.test_pub_sub_ingests_mock_and_finalizes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Downloads\sg5-advisory-review\sg5_attendance\midterm\code\sg5_attendance\tests\test_ipc.py", line 55, in test_pub_sub_ingests_mock_and_finalizes
+    context=zmq.Context();publisher=context.socket(zmq.PUB)
+            ^^^^^^^^^^^^^
+  File "D:\Downloads\sg5-advisory-review\.venv\Lib\site-packages\zmq\sugar\context.py", line 114, in __init__
+    super().__init__(io_threads=io_threads, shadow=shadow_address)
+  File "zmq/backend/cython/_zmq.py", line 562, in zmq.backend.cython._zmq.Context.__init__
+    raise ZMQError()
+    ^^^^^^^^^^^
+zmq.error.ZMQError: Permission denied
+
+======================================================================
+ERROR: test_pull_consumer_matches_native_sg4_push_binding (test_ipc.TransportTests.test_pull_consumer_matches_native_sg4_push_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Downloads\sg5-advisory-review\sg5_attendance\midterm\code\sg5_attendance\tests\test_ipc.py", line 18, in test_pull_consumer_matches_native_sg4_push_binding
+    context=zmq.Context()
+            ^^^^^^^^^^^^^
+  File "D:\Downloads\sg5-advisory-review\.venv\Lib\site-packages\zmq\sugar\context.py", line 114, in __init__
+    super().__init__(io_threads=io_threads, shadow=shadow_address)
+  File "zmq/backend/cython/_zmq.py", line 562, in zmq.backend.cython._zmq.Context.__init__
+    raise ZMQError()
+    ^^^^^^^^^^^
+zmq.error.ZMQError: Permission denied
+
+----------------------------------------------------------------------
+Ran 35 tests in 3.486s
+
+FAILED (errors=2)

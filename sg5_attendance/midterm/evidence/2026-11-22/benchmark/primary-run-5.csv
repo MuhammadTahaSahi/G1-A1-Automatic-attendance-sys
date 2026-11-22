@@ -1,0 +1,5 @@
+﻿session_id,student_id,name,status,first_seen_ms,last_seen_ms,qualifying_frames,observed_frames,average_confidence,best_streak_frames,best_streak_duration_ms,track_segments,first_received_utc,last_received_utc,session_state,gallery_digest
+59be08c2dbe44a5ab64b074448a1264e,ABSENT,Unseen student,Absent,,,0,0,,0,0,0,,,completed,
+59be08c2dbe44a5ab64b074448a1264e,GHOST,Three-frame ghost,Absent,0,200,3,3,0.9499999999999998,3,200,1,2026-11-22T14:35:13.615+00:00,2026-11-22T14:35:13.615+00:00,completed,
+59be08c2dbe44a5ab64b074448a1264e,SOLID,Seated student,Present,0,352900,530,530,0.9499999999999921,400,39900,1,2026-11-22T14:35:13.615+00:00,2026-11-22T14:35:14.343+00:00,completed,
+59be08c2dbe44a5ab64b074448a1264e,WANDERER,Returning student,Present,0,352900,200,200,0.9499999999999976,130,12900,2,2026-11-22T14:35:13.615+00:00,2026-11-22T14:35:14.343+00:00,completed,

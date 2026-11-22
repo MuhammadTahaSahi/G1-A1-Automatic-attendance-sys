@@ -1,0 +1,8 @@
+{
+  "native_executable_sha256": "f4aa522401879fc81a0b74489e6b395755610a284384ad4bcd76483a2d447e92",
+  "source_comparison": "Root CMakeLists.txt and SG4 cpp/hpp/json/txt match preserved snapshot byte-for-byte",
+  "compiler": "GNU 14.2.0 (MSYS2 UCRT64)",
+  "configuration": "Release, ZeroMQ ON",
+  "cmake": "3.31.6",
+  "dependency_sources": "Existing local CMake dependency source cache; no SG4 source modifications"
+}

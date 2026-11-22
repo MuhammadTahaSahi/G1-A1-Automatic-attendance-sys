@@ -1,0 +1,12 @@
+test_backup_does_not_bridge_missing_frames (__main__.PolicyControls.test_backup_does_not_bridge_missing_frames) ... ok
+test_backup_low_rate_tradeoff (__main__.PolicyControls.test_backup_low_rate_tradeoff) ... ok
+test_confidence_unknown_and_unlisted_controls (__main__.PolicyControls.test_confidence_unknown_and_unlisted_controls) ... ok
+test_duration_and_count_boundaries (__main__.PolicyControls.test_duration_and_count_boundaries) ... ok
+test_primary_and_backup_mock_decisions (__main__.PolicyControls.test_primary_and_backup_mock_decisions) ... ok
+test_primary_matches_production_defaults (__main__.PolicyControls.test_primary_matches_production_defaults) ... ok
+test_time_gap_resets_both_policies (__main__.PolicyControls.test_time_gap_resets_both_policies) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.579s
+
+OK

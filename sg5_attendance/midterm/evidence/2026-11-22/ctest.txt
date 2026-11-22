@@ -1,0 +1,8 @@
+Internal ctest changing into directory: D:/Downloads/sg5-advisory-review/build
+Test project D:/Downloads/sg5-advisory-review/build
+    Start 1: tracking_core
+1/1 Test #1: tracking_core ....................   Passed    0.25 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.32 sec
