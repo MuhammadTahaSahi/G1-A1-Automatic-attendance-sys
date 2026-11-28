@@ -1,0 +1,12 @@
+{
+  "appearance_dimensions": 0,
+  "core_fps": 5072.9155516821065,
+  "crowded": false,
+  "faces": 30,
+  "frames": 1000,
+  "mean_ms": 0.19712529999999986,
+  "p50_ms": 0.1845,
+  "p95_ms": 0.2727,
+  "p99_ms": 0.361,
+  "scope": "tracker core only; excludes JSON, IPC, detection, recognition"
+}

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "frames": 180,
+  "transport": "ZeroMQ PUSH/PULL; single JSON message",
+  "S001_track": 3,
+  "S002_before_exit": 1,
+  "S002_after_reentry": 4,
+  "checks": [
+    "crossing continuity",
+    "short occlusion recovery",
+    "long absence expiry and fresh reentry",
+    "unknown rejection",
+    "isolated recognition error resistance",
+    "unique identities",
+    "wire schemas",
+    "ordered IPC"
+  ],
+  "mean_core_ms": 0.02375888888888889,
+  "mean_round_trip_ms": 3.400436667854794,
+  "timing_note": "Windows synthetic demo; includes connection startup in round-trip mean; not Jetson results"
+}
