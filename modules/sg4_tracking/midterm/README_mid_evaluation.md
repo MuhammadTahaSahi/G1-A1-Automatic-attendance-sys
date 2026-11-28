@@ -4,8 +4,8 @@
 
 | Name | Registration No. |
 |---|---|
-| Hamza Al Zuhair | _TODO_ |
-| Hamza Yaqoob | _TODO_ |
+| Hamza Al Zuhair | 456299 |
+| Hamza Yaqoob | 465444 |
 
 ---
 
@@ -88,7 +88,10 @@ Tracker core only, Intel i5-8400H CPU, not Jetson:
 
 **AI tools:** Claude Code (Anthropic) and OpenAI Codex.
 
-> **TODO (team): describe how these tools were used, in your own words, before submitting.**
+Claude Code and OpenAI Codex were used as typists: they wrote code and
+documentation to our specifications. Hamza Al Zuhair and Hamza Yaqoob designed
+the tracker, chose the algorithms and thresholds, set up the experiments, and
+reviewed and tested all code.
 
 **Open-source libraries** (downloaded at build time, versions pinned with SHA-256):
 - [Eigen 3.4.0](https://gitlab.com/libeigen/eigen): matrix maths for the Kalman filter (MPL-2.0)
