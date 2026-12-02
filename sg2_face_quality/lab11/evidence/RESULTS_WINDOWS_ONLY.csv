@@ -1,0 +1,3 @@
+algorithm,hardware_scope,frames,observations,accepted,rejected,mean_ms,p95_ms,accuracy,peak_rss_mib
+standard,Windows AMD64 CPU; OpenCV 4.12; 2 threads,11,43,10,33,54.067809093711816,148.76450000156183,not measured,not measured
+recovery,Windows AMD64 CPU; OpenCV 4.12; 2 threads,11,43,19,24,55.61170000080231,232.97725000156788,not measured,not measured

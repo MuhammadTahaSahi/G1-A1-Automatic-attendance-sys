@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "scope": "Migrated SG2 only; Windows CPU; no Jetson execution or full live chain test.",
+  "checks": {
+    "date": "2026-12-02T15:08:32.484813+05:00",
+    "tests_run": 33,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "passed",
+    "scope": "SG2 quality, geometry, recovery, storage and mock transport. No identification or Jetson execution."
+  },
+  "real_replay": {
+    "messages": 11,
+    "observations": 43,
+    "source": "Preserved local evaluation manifest: six photos, one classroom frame and four correlated controls. Supplied boxes; not an executed SG1 detector.",
+    "standard_accepted": 10,
+    "recovery_accepted": 19,
+    "both_outputs_validate_against": "Current main SG3 input V1 schema",
+    "accuracy": null,
+    "reason": "No independent human usability labels supplied."
+  },
+  "pending": [
+    "Physical Orin run and CPU latency/RSS",
+    "Live SG1 to SG2 to SG3 test",
+    "Human-labeled accuracy and three confirmed wrong-output cases",
+    "Both members own genuine commits",
+    "SG6 review and merge"
+  ]
+}
