@@ -125,7 +125,7 @@ Add `--profile output.json` to any detection/mock run for capture/read, inferenc
 
 Copy this module to the Jetson; install it in a Python 3.10+ environment with compatible NumPy, OpenCV, pyzmq, and jsonschema. If the Jetson already supplies OpenCV, use a virtual environment with `--system-site-packages`, install the other dependencies, and install this package with `--no-deps -e`. Keep the same output schema and original image coordinates. For another host, configure `--endpoint tcp://0.0.0.0:5501`; frame paths also need a filesystem visible to both processes. A network port alone does not share files.
 
-SCRFD ONNX is already available. Its validated `tools/build_scrfd_tensorrt.py --dry-run` helper and [Jetson deployment checklist](docs/JETSON_DEPLOYMENT_TODO.md) now preserve the target build/runtime tasks without changing the CPU backend. No engine has been built here.
+**SCRFD GPU option (TensorRT):** add `--backend tensorrt` (GPU only) or `--backend auto` (GPU with CPU fallback) and `--engine PATH` to `detect`. The default stays `--backend cpu`. Build the engine on the Jetson with `tools/build_scrfd_tensorrt.py`, then check GPU output against CPU with `tools/compare_backends.py`. Step-by-step guide: [docs/TENSORRT_GPU.md](docs/TENSORRT_GPU.md). Status: unit-tested on a laptop; not yet run on the Jetson GPU. See the [Jetson deployment checklist](docs/JETSON_DEPLOYMENT_TODO.md).
 
 The existing **YuNet-only** export helper validates its fixed `1x3x640x640` ONNX graph and runs the target SDK's [TensorRT trtexec](https://github.com/NVIDIA/TensorRT/tree/main/samples/trtexec):
 
@@ -134,6 +134,6 @@ The existing **YuNet-only** export helper validates its fixed `1x3x640x640` ONNX
 .\.venv\Scripts\python.exe sg1_face_detection\tools\export_tensorrt.py --dry-run
 ```
 
-On the Jetson, run the helper without `--dry-run` to build an FP16 engine (or pass `--trtexec` and `--precision fp32`). Engine creation and GPU execution must be validated on the actual target. The default SCRFD backend runs ONNX Runtime on CPU. This helper does not export SCRFD. Its TensorRT conversion/inference adapter, numerical comparison, concurrent pipeline profiling, and Jetson FPS/memory measurements remain pending. The dry run does not claim an engine was built.
+On the Jetson, run the helper without `--dry-run` to build an FP16 engine (or pass `--trtexec` and `--precision fp32`). Engine creation and GPU execution must be validated on the actual target. This YuNet helper does not export SCRFD; SCRFD uses `tools/build_scrfd_tensorrt.py` (above). Concurrent pipeline profiling and Jetson FPS/memory measurements remain pending. The dry run does not claim an engine was built.
 
 See [verification results](docs/verification.md) for completed checks and remaining data/hardware needs.

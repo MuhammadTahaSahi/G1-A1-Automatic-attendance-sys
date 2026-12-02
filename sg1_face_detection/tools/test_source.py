@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--input-long-side", type=int, default=1920)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--refine-small-faces", action="store_true")
+    parser.add_argument("--backend", choices=("cpu", "tensorrt", "auto"), default="cpu",
+                        help="SCRFD inference backend (tensorrt/auto need the Jetson engine)")
+    parser.add_argument("--engine", type=Path, help="SCRFD TensorRT engine path")
     parser.add_argument("--show", action="store_true")
     args = parser.parse_args()
     if args.max_frames < 0 or (args.camera is not None and args.max_frames == 0):
@@ -53,6 +56,10 @@ def main():
         command += ["--model", str(args.model)]
     if args.refine_small_faces:
         command.append("--refine-small-faces")
+    if args.backend != "cpu":
+        command += ["--backend", args.backend]
+    if args.engine:
+        command += ["--engine", str(args.engine)]
     original = cv2.VideoCapture(str(args.source)) if args.source else None
     process = None
     paths, counts, confidences, dimensions, load_times = set(), [], [], set(), []
@@ -136,7 +143,7 @@ def main():
                    "confidence": {"min": min(confidences), "max": max(confidences), "mean": float(np.mean(confidences))} if confidences else None,
                    "checks": checks, "all_leases_cleaned": leases_cleaned, "sustained_fps": profile["sustained_fps"],
                    "latency_ms": profile["latency_ms"], "consumer_snapshot_load_ms": {"mean": float(np.mean(load_times)), "p95": float(np.percentile(load_times, 95))},
-                   "config": profile["config"], "detector": profile["detector"], "recording": str(output / "detections.mp4"),
+                   "config": profile["config"], "detector": profile["detector"], "backend": profile.get("backend"), "recording": str(output / "detections.mp4"),
                    "scope": "Face counts are observations, not recall or identity counts; accuracy needs independent labels. Latency ends at local publish, before SG-2."}
         (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(summary, indent=2))

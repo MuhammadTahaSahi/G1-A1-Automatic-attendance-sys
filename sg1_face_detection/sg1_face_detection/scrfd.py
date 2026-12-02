@@ -7,10 +7,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import math
+import sys
 import cv2
 import numpy as np
 from .detector import Face, tile_origins, validate_image
-from .model import DEFAULT_SCRFD_MODEL
+from .model import DEFAULT_SCRFD_ENGINE, DEFAULT_SCRFD_MODEL
 
 
 @dataclass(frozen=True)
@@ -97,34 +98,87 @@ def decode_heads(outputs, height, width, threshold, anchor_cache):
     return np.concatenate(candidates) if candidates else np.empty((0, 5), dtype=np.float32)
 
 
+BACKENDS = ("cpu", "tensorrt", "auto")
+
+
 class ScrfdDetector:
-    def __init__(self, model: Path = DEFAULT_SCRFD_MODEL, config: ScrfdConfig = ScrfdConfig()):
+    """SCRFD face detector.
+
+    backend="cpu"      ONNX Runtime on the CPU (default; laptops).
+    backend="tensorrt" TensorRT engine on the Jetson GPU; fails if unavailable.
+    backend="auto"     TensorRT if it loads, otherwise CPU. A frame that does
+                       not fit a fixed-shape engine also falls back to CPU.
+    """
+
+    def __init__(self, model: Path = DEFAULT_SCRFD_MODEL, config: ScrfdConfig = ScrfdConfig(),
+                 backend: str = "cpu", engine: Path | None = None):
         config.validate()
+        if backend not in BACKENDS:
+            raise ValueError(f"backend must be one of {BACKENDS}")
         if not Path(model).is_file():
             raise FileNotFoundError(f"SCRFD model missing: {model}. Run sg1 download-model --detector scrfd.")
+        self.model, self.config, self._anchors = Path(model), config, {}
+        self.session = self._trt = None
+        self.backend_info = {"requested": backend, "active": "cpu", "fallback_reason": None, "tensorrt": None}
+        self._calls = {"tensorrt": 0, "cpu": 0}
+        if backend != "cpu":
+            try:
+                from .tensorrt_backend import TensorRTBackend
+                self._trt = TensorRTBackend(engine or DEFAULT_SCRFD_ENGINE, model)
+                if self._trt.max_hw[0] < 32 or self._trt.max_hw[1] < 32:
+                    raise ValueError("engine input is too small")
+                self.backend_info.update(active="tensorrt", tensorrt=self._trt.describe())
+            except Exception as error:
+                if backend == "tensorrt":
+                    raise RuntimeError(f"TensorRT backend unavailable: {error}") from error
+                self.backend_info["fallback_reason"] = f"{type(error).__name__}: {error}"
+                print(f"SG-1: TensorRT unavailable, using CPU. Reason: {error}", file=sys.stderr)
+        if self._trt is None:
+            self._cpu_session()
+
+    def _cpu_session(self):
+        """Create (once) the ONNX Runtime CPU session; also the GPU fallback."""
+        if self.session is not None:
+            return self.session
         import onnxruntime as ort
         options = ort.SessionOptions()
-        options.intra_op_num_threads = config.threads
+        options.intra_op_num_threads = self.config.threads
         options.inter_op_num_threads = 1
         options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        self.session = ort.InferenceSession(str(model), sess_options=options, providers=["CPUExecutionProvider"])
-        inputs = self.session.get_inputs()
-        if len(inputs) != 1 or len(self.session.get_outputs()) != 9 or len(inputs[0].shape) != 4 or inputs[0].shape[:2] != [1, 3] or inputs[0].type != "tensor(float)":
+        session = ort.InferenceSession(str(self.model), sess_options=options, providers=["CPUExecutionProvider"])
+        inputs = session.get_inputs()
+        if len(inputs) != 1 or len(session.get_outputs()) != 9 or len(inputs[0].shape) != 4 or inputs[0].shape[:2] != [1, 3] or inputs[0].type != "tensor(float)":
             raise ValueError("Unsupported SCRFD graph: expected dynamic 1x3xHxW and nine heads")
         if isinstance(inputs[0].shape[2], int) or isinstance(inputs[0].shape[3], int):
             raise ValueError("This adapter requires dynamic spatial dimensions")
-        if any(isinstance(output.shape[0], int) for output in self.session.get_outputs()):
+        if any(isinstance(output.shape[0], int) for output in session.get_outputs()):
             raise ValueError("SCRFD output metadata must be dynamic. Run sg1 download-model --detector scrfd.")
         self.input_name = inputs[0].name
-        self.config = config
-        self._anchors = {}
+        self.session = session
+        return session
+
+    def _infer(self, blob):
+        """Return (nine heads, tensor height, tensor width) from the active backend."""
+        trt = getattr(self, "_trt", None)
+        calls = getattr(self, "_calls", None)
+        if trt is not None:
+            if trt.fits(blob.shape[2], blob.shape[3]):
+                if calls is not None:
+                    calls["tensorrt"] += 1
+                return trt.run(blob)
+            if self.backend_info["requested"] == "tensorrt":
+                trt.run(blob)  # raises EngineShapeError with the fix in its message
+            self._cpu_session()  # auto: this frame size does not fit; use the CPU
+        if calls is not None:
+            calls["cpu"] += 1
+        return self.session.run(None, {self.input_name: blob}), blob.shape[2], blob.shape[3]
 
     def _crop(self, image, offset_x=0, offset_y=0, threshold=None, *, long_side=None):
         height, width = image.shape[:2]
         blob, sx, sy = prepare_input(image, self.config.input_long_side if long_side is None else long_side)
-        outputs = self.session.run(None, {self.input_name: blob})
-        rows = decode_heads(outputs, blob.shape[2], blob.shape[3],
+        outputs, tensor_height, tensor_width = self._infer(blob)
+        rows = decode_heads(outputs, tensor_height, tensor_width,
                             self.config.score_threshold if threshold is None else threshold, self._anchors)
         faces = []
         for x1, y1, x2, y2, score in rows:
@@ -169,6 +223,7 @@ class ScrfdDetector:
 
     def detect(self, image):
         validate_image(image)
+        calls_before = dict(getattr(self, "_calls", None) or {"tensorrt": 0, "cpu": 0})
         refine = self.config.refine_small_faces and self.config.max_refinements > 0
         proposal_threshold = min(self.config.score_threshold, self.config.proposal_threshold) if refine else self.config.score_threshold
         faces = self._crop(image, threshold=proposal_threshold)
@@ -197,4 +252,8 @@ class ScrfdDetector:
         self.last_stats = {"candidates": len(candidates), "refinement_candidates": len(small),
                            "refinement_calls": len(selected), "refinement_limit_hit": len(small) > len(selected),
                            "large_face_fallback_calls": fallback_calls}
+        calls = getattr(self, "_calls", None)
+        if calls is not None:
+            self.last_stats.update(tensorrt_calls=calls["tensorrt"] - calls_before["tensorrt"],
+                                   cpu_calls=calls["cpu"] - calls_before["cpu"])
         return self._nms(accepted, self.config.score_threshold)[:self.config.max_faces]
