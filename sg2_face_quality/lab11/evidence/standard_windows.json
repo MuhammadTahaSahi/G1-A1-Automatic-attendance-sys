@@ -1,0 +1,33 @@
+{
+  "algorithm": "standard",
+  "input_source": "work\\lab11_validation\\real_inputs\\sg1.jsonl",
+  "input_messages": 11,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "python": "3.12.14",
+    "opencv": "4.12.0",
+    "numpy": "2.2.6",
+    "opencv_threads": 2,
+    "board": null
+  },
+  "counts": {
+    "frames": 11,
+    "faces": 43,
+    "unavailable_frames": 0,
+    "accepted": 10,
+    "rejected": 33
+  },
+  "latency_ms": {
+    "mean": 54.067809093711816,
+    "median": 34.91790000407491,
+    "p95": 148.76450000156183
+  },
+  "process_peak_rss_mib": null,
+  "accuracy": null,
+  "scored_labels": 0,
+  "provided_labels": 0,
+  "confusion": {},
+  "elapsed_seconds": 0.8942077999963658,
+  "scope": "Offline CPU SG2 load/validate/process/artifact-write calls; includes first inference; excludes SG1 inference, SG3 inference and camera waits. Process peak RSS is whole-process high-water mark. Acceptance is not accuracy. Source-unavailable observations excluded from accuracy; inspect coverage."
+}

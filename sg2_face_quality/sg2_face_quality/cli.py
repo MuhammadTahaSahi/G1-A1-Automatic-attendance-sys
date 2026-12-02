@@ -44,6 +44,7 @@ def parser():
         p.add_argument('--preview-every', type=int, default=30)
         if name != 'mock':
             p.add_argument('--mode', choices=('quality', 'mock'), default='quality')
+            p.add_argument('--camera-recovery', action='store_true', help='Opt-in classroom alignment/landmark/exposure recovery; provisional, requires SG03 validation')
             p.add_argument('--frame-root', type=Path, default=shared_root('attendance_sg1_frames'))
         if name == 'process':
             p.add_argument('--input-jsonl', type=Path, required=True)
@@ -102,7 +103,14 @@ def run(args):
     cv2.setNumThreads(args.threads)
     config = QualityConfig.load(args.config)
     mode = 'mock' if args.command == 'mock' else args.mode
-    processor = QualityProcessor(config, mode=mode)
+    if getattr(args, 'camera_recovery', False):
+        if mode != 'quality':
+            raise ValueError('Camera recovery requires real quality mode')
+        from .recovery import RecoveryProcessor, classroom_config
+        processor = RecoveryProcessor(config if args.config else classroom_config())
+    else:
+        processor = QualityProcessor(config, mode=mode)
+    config = processor.config
     archive = args.archive_artifacts or not args.publish
     artifact_dir = args.artifact_dir or (MODULE_ROOT/'output/faces' if archive else None)
     store = ArtifactStore(artifact_dir, archive=archive, retention_seconds=args.retention_seconds,
@@ -192,6 +200,7 @@ def run(args):
                 time.sleep(max(0, started+counts['frames']/args.fps-time.perf_counter()))
         elapsed = time.perf_counter()-started
         report = {'module': 'SG2', 'status': output_status, 'processor': pipeline.provenance,
+                  'algorithm_profile': 'classroom-recovery-v1' if getattr(args, 'camera_recovery', False) else 'standard',
                   'counts': dict(counts), 'rejection_reasons': dict(reasons), 'config': asdict(config),
                   'elapsed_seconds': elapsed, 'sustained_fps': counts['frames']/elapsed if elapsed else 0,
                   'mean_processing_ms': total_processing/counts['frames'] if counts['frames'] else None,
