@@ -41,7 +41,8 @@ Config parse_config(const nlohmann::json& j) {
     fields(j,{"association_algorithm","observation_noise_fraction","identity_max_idle_ms","min_track_hits","max_age_frames","max_age_ms","max_tentative_misses","max_tracks","max_detections","vote_window",
         "min_identity_votes","min_identity_weight","confirmation_ratio","min_vote_quality","min_vote_similarity","revoke_after_conflicts",
         "iou_weight","appearance_weight","identity_weight","min_iou","max_assignment_cost","mahalanobis_gate","max_appearance_distance",
-        "max_recovery_appearance_distance","process_noise","measurement_noise","noise_reference_height","appearance_ema"},"config");
+        "max_recovery_appearance_distance","process_noise","measurement_noise","noise_reference_height","appearance_ema",
+        "reentry_window_ms","max_reentry_records","reentry_appearance_distance"},"config");
 #define INT_CONFIG(name) if(j.contains(#name)) { const auto v=integer(j.at(#name)); if(v<INT32_MIN || v>INT32_MAX) throw std::invalid_argument("configuration integer out of range"); c.name=static_cast<int>(v); }
 #define REAL_CONFIG(name) if(j.contains(#name)) c.name=j.at(#name).get<double>();
     if(j.contains("association_algorithm")) c.association_algorithm=j.at("association_algorithm").get<std::string>();
@@ -53,6 +54,7 @@ Config parse_config(const nlohmann::json& j) {
     REAL_CONFIG(mahalanobis_gate) REAL_CONFIG(max_appearance_distance) REAL_CONFIG(process_noise) REAL_CONFIG(measurement_noise) REAL_CONFIG(appearance_ema)
     REAL_CONFIG(max_recovery_appearance_distance)
     REAL_CONFIG(noise_reference_height)
+    INT_CONFIG(reentry_window_ms) INT_CONFIG(max_reentry_records) REAL_CONFIG(reentry_appearance_distance)
 #undef INT_CONFIG
 #undef REAL_CONFIG
     c.validate(); return c;

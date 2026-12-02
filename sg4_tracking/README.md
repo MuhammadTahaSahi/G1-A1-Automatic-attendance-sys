@@ -1,5 +1,87 @@
 # Attendance system: tracking and identity (SG-4)
 
+## Lab 11 summary (2 December 2026)
+
+**Members:** Hamza Al Zuhair (456299), Hamza Yaqoob (465444).
+
+**Purpose.** SG-4 sits between recognition (SG-3) and attendance (SG-5). It keeps
+one stable track ID per face across frames and confirms a student ID only after
+several consistent recognitions, so one wrong or missing recognition cannot mark
+the wrong student present.
+
+**Input / output (V1).** Input per frame from SG-3: face boxes, quality, student
+ID or `UNKNOWN`/null, similarity and appearance embedding
+([schema](schemas/input.schema.json)). Output per frame to SG-5: track ID,
+lifecycle `state`, `observed` flag, `student_id` (null while pending),
+`identity_state`, vote `confidence`, `frames_seen` and deleted track IDs
+([schema](schemas/output.schema.json)).
+
+**Bad input.** In live IPC mode a malformed frame (invalid JSON or schema,
+negative timestamp, message over 4 MiB, multipart message) is logged to stderr
+and skipped; tracker state is unchanged. In replay mode the run stops with an
+error naming the line. A frame with an empty detection list is valid: existing
+tracks are published as `observed=false` predictions and are deleted after the
+retention limit.
+
+**Methods compared** (same data, same scorer, settings frozen before the runs;
+[full comparison](../integration/sg4_stability_2026-10-06.md)):
+
+| Method | MOT held-out ID switches (4 windows) | Mean IDF1 (4 windows) | Recorded webcam, largest-box ID changes (283 frames) | Core latency, 30 faces, mean / p99 |
+|---|---:|---:|---:|---:|
+| **Observation tracker (primary)**, `config/observation.json` | 66 | 88.7% | 8 | 0.195 / 0.335 ms |
+| Legacy SORT/Deep SORT-style tracker (backup), `config/default.json` | 171 | 89.1% | 10 | 0.142 / 0.224 ms |
+
+MOT windows: MOT16-05 (1–837), MOT16-11 (301–600), MOT20-03 (501–800) and
+MOT20-05 (1501–1680), ground-truth boxes with injected noise and gaps. These are
+pedestrians, not classroom faces. The webcam figure is a proxy (changes of the
+largest box's track ID), not a ground-truth switch count. Latency is the tracker
+core only on an Intel Core i5-8400H CPU (28 Nov 2026,
+[raw results](midterm/latency_results/)), not Jetson.
+Peak memory (working set of the benchmark process, 30 faces, 20,000 frames,
+same CPU, 2 Dec 2026): Observation 6.1 MiB, Legacy 6.0 MiB; with 512-value
+embeddings 6.5 and 6.4 MiB.
+
+Observation was chosen because it removes ID churn on near-stationary, jittering
+faces, which is the classroom case. Legacy has slightly higher IDF1 on three of
+the four pedestrian windows and fewer switches on crowded MOT20-05, so it stays
+available as the backup.
+
+**Test data.** MOT16 and MOT20 public sequences (motchallenge.net, used locally,
+not in this repository); two recorded webcam sessions (283 and 522 frames,
+6 Oct 2026); live USB webcam in the full app (28 Oct 2026, one person).
+
+**Build and run.** From the repository root (Windows, MSYS2 UCRT64 GCC + Ninja):
+
+```powershell
+.venv\Scripts\cmake.exe -S . -B build
+.venv\Scripts\cmake.exe --build build --parallel 4
+.venv\Scripts\ctest.exe --test-dir build --output-on-failure
+.venv\Scripts\python.exe sg4_tracking\tools\run_demo.py
+build\attendance_tracker.exe replay --config sg4_tracking\config\observation.json --input frames.jsonl --output tracks.jsonl
+```
+
+On 2 Dec 2026, after moving to the root layout: 51/51 C++ tests passed, the SG4
+Python integration tests passed, and the 180-frame ZeroMQ demo passed all 8 checks.
+
+**Limitations.** No labeled classroom video with many students has been scored
+for tracking accuracy; MOT is pedestrian motion. The constant-velocity model can
+lose fast, sudden movement. Re-entry memory can prolong a wrong look-alike match,
+so it is off by default. Jetson latency is still to be measured.
+
+**AI tools and open-source code.** Claude Code (Anthropic) and OpenAI Codex were
+used as typists for code and documentation to the members' specifications; the
+members chose the algorithms and thresholds and reviewed and tested all code.
+Libraries: Eigen 3.4.0 (MPL-2.0), nlohmann/json 3.12.0 (MIT), libzmq 4.3.5
+(MPL-2.0), cppzmq 4.11.0 (MIT); Python: pyzmq, jsonschema, OpenCV, NumPy. Method
+ideas (no code copied): [SORT](https://arxiv.org/abs/1602.00763),
+[Deep SORT](https://arxiv.org/abs/1703.07402),
+[OC-SORT](https://github.com/noahcao/OC_SORT).
+
+Midterm submission: [midterm/README_mid_evaluation.md](midterm/README_mid_evaluation.md).
+
+## History
+
+
 **6 October 2026:** the app now offers **Observation tracker** (default for new
 sessions) and **Legacy tracker** (preserved comparison). The alternative tolerates
 face-box size jitter, recovers using bounded last-observation geometry, repairs
@@ -48,8 +130,8 @@ The script creates a local Python environment and downloads a checksum verified 
 
 ```powershell
 python tools\mock_upstream.py --output output\mock.jsonl
-..\..\build\attendance_tracker.exe replay --input output\mock.jsonl --output output\tracks.jsonl --config config\default.json
-..\..\build\attendance_tracker.exe benchmark --faces 30 --benchmark-frames 1000
+..\build\attendance_tracker.exe replay --input output\mock.jsonl --output output\tracks.jsonl --config config\default.json
+..\build\attendance_tracker.exe benchmark --faces 30 --benchmark-frames 1000
 ctest --test-dir ..\..\build --output-on-failure
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
@@ -65,7 +147,7 @@ Run these in separate terminals, consumer first:
 python tools\consume_tracks.py --output output\live_tracks.jsonl
 
 # SG-4 tracker
-..\..\build\attendance_tracker.exe ipc --config config\default.json
+..\build\attendance_tracker.exe ipc --config config\default.json
 
 # SG-3 mock publisher
 python tools\mock_upstream.py
@@ -121,3 +203,14 @@ For a real classroom deployment, enrollment data, quality/pose calibration, reco
 The workspace [audit](../integration/deployment_readiness.md) exercises the independent modules and their real process handoffs. Regression fixes now recover strongly matching, motion-compatible disjoint boxes after an occlusion, initialize disjoint motion at low capture FPS and let unobserved tracks yield full capacity to fresh detections. Identity voting and the version-1 output contract are preserved. Eight additional C++ cases cover recovery gating, low-FPS initialization and capacity eviction.
 
 Embeddings are normalized once per frame; incompatible appearance is rejected before the motion solve. Queue high-water marks are now 16 messages per peer for bounded deployment pressure. Use `benchmark --faces 60 --benchmark-frames 200 --appearance-dim 512 --crowded 1` for a denser workload. See [design and tuning](docs/design.md) for these changes and capacity limits.
+
+## Optional re-entry memory — 25 October 2026
+
+A student who is absent longer than the maximum track age normally returns on a fresh track and must collect five new recognition votes. Re-entry memory keeps a bounded record of each expired track's confirmed identity evidence and appearance template. A returning face that matches strongly by appearance gets that evidence back once one fresh reliable recognition agrees. The track ID still changes, and the wire contract is unchanged. It is off by default; enable it with:
+
+```powershell
+..\build\attendance_tracker.exe replay --input output\mock.jsonl --output output\tracks.jsonl --config config\observation_reentry.json
+python tools\reentry_experiment.py
+```
+
+In the [controlled experiment](docs/reentry_experiment.md), median return latency fell from 1,600 to 300 ms when recognition ran on every third frame. In the look-alike case, where recognition itself was wrong, memory lengthened the wrong confirmation from 6 to 30 frames. See [the mechanism and safeguards](docs/design.md#re-entry-memory-optional-added-25-october-2026) and the [verification](docs/verification.md#re-entry-memory--25-october-2026). This is synthetic evidence; real-video validation is pending.

@@ -12,7 +12,7 @@ export default function Diagnostics({data,frame}){
   const inputWidth=status.provenance?.detector_config?.max_input_width||(detector==='yunet_classroom'?960:640);
   const detectorLabel=detector==='yunet'||detector==='yunet_classroom'?`YuNet · ${inputWidth} px width limit`:detector==='scrfd'?'SCRFD-2.5G · 1920 px long-side cap':'Waiting for session';
   const tracker=session?.tracker||status.provenance?.tracker_algorithm||'legacy';
-  const trackerLabel=session?(tracker==='observation'?'Observation tracker':'Legacy tracker'):'Waiting for session';
+  const trackerLabel=session?(tracker==='observation'?'Observation tracker':tracker==='reentry'?'Observation + re-entry memory':'Legacy tracker'):'Waiting for session';
   const reasons=Object.entries(check?{}:status.quality_reasons||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const canDownload=!!data?.attendance&&!data?.busy;
   const qualityProfile=session?.quality_profile||'standard';
