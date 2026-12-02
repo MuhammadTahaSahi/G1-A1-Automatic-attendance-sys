@@ -37,6 +37,9 @@ pedestrians, not classroom faces. The webcam figure is a proxy (changes of the
 largest box's track ID), not a ground-truth switch count. Latency is the tracker
 core only on an Intel Core i5-8400H CPU (28 Nov 2026,
 [raw results](midterm/latency_results/)), not Jetson.
+Peak memory (working set of the benchmark process, 30 faces, 20,000 frames,
+same CPU, 2 Dec 2026): Observation 6.1 MiB, Legacy 6.0 MiB; with 512-value
+embeddings 6.5 and 6.4 MiB.
 
 Observation was chosen because it removes ID churn on near-stationary, jittering
 faces, which is the classroom case. Legacy has slightly higher IDF1 on three of
