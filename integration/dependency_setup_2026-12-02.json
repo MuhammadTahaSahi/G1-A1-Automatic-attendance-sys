@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-02",
+  "scope": "SG1-SG5 combined environment, models, native build, frontend and optional benchmark/Jetson Python requirements",
+  "environment": "Linux ARM64, project .venv Python 3.11.18",
+  "installation": {
+    "result": "passed",
+    "requirements": ["requirements.txt", "sg4_tracking/requirements-build.txt", "benchmarks/requirements.txt", "sg1_face_detection/requirements-jetson.txt", "sg1_face_detection/requirements-tensorrt-export.txt"],
+    "editable_modules": ["sg1_face_detection", "sg2_face_quality", "sg3_face_recognition", "sg5_attendance"],
+    "shared_pin_resolution": "Root pyzmq 27.2.0 and jsonschema 4.26.0 retained instead of older standalone pins; satisfy module metadata",
+    "added_versions": {"ninja": "1.11.1.4", "scipy": "1.15.3", "pycocotools": "2.0.11", "tabulate": "0.9.0", "psutil": "7.2.2", "cuda-python": "13.5.0", "cuda-bindings": "13.5.0", "cuda-core": "1.2.2", "cuda-pathfinder": "1.9.1"},
+    "source": "https://pypi.org/",
+    "failures_recovered": "PyPI read timeouts and interrupted metadata download recovered through pip retries/resume; installation exited 0"
+  },
+  "models": {
+    "sg1_yunet": "download-model command passed; checksum-pinned existing asset available",
+    "sg1_scrfd": "download-model command passed; checksum-pinned existing asset available",
+    "sg2_yunet": "download-model command passed; checksum-pinned asset available",
+    "sg3_mobilefacenet": {
+      "path": "sg3_face_recognition/assets/mobilefacenet_w600k.onnx",
+      "source": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_sc.zip",
+      "sha256": "99f07803db1a1467b78a544edd7e4667d0a842cfa36a87a2f8dac8e7cc256363",
+      "result": "downloaded, prepared by existing downloader, SHA-256 verified, OnnxEmbedder CPU load passed",
+      "access": "Public download; pretrained InsightFace models restricted to non-commercial research"
+    }
+  },
+  "verification": {
+    "pip_check": "passed after installation",
+    "imports": "core packages, four Python modules, benchmark packages and CUDA driver/runtime bindings passed",
+    "sg4": "Release CMake configure/build passed, pinned Eigen/json/libzmq/cppzmq dependencies available; CTest 1/1 passed",
+    "sg5": "unittest discovery passed 35/35",
+    "frontend": "npm ci passed; Vite 6.4.3 production build passed, 38 modules; Node 24.18.0",
+    "zed": "existing pyzed import passed, SDK reports 5.4.1"
+  },
+  "limitations": [
+    "System TensorRT 10.16.2.10 bindings are for Python 3.12 and unavailable in project Python 3.11; optional GPU backend still requires compatible bindings and a target engine",
+    "CUDA imports do not validate driver calls or GPU inference",
+    "No camera or face-model inference frames processed; no accuracy or throughput measurements",
+    "npm reported esbuild install-script approval warning; frontend build nevertheless passed",
+    "Native configure emitted upstream CMake deprecation and optional libbsd/AsciiDoc absence warnings; build and tests passed"
+  ]
+}

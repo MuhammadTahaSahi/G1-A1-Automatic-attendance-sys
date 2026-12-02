@@ -1396,3 +1396,54 @@ Evidence: [sync validation report](integration/github_sync_2026-12-02.json),
 Update-history entry: 2026-12-02 — restored GitHub credentials, recovered working
 Git history access, preserved damaged checkpoints externally, and verified SG5
 regression/build before synchronizing the pending app and hardware documentation.
+
+### SG2 model download — 2 December 2026
+
+Ran `.venv/bin/python -m sg2_face_quality download-model` successfully (exit 0).
+The SG2 YuNet March 2023 landmark asset is available at
+`sg2_face_quality/assets/face_landmarks_yunet_2023mar.onnx`; SHA-256 verified as
+`8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`.
+Source: public OpenCV Zoo asset pinned to commit
+`f12e12798e8314f7c074a6656816c048dcc95b7a`, using the URL and integrity check in
+[the SG2 downloader](sg2_face_quality/sg2_face_quality/model.py).
+Scope: one model file downloaded/verified; zero inference or camera frames.
+No failures occurred in this command; accuracy and hardware inference were not tested.
+
+Update-history entry: 2026-12-02 — completed the requested SG2 model download
+and verified the pinned asset checksum.
+
+### SG1–SG5 dependency completion — 2 December 2026
+
+Installed the combined root requirements, SG4 build tools, benchmark extras,
+SG1 Jetson/export extras and editable SG1/SG2/SG3/SG5 modules in the existing
+Linux ARM64 Python 3.11.18 `.venv`. Retained root pyzmq 27.2.0/jsonschema 4.26.0
+instead of older standalone requirement pins; both satisfy module metadata.
+PyPI timeouts/interrupted metadata recovered through pip retries and resume.
+Added Ninja 1.11.1.4, SciPy 1.15.3, pycocotools 2.0.11, tabulate 0.9.0,
+psutil 7.2.2, cuda-python/bindings 13.5.0, cuda-core 1.2.2, cuda-pathfinder
+1.9.1. Final pip compatibility check and core/benchmark/CUDA imports passed.
+
+All SG1 detector and SG2 model download commands passed. Downloaded/prepared SG3
+MobileFaceNet from the public InsightFace v0.7 buffalo_sc archive using the
+existing pinned downloader; prepared SHA-256
+`99f07803db1a1467b78a544edd7e4667d0a842cfa36a87a2f8dac8e7cc256363`
+verified and CPU OnnxEmbedder loading passed. The pretrained InsightFace assets
+retain their non-commercial-research restriction. SG5 needs no neural model.
+
+SG4 CMake Release configure/build passed using its pinned native dependencies;
+CTest **1/1** passed. SG5 unit discovery passed **35/35**. Frontend `npm ci` and
+Vite 6.4.3 build passed (38 modules, Node 24.18.0). npm warned about esbuild
+script approval; the build still succeeded. Native optional libbsd/AsciiDoc
+warnings did not block building. Existing pyzed import reports SDK 5.4.1.
+
+Remaining optional GPU limitation: installed TensorRT 10.16.2.10 bindings target
+system Python 3.12, not the project's Python 3.11. Compatible bindings and a
+target engine remain necessary. CUDA imports alone do not establish GPU runtime
+compatibility. Zero camera or face-model inference frames ran; these setup
+checks do not measure accuracy or throughput. Historical test counts remain
+separate. [Setup evidence](integration/dependency_setup_2026-12-02.json) and
+[reproduction commands](Dependencies.txt).
+
+Update-history entry: 2026-12-02 — SG1–SG5 dependencies and models available,
+native/frontend builds and focused operational checks passed; documented the
+remaining optional TensorRT Python ABI mismatch.
