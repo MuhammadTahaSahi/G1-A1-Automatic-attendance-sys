@@ -122,3 +122,31 @@ and `nvarguscamerasrc` exist, but the bounded Argus probe failed with
 failed for the same GPU-access reason. Fix the NVIDIA device/driver exposure and
 connect a camera before rerunning; do not treat the current result as a camera,
 detector-accuracy, or TensorRT pass.
+
+## ZED Mini Python dependency addition — 2 December 2026
+
+Existing system SDK: 5.4.1; JetPack 7.2 / L4T 39.2 / CUDA 13.2.
+Installed into the project Python 3.11 .venv (no sudo required):
+
+```bash
+.venv/bin/python -m pip install 'numpy==2.2.6' 'https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp311-cp311-linux_aarch64.whl'
+.venv/bin/python -m pip check
+```
+
+Resolved pyzed 5.4 and Cython 3.3.2; existing NumPy 2.2.6 retained.
+Import succeeded, runtime reports SDK 5.4.1, pip check passed. SDK enumeration
+found one device, but one HD720/30 open attempt with depth NONE and automatic
+self-calibration enabled returned CAMERA STREAM FAILED TO START. No video nodes,
+frames or calibration files were available. nvidia-smi now detects Orin; this
+supersedes the earlier GPU enumeration failure only, not inference validation.
+Evidence: Hardware_testing/reports/zed_mini_2026-12-02.json.
+
+Follow-up, 2 December 2026: USB video is now available at 5000M. The SDK's
+factory-calibration download failed; a direct HTTPS download from
+https://calib.stereolabs.com/ for this camera was validated and installed in
+`/usr/local/zed/settings/`. SDK 5.4.1 opened successfully with automatic
+self-calibration enabled, HD720/30 configured and depth NONE: 60/60 live frame
+grabs passed without saving images. This supersedes the connection blocker
+above, but does not measure calibration accuracy or attendance performance.
+Evidence: `Hardware_testing/reports/zed_mini_connected_2026-12-02.json` (relative
+to repository root).

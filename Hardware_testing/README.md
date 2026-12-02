@@ -35,3 +35,33 @@ build with GStreamer support before selecting this backend.
 because it stores a camera image that may contain personal data. If opening
 fails, inspect `/dev/video*`, cable/ribbon orientation, camera permissions, and
 whether the selected CSI pipeline matches the installed JetPack release.
+
+## ZED Mini connection and calibration
+
+The 2 December 2026 inspection found SDK 5.4.1, CUDA 13.2 and JetPack 7.2
+already installed. USB listed only `2b03:f681` (ZED-M HID control interface),
+with no `/dev/video*` device. A loaded `uvcvideo` driver alone cannot supply
+missing camera video. See [hardware evidence](reports/zed_mini_2026-12-02.json).
+
+If only HID appears, disconnect the camera, rotate its camera-side USB-C plug
+180 degrees and reconnect using a USB 3 data cable directly to the Jetson.
+Check `lsusb -t` and `/dev/video*` again. This is the manufacturer's
+[ZED Mini orientation troubleshooting](https://support.stereolabs.com/articles/4067397457-why-is-my-zed-mini-not-detected-usb-type-c-orientation).
+
+Once video is detected, open `/usr/local/zed/tools/ZED_Explorer` to verify the
+stereo feed. SDK opening normally retrieves factory calibration and performs
+self-calibration; keep a well-lit, textured scene visible. See
+[calibration documentation](https://docs.stereolabs.com/docs/development/zed-sdk/modules/camera/camera-calibration/).
+`/usr/local/zed/tools/ZED_Calibration` is already present for interactive full
+recalibration, which needs physical target positioning. No successful camera
+opening, calibration or frame capture is claimed by this inspection.
+
+Follow-up, 2 December 2026: USB video is now available at 5000M. The SDK's
+factory-calibration download failed; a direct HTTPS download from
+https://calib.stereolabs.com/ for this camera was validated and installed in
+`/usr/local/zed/settings/`. SDK 5.4.1 opened successfully with automatic
+self-calibration enabled, HD720/30 configured and depth NONE: 60/60 live frame
+grabs passed without saving images. This supersedes the connection blocker
+above, but does not measure calibration accuracy or attendance performance.
+Evidence: `Hardware_testing/reports/zed_mini_connected_2026-12-02.json` (relative
+to repository root).

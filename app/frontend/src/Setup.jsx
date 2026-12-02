@@ -3,8 +3,8 @@ import RosterNames from './RosterNames.jsx';
 const CAMERA_DRIVERS={auto:'Auto (recommended)',dshow:'DirectShow · Windows USB',msmf:'Media Foundation · Windows'};
 
 export default function Setup({data,pending,action}) {
-  const [label,setLabel]=useState('Demo session');
-  const [sourceType,setSourceType]=useState('demo');
+  const [label,setLabel]=useState('Attendance session');
+  const [sourceType,setSourceType]=useState('webcam');
   const [source,setSource]=useState('');
   const [camera,setCamera]=useState(0);
   const [folder,setFolder]=useState('');
@@ -21,7 +21,7 @@ export default function Setup({data,pending,action}) {
     if(data&&!initialized){
       const settings=data.settings||{};
       setFolder(data.library?.source_folder||data.defaults.photo_folder);
-      setLabel(settings.label||'Demo session');setSourceType(settings.source_type||'demo');
+      setLabel(settings.label||'Attendance session');setSourceType(['video','webcam'].includes(settings.source_type)?settings.source_type:'webcam');
       setSource(settings.source||'');setCamera(settings.camera??0);setResolution(settings.camera_resolution||'1920x1080');
       setExpected(settings.expected_faces??'');setDiagnostics(settings.diagnostics??true);
       setDetector(settings.detector||data.defaults.detector||'yunet');
@@ -49,9 +49,9 @@ export default function Setup({data,pending,action}) {
         <label htmlFor="session-name">Session name</label>
         <input id="session-name" value={label} onChange={e=>setLabel(e.target.value)} maxLength={128} required/>
         <div className="modes" role="group" aria-label="Source type">
-          {['demo','video','webcam'].map(type=><button key={type} type="button" aria-pressed={sourceType===type} className={sourceType===type?'selected':''} onClick={()=>setSourceType(type)}>{type[0].toUpperCase()+type.slice(1)}</button>)}
+          {['video','webcam'].map(type=><button key={type} type="button" aria-pressed={sourceType===type} className={sourceType===type?'selected':''} onClick={()=>setSourceType(type)}>{type[0].toUpperCase()+type.slice(1)}</button>)}
         </div>
-        {sourceType==='demo'?<p className="hint">A short recording with one demo identity.</p>:sourceType==='video'?<div className="source-input"><label htmlFor="video-path">Video file path</label><input id="video-path" value={source} onChange={e=>setSource(e.target.value)} placeholder="C:\Videos\classroom.mp4" required/></div>:<div className="source-input">
+        {sourceType==='video'?<div className="source-input"><label htmlFor="video-path">Video file path</label><input id="video-path" value={source} onChange={e=>setSource(e.target.value)} placeholder="/path/to/classroom.mp4" required/></div>:<div className="source-input">
           <div className="camera-fields"><div><label htmlFor="camera-index">Camera index</label><input id="camera-index" type="number" min="0" max="10" value={camera} onChange={e=>setCamera(e.target.value)} required/></div><div><label htmlFor="camera-resolution">Resolution</label><select id="camera-resolution" value={resolution} onChange={e=>setResolution(e.target.value)}><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="640x480">640 × 480</option></select></div></div>
           <label htmlFor="camera-backend">Camera driver</label><select id="camera-backend" value={cameraBackend} onChange={e=>setCameraBackend(e.target.value)}>{(data?.defaults?.camera_backends||['auto']).map(driver=><option key={driver} value={driver}>{CAMERA_DRIVERS[driver]}</option>)}</select>
           <p className="hint">Auto uses DirectShow on Windows for USB webcams. Close Windows Camera before testing. Device indices can differ between drivers; check the image first.</p>
@@ -86,7 +86,7 @@ export default function Setup({data,pending,action}) {
         </details>
         <details className="test-options"><summary>Classroom test options</summary><label htmlFor="expected-faces">Expected visible faces (optional)</label><input id="expected-faces" type="number" min="0" max="256" step="1" value={expected} onChange={e=>setExpected(e.target.value)} placeholder="Your manual count"/><p className="hint">Compare your count with detections. This does not change attendance.</p><label className="check-row"><input type="checkbox" checked={diagnostics} onChange={e=>setDiagnostics(e.target.checked)}/>Save diagnostic observations</label><p className="hint">Bounded logs for reviewing face quality and track behavior after the test.</p></details>
       </fieldset>
-      <div className="actions"><button className="primary" disabled={busy||!data}>Start session</button><button type="button" className="secondary" disabled={!data?.busy||pending||mode==='run'&&data?.status?.state==='stopping'} onClick={()=>action('stop')}>{mode==='import'?'Cancel import':mode==='probe'?'Cancel check':'Stop & save'}</button></div>
+      <div className="actions"><button className="primary" disabled={busy||!data||!enrolled}>Start session</button><button type="button" className="secondary" disabled={!data?.busy||pending||mode==='run'&&data?.status?.state==='stopping'} onClick={()=>action('stop')}>{mode==='import'?'Cancel import':mode==='probe'?'Cancel check':'Stop & save'}</button></div>
     </form>
     {imported?<p className={'task-note '+(imported.state==='failed'?'error':'')} role="status">{imported.state==='importing'?`Importing photos: ${imported.processed||0} / ${imported.total||'…'}`:imported.state==='completed'?`Imported ${imported.library.accepted_photos} photo${imported.library.accepted_photos===1?'':'s'} for ${imported.library.students} student${imported.library.students===1?'':'s'}.`:imported.error}</p>:null}
     <RosterNames data={data} pending={pending} action={action}/>

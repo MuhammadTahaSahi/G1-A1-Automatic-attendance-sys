@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-02",
+  "sdk": "5.4.1",
+  "usb_tree": "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 480M\n    |__ Port 002: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M\n        |__ Port 004: Dev 005, If 0, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 003: Dev 003, If 0, Class=Wireless, Driver=rtk_btusb, 12M\n    |__ Port 003: Dev 003, If 1, Class=Wireless, Driver=rtk_btusb, 12M\n/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 10000M\n    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 10000M\n        |__ Port 004: Dev 003, If 0, Class=Video, Driver=uvcvideo, 5000M\n        |__ Port 004: Dev 003, If 1, Class=Video, Driver=uvcvideo, 5000M\n",
+  "requested": {
+    "resolution": "HD720",
+    "fps": 30,
+    "depth_mode": "NONE",
+    "self_calibration_enabled": true
+  },
+  "frames_requested": 60,
+  "frames_captured": 60,
+  "images_saved": 0,
+  "open_status": "SUCCESS",
+  "initial_open_status": "CALIBRATION FILE NOT AVAILABLE",
+  "factory_calibration": {
+    "source": "https://calib.stereolabs.com/",
+    "download": "direct HTTPS succeeded after SDK downloader failed",
+    "sha256": "f804237df29dfae7a326e6ebc6be61ac2dedfe20a79aed0187faa249a4348b4a"
+  },
+  "grab_errors": {},
+  "camera_model": "ZED-M",
+  "actual_resolution": [
+    1280,
+    720
+  ],
+  "actual_fps": 30.0,
+  "calibration": {
+    "left": {
+      "fx": 732.711181640625,
+      "fy": 732.711181640625,
+      "cx": 635.4611206054688,
+      "cy": 364.1441345214844
+    },
+    "right": {
+      "fx": 732.711181640625,
+      "fy": 732.711181640625,
+      "cx": 635.4611206054688,
+      "cy": 364.1441345214844
+    },
+    "baseline": 62.94196701049805,
+    "units": "UNIT.MILLIMETER"
+  }
+}

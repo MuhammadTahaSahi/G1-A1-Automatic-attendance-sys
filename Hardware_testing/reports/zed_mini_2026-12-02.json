@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-02",
+  "stage": "SG1 camera input / SG2 calibration prerequisite",
+  "commands": {
+    "lsusb": {
+      "exit_code": 0,
+      "stdout": "Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub\nBus 001 Device 002: ID 0bda:5489 Realtek Semiconductor Corp. 4-Port USB 2.0 Hub\nBus 001 Device 003: ID 13d3:3549 IMC Networks Bluetooth Radio\nBus 001 Device 004: ID 2b03:f681 STEREOLABS ZED-M HID Interface\nBus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub\nBus 002 Device 002: ID 0bda:0489 Realtek Semiconductor Corp. 4-Port USB 3.0 Hub\n",
+      "stderr": ""
+    },
+    "lsusb -t": {
+      "exit_code": 0,
+      "stdout": "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 480M\n    |__ Port 002: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M\n        |__ Port 003: Dev 004, If 0, Class=Human Interface Device, Driver=[none], 12M\n    |__ Port 003: Dev 003, If 0, Class=Wireless, Driver=rtk_btusb, 12M\n    |__ Port 003: Dev 003, If 1, Class=Wireless, Driver=rtk_btusb, 12M\n/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 10000M\n    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 10000M\n",
+      "stderr": ""
+    },
+    "uname -a": {
+      "exit_code": 0,
+      "stdout": "Linux jetson 6.8.12-1021-tegra #1 SMP PREEMPT Mon Jun  1 13:25:46 PDT 2026 aarch64 aarch64 aarch64 GNU/Linux\n",
+      "stderr": ""
+    },
+    "cat /etc/nv_tegra_release": {
+      "exit_code": 0,
+      "stdout": "# R39 (release), REVISION: 2.0, GCID: 45755727, BOARD: generic, EABI: aarch64, DATE: Mon Jun  1 09:28:48 PM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+      "stderr": ""
+    },
+    "nvidia-smi": {
+      "exit_code": 0,
+      "stdout": "Wed Dec  2 17:54:54 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Orin (nvgpu)                  N/A  |   N/A              N/A |                  N/A |\n| N/A   N/A  N/A             N/A  /  N/A  | Not Supported          |     N/A          N/A |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+      "stderr": ""
+    }
+  },
+  "video_devices": [],
+  "installed_sdk": "5.4.1",
+  "calibration_files": [],
+  "diagnostic": {
+    "command": "timeout 25 /usr/local/zed/tools/ZED_Diagnostic -c",
+    "exit_code": 124,
+    "result": "Timed out; generated empty root ZED_Diagnostic_Results.json, not a completed report"
+  },
+  "sudo": "sudo -n true: password required",
+  "frames_captured": 0,
+  "calibration_status": "blocked: USB video interface absent",
+  "uvcvideo": "loaded",
+  "python_dependencies": {
+    "python": "3.11.18",
+    "pyzed": "5.4",
+    "cython": "3.3.2",
+    "numpy": "2.2.6",
+    "source": "https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp311-cp311-linux_aarch64.whl",
+    "pip_check": "No broken requirements found"
+  },
+  "sdk_probe": {
+    "runtime_version": "5.4.1",
+    "enumerated_devices": 1,
+    "open_attempts": 1,
+    "resolution": "HD720",
+    "fps": 30,
+    "depth": "NONE",
+    "self_calibration_enabled": true,
+    "open_timeout_sec": 5,
+    "result": "CAMERA STREAM FAILED TO START",
+    "captured_frames": 0
+  },
+  "final_usb_tree": "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 480M\n    |__ Port 002: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M\n        |__ Port 003: Dev 004, If 0, Class=Human Interface Device, Driver=[none], 12M\n    |__ Port 003: Dev 003, If 0, Class=Wireless, Driver=rtk_btusb, 12M\n    |__ Port 003: Dev 003, If 1, Class=Wireless, Driver=rtk_btusb, 12M\n/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=tegra-xusb/4p, 10000M\n    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 10000M\n"
+}

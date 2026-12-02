@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "scope": "SG5 pre-sync regression and SG1/SG2 saved hardware report validation",
+  "tests": {
+    "command": ".venv/bin/python -m unittest app.tests.test_app",
+    "passed": 23,
+    "failed": 0,
+    "fixture": "mocked controller and temporary placeholder files; no real model or portrait fixture"
+  },
+  "frontend": {
+    "node": "24.18.0",
+    "vite": "6.4.3",
+    "result": "passed",
+    "modules": 38
+  },
+  "git": {
+    "version": "2.43.0",
+    "empty_objects_found": 19,
+    "exact_hash_blobs_recovered": 8,
+    "empty_objects_quarantined": 11,
+    "broken_internal_checkpoint_refs_quarantined": 3,
+    "reachable_objects_before_commit": 1233,
+    "missing_reachable_objects": 0,
+    "remote_main_before_sync": "469a1d92af418be65ea28d15e106024f5780a446",
+    "limitations": "Unreachable damaged historical checkpoint objects remain; full fsck is not claimed clean.",
+    "lfs_recovery": "Initial push blocked by missing git-lfs; restored Ubuntu ARM64 package 3.4.1-1ubuntu0.4 under user-local tools; runtime 3.4.1"
+  },
+  "new_camera_or_model_runs": 0
+}
