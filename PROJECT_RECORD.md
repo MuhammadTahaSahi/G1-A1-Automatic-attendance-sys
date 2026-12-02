@@ -1092,3 +1092,36 @@ migration, documentation and checks. No board verification was performed.
 
 Update history: 2 December 2026 - SG2 root integration, V1 compatibility,
 Windows comparison, profiler/runbook and explicit hardware limitations.
+
+### 2 December 2026 - private SG2 enrollment export
+
+At the user's request prepared a Desktop-only SG2-to-SG3/SG6 transfer folder:
+60 existing named JPEGs / 20 filename labels, 60 repository HEICs, 31 saved named
+human development observations, and 36 combined label identities. No official
+student IDs were available; the roster leaves them blank and clearly labels
+SG2-Pxxx as internal keys. Whole-photo pixel comparison conservatively matched
+59 HEICs to named originals; one remains unresolved. No face identity inference
+or name assignment by elimination was used.
+
+Preserved 16 Standard-accepted samples / 15 labels with byte-identical RGB NPY;
+44 rejected originals remain explicit. Exported 57 original-photo and 31 named
+development diagnostic alignments, using the existing pinned YuNet contextual
+landmark retries where necessary. Three original alignments remain unavailable.
+Diagnostic alignment is not quality acceptance. Verified all 104 RGB NPY/PNG
+pairs and loaded both the 16-sample default and 88-sample review manifests with
+the inspected current SG3 manifest loader/normalizer, without recognition model
+inference. The enrollment helper keeps review opt-in, replaces duplicate views
+of one source, requires official IDs or explicit internal-label mode, and makes
+video enrollment overlap explicit.
+
+Copied and SHA256-verified the full original classroom MP4 and exact 15-minute
+development clip (2,040,951,281 bytes combined). Frame 754 labels refer to the
+clip, not the full recording. The supplied SharePoint URL opened the IEEE report
+template rather than another photo collection; no shared document was edited.
+No private names/photos/video/manifests were uploaded to GitHub or sent to SG3.
+SG3 must approve enrollment samples, use its chosen model/profile to build its
+database, and credit reused SG2 experiments. SG6 must copy/run on the physical
+Jetson; no board connection, upload, GPU result or database creation is claimed.
+
+Update history: 2 December 2026 - private enrollment/recording export, real file
+checks, unresolved ID/photo alignment limits and separate SG3/SG6 responsibilities.
