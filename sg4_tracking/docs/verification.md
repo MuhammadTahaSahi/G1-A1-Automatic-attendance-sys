@@ -37,3 +37,18 @@ Raw results are saved in `output/profile.json`; demo recordings, video, sample i
 ## Next validation inputs
 
 For live geometric tracking, use the local webcam index or an existing classroom video path with `tools/camera_demo.py`. For identity integration, SG-3 must supply the agreed fields, enrollment IDs, recognition similarity calibration, and preferably appearance embeddings. Once Jetson hardware is available, repeat the benchmark and camera stress scenarios while the actual detector and recognizer are running.
+
+## Re-entry memory — 25 October 2026
+
+Built on a second Windows 11 workstation with MSYS2 UCRT64 GCC 13.2.0, CMake 3.31.6 and Ninja, Release, static link. This is not the w64devkit build timed above, so the timings are not comparable.
+
+| Check | Result |
+|---|---|
+| C++ core cases (CTest) | 51 passed, 0 failed: the 44 existing cases plus 7 re-entry cases, each covering the legacy and observation profiles where relevant |
+| Process/IPC tests | 4 passed, 2 skipped (need `tools/run_demo.py` recordings) |
+| Memory off versus the unchanged branch build | Same 74 inputs (mock scene, 32 crossing, 32 jitter, 9 re-entry scenes) × legacy/observation profiles: all 63,480 output frames identical except `processing_ms` |
+| Memory off, integrated checkout | Seeded audit: 41 of 41 groups passed, including 32 crossing/occlusion seeds, malformed-wire fuzzing and the 3,000-frame 512-dimension soak. Stability comparison: 32 jitter + 32 crossing seeds passed for both profiles |
+| Memory on, same 32 crossing seeds | 0 track-ID changes, 0 wrong and 0 missing confirmations for both profiles; every output schema-valid |
+| Controlled re-entry experiment | See [the experiment](reentry_experiment.md). Median return latency 500→200 ms (stride 1), 1,600→300 ms (stride 3), 3,200→700 ms (stride 6); look-alike failure case 6→30 wrong frames at stride 6 |
+
+The audits are from the integrated `main` checkout and are not part of this module branch. No camera, classroom video, real recognition model or Jetson was used for these checks.

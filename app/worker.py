@@ -14,7 +14,7 @@ import time
 from .common import ROOT, TRACKER, atomic_json, read_json
 from .capture import LatestCamera, open_camera
 from .diagnostics import DiagnosticLog, observations, save_preview
-from .trackers import validate_tracker, tracker_config
+from .trackers import TRACKER_ALGORITHMS, validate_tracker, tracker_config
 from .quality_profiles import DEFAULT_QUALITY_PROFILE, resolve_quality
 
 
@@ -92,7 +92,7 @@ def run(config, workspace):
         # default midway through the run.
         selected_tracker=validate_tracker(config.get('tracker','legacy'))
         effective_tracker=config.get('tracker_config',tracker_config(selected_tracker))
-        if effective_tracker.get('association_algorithm','legacy')!=selected_tracker:
+        if effective_tracker.get('association_algorithm','legacy')!=TRACKER_ALGORITHMS[selected_tracker]:
             raise ValueError('Tracker profile and configuration disagree')
         tracker_path=workspace/'tracker_config.json'
         atomic_json(tracker_path,effective_tracker)

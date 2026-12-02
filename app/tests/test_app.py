@@ -73,13 +73,19 @@ class ControllerTests(unittest.TestCase):
 
     def test_tracker_selection_is_validated_and_frozen(self):
         from app.trackers import tracker_config
-        for selected in ('observation','legacy'):
+        for selected in ('observation','reentry','legacy'):
             with patch.object(self.controller,'spawn') as spawn:
                 self.controller.start(dict(self.request,tracker=selected))
                 config=spawn.call_args.args[1]
                 self.assertEqual(config['tracker'],selected)
                 self.assertEqual(config['tracker_config'],tracker_config(selected))
                 self.assertEqual(json.loads((self.data/'settings.json').read_text())['tracker'],selected)
+        # Re-entry memory is the observation algorithm with memory switched on;
+        # the other profiles keep it off.
+        self.assertEqual(tracker_config('reentry')['association_algorithm'],'observation')
+        self.assertGreater(tracker_config('reentry')['reentry_window_ms'],0)
+        for selected in ('observation','legacy'):
+            self.assertEqual(tracker_config(selected).get('reentry_window_ms',0),0)
         with self.assertRaises(ValueError):
             self.controller.start(dict(self.request,tracker='../other.json'))
         with self.assertRaises(ValueError):
