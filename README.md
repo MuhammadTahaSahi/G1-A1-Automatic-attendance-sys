@@ -21,72 +21,80 @@ The latest [four-module deployment audit](integration/deployment_readiness.md) p
 
 | Module | Folder | Role | Status |
 |---|---|---|---|
-| **SG-1** | [modules/sg1_face_detection](modules/sg1_face_detection/README.md) | Frame → face boxes, detector confidence, original-frame path | SCRFD default, YuNet baseline and mock; new-video handoff tests pass; measured accuracy limits documented |
-| **SG-2** | [modules/sg2_face_quality](modules/sg2_face_quality/README.md) | Face ROI → quality/accept-reject and normalized RGB/tensor paths | Isolated baseline and mock implemented; 23 tests and concurrent handoffs pass; calibration/Jetson pending |
-| **SG-3** | [modules/sg3_face_recognition](modules/sg3_face_recognition/README.md) | Enrollment matching, unknown rejection and unchanged metadata → SG-4 | Isolated MobileFaceNet baseline, SQLite enrollment, mock/replay and open-set reports; four-module integration tested |
-| **SG-4** | [modules/sg4_tracking](modules/sg4_tracking/README.md) | Recognition observations → persistent tracks and confirmed identities | C++ tracking/identity module implemented |
-| **SG-5** | [modules/sg5_attendance](modules/sg5_attendance/README.md) | Confirmed track observations → temporal attendance and evidence | CPU-only, SQLite/CSV, independent mock/replay/ZMQ and five-stage UI verified |
+| **SG-1** | [sg1_face_detection](sg1_face_detection/README.md) | Frame → face boxes, detector confidence, original-frame path | SCRFD default, YuNet baseline and mock; new-video handoff tests pass; measured accuracy limits documented |
+| **SG-2** | [sg2_face_quality](sg2_face_quality/README.md) | Face ROI → quality/accept-reject and normalized RGB/tensor paths | Isolated baseline and mock implemented; 23 tests and concurrent handoffs pass; calibration/Jetson pending |
+| **SG-3** | [sg3_face_recognition](sg3_face_recognition/README.md) | Enrollment matching, unknown rejection and unchanged metadata → SG-4 | Isolated MobileFaceNet baseline, SQLite enrollment, mock/replay and open-set reports; four-module integration tested |
+| **SG-4** | [sg4_tracking](sg4_tracking/README.md) | Recognition observations → persistent tracks and confirmed identities | C++ tracking/identity module implemented |
+| **SG-5** | [sg5_attendance](sg5_attendance/README.md) | Confirmed track observations → temporal attendance and evidence | CPU-only, SQLite/CSV, independent mock/replay/ZMQ and five-stage UI verified |
 | SG-6 | Reserved | Jetson integration and deployment | Hardware verification pending |
 
 SG-1 publishes to SG-2 on port **5501** by default. SG-2 publishes normalized-face descriptors to SG-3 on **5502**. SG-4 receives SG-3 observations on **5555** and publishes to SG-5 on **5556**. SG-1 detector confidence cannot replace SG-2 quality or SG-3 similarity; those are separate signals and contracts.
 
 ## Run SG-1
 
-From `H:\CV_Project`:
+The historical 45-frame portrait demo is retained as point-in-time evidence but
+is retired from future testing. Use a connected camera or representative labeled
+data instead. On the Jetson, run the bounded privacy-preserving diagnostic:
 
-```powershell
-.\.venv\Scripts\python.exe modules\sg1_face_detection\tools\run_demo.py
+```bash
+.venv/bin/python Hardware_testing/camera_face_detection.py --camera 0 --frames 120
 ```
 
-This runs actual pretrained face detection on 45 sample video frames, sends JSON through ZeroMQ, loads each original frame using its shared path, checks exact pixel correspondence, and saves an annotated video and latency report in `modules\sg1_face_detection\output\demo`.
-
-To test a connected webcam explicitly:
+For direct SG1 publishing on Windows with user-provided camera data:
 
 ```powershell
-.\.venv\Scripts\python.exe -m sg1_face_detection detect --camera 0 --publish --show --max-frames 300 --profile modules\sg1_face_detection\output\webcam_profile.json
+.\.venv\Scripts\python.exe -m sg1_face_detection detect --camera 0 --publish --show --max-frames 300 --profile sg1_face_detection\output\webcam_profile.json
 ```
 
-Offline mode keeps snapshots for replay. For sustained live publishing with expiring temporary snapshots, use `--publish`. Full instructions and the SG-2 consumer example are in the [SG-1 guide](modules/sg1_face_detection/README.md).
+Offline mode keeps snapshots for replay. For sustained live publishing with expiring temporary snapshots, use `--publish`. Full instructions and the SG-2 consumer example are in the [SG-1 guide](sg1_face_detection/README.md).
 
-The [detector upgrade report](modules/sg1_face_detection/docs/detector_upgrade_2026-10-04.md) covers all 1,564 frames of the two new 1080p clips, the new SCRFD default, baseline comparisons, saved recordings, and remaining misses. Selected review checks improved from 13/20 to 18/20; full classroom accuracy and Jetson real-time performance remain unverified. The earlier 830-frame classroom/street findings remain in the [historical report](modules/sg1_face_detection/docs/user_video_testing_2026-10-04.md).
+The [detector upgrade report](sg1_face_detection/docs/detector_upgrade_2026-10-04.md) covers all 1,564 frames of the two new 1080p clips, the new SCRFD default, baseline comparisons, saved recordings, and remaining misses. Selected review checks improved from 13/20 to 18/20; full classroom accuracy and Jetson real-time performance remain unverified. The earlier 830-frame classroom/street findings remain in the [historical report](sg1_face_detection/docs/user_video_testing_2026-10-04.md).
 
 ## Run SG-2
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --no-deps -e modules\sg2_face_quality
+.\.venv\Scripts\python.exe -m pip install --no-deps -e sg2_face_quality
 .\.venv\Scripts\python.exe -m sg2_face_quality download-model
-.\.venv\Scripts\python.exe modules\sg2_face_quality\tools\test_pipeline.py --source modules\sg1_face_detection\output\samples\faces_demo.mp4 --max-frames 0 --output-dir modules\sg2_face_quality\output\demo
+.\.venv\Scripts\python.exe sg2_face_quality\tools\test_pipeline.py --source sg1_face_detection\output\samples\faces_demo.mp4 --max-frames 0 --output-dir sg2_face_quality\output\demo
 ```
 
-This runs SG-1 → SG-2 → a validating SG-3 input consumer. The [SG-2 guide](modules/sg2_face_quality/README.md) covers real subscription, mock publication, raw ROI viewing, configurable quality/tensor settings, and memory lifetimes. [Measured results](modules/sg2_face_quality/docs/verification.md) include 50 controlled decisions, 100 street frames and all 257 classroom frames. Quality thresholds and generic five-point pose still need classroom/camera calibration.
+This runs SG-1 → SG-2 → a validating SG-3 input consumer. The [SG-2 guide](sg2_face_quality/README.md) covers real subscription, mock publication, raw ROI viewing, configurable quality/tensor settings, and memory lifetimes. [Measured results](sg2_face_quality/docs/verification.md) include 50 controlled decisions, 100 street frames and all 257 classroom frames. Quality thresholds and generic five-point pose still need classroom/camera calibration.
 
-SG-1 already has SCRFD ONNX weights. Its [Jetson deployment checklist](modules/sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md) preserves target engine compilation, TensorRT inference and numerical/performance tests. `tools/build_scrfd_tensorrt.py --dry-run` validates the build plan here without changing CPU detection.
+SG-1 already has SCRFD ONNX weights. Its [Jetson deployment checklist](sg1_face_detection/docs/JETSON_DEPLOYMENT_TODO.md) preserves target engine compilation, TensorRT inference and numerical/performance tests. `tools/build_scrfd_tensorrt.py --dry-run` validates the build plan here without changing CPU detection.
 
 ## Run SG-3 and all four modules
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --no-deps -e modules\sg3_face_recognition
+.\.venv\Scripts\python.exe -m pip install --no-deps -e sg3_face_recognition
 .\.venv\Scripts\python.exe -m sg3_recognition download-model
-.\.venv\Scripts\python.exe modules\sg3_face_recognition\tools\test_pipeline.py --source modules\sg3_face_recognition\output\samples\recognition_demo.mp4 --gallery modules\sg3_face_recognition\output\samples\demo_gallery.sqlite --output-dir modules\sg3_face_recognition\output\pipeline_review --max-frames 0 --expect-known DEMO-001
+.\.venv\Scripts\python.exe sg3_face_recognition\tools\test_pipeline.py --source sg3_face_recognition\output\samples\recognition_demo.mp4 --gallery sg3_face_recognition\output\samples\demo_gallery.sqlite --output-dir sg3_face_recognition\output\pipeline_review --max-frames 0 --expect-known DEMO-001
 ```
 
-The test starts **SG-1 → SG-2 → SG-3 → C++ SG-4** as four independent processes. It verifies every ordered frame, box, quality score and recognition skip. The demo database contains one explicitly named sample identity; it is not a real student database. The [SG-3 guide](modules/sg3_face_recognition/README.md) covers standalone mocks/replay, reference enrollment, normal live startup and socket roles. The [integration report](modules/sg3_face_recognition/docs/verification.md) covers 45 known-demo, 100 street and all 257 classroom frames with actual two-second artifact leases. [Fact-checked decisions](modules/sg3_face_recognition/docs/decisions.md) and [SG-3 Jetson tasks](modules/sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) distinguish prototype checks from classroom accuracy and target GPU validation.
+The test starts **SG-1 → SG-2 → SG-3 → C++ SG-4** as four independent processes. It verifies every ordered frame, box, quality score and recognition skip. The demo database contains one explicitly named sample identity; it is not a real student database. The [SG-3 guide](sg3_face_recognition/README.md) covers standalone mocks/replay, reference enrollment, normal live startup and socket roles. The [integration report](sg3_face_recognition/docs/verification.md) covers 45 known-demo, 100 street and all 257 classroom frames with actual two-second artifact leases. [Fact-checked decisions](sg3_face_recognition/docs/decisions.md) and [SG-3 Jetson tasks](sg3_face_recognition/docs/JETSON_DEPLOYMENT_TODO.md) distinguish prototype checks from classroom accuracy and target GPU validation.
 
 SG-3 preserves rejected boxes with a null identity to keep tracking observations. Completed nonmatches use `UNKNOWN`. Model/preprocessing/database compatibility is enforced. One camera stream runs per chain; SG-3 and SG-4 default to 256 detections per frame. Tune their limits, SG-1's cap, recognition threshold and SG-4 vote thresholds together. SG-2's default tensor profile now matches the implemented SG-3 baseline.
 
 ## Run SG-4
 
-```powershell
-.\.venv\Scripts\python.exe modules\sg4_tracking\tools\run_demo.py --video
+Safe synthetic geometry integration check from the repository root:
+
+```bash
+.venv/bin/python tools/run_demo.py
 ```
 
-The existing SG-4 C++ binary stays at `build\attendance_tracker.exe` for compatibility. Its source and outputs are now under `modules\sg4_tracking`. The root CMake file builds SG-4 only. Each module can be developed independently; SG-1 has no SG-4 imports or build dependency.
+Optional historical Windows renderer:
+
+```powershell
+.\.venv\Scripts\python.exe sg4_tracking\tools\run_demo.py --video
+```
+
+The existing SG-4 C++ binary stays at `build\attendance_tracker.exe` for compatibility. Its source and outputs are now under `sg4_tracking`. The root CMake file builds SG-4 only. Each module can be developed independently; SG-1 has no SG-4 imports or build dependency.
 
 `.venv` and `.tools` are shared development runtimes, separate from the module source. The first SG-1 install is:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r modules\sg1_face_detection\requirements.txt
-.\.venv\Scripts\python.exe -m pip install --no-deps -e modules\sg1_face_detection
+.\.venv\Scripts\python.exe -m pip install -r sg1_face_detection\requirements.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e sg1_face_detection
 .\.venv\Scripts\python.exe -m sg1_face_detection download-model
 ```
 # SG5 and the local testing UI
@@ -96,7 +104,7 @@ Demo, local video and webcam sources; importing a student-photo folder; named
 face boxes with Present/waiting status; camera checks and resolution selection;
 attendance filters/progress; snapshots and bounded diagnostic reports.
 See [app/README.md](app/README.md)
-and the independent [SG5 module](modules/sg5_attendance/README.md).
+and the independent [SG5 module](sg5_attendance/README.md).
 
 
 

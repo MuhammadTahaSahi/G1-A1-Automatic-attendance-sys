@@ -1,0 +1,8 @@
+{
+  "min_frames": 15,
+  "min_duration_ms": 3000,
+  "min_confidence": 0.8,
+  "max_gap_ms": 2000,
+  "track_ttl_ms": 5000,
+  "max_active_tracks": 512
+}

@@ -35,7 +35,7 @@ was used. Desktop layout: 1505×1045. Narrow layout: 390×844.
   validation, session roster freezing, busy-task guards, cross-context preview
   rejection, image/coordinate dimensions, bounded log rotation, safe report
   contents, live capture behavior, probe cleanup and PNG snapshot validation.
-- `python -m unittest discover -s modules/sg5_attendance/tests -v`: **35 passed**.
+- `python -m unittest discover -s sg5_attendance/tests -v`: **35 passed**.
 - `python -m integration.test_sg5 --output integration/output/classroom_ui_validation`:
   **4 cases passed, 310 real-model frames**. Positive portrait Present; short
   portrait, empty room and unknown street Absent. The **10,000-frame soak**

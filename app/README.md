@@ -231,7 +231,7 @@ same local Python server after building SG4 for ARM/Linux and configuring the
 upstream inference backends; SG5 remains CPU only.
 
 Verification: `python -m unittest discover -s app/tests -v`,
-`python -m unittest discover -s modules/sg5_attendance/tests -v`, and
+`python -m unittest discover -s sg5_attendance/tests -v`, and
 `python -m integration.test_sg5`. The last command runs real five-stage fixtures
 and the 10,000-frame attendance soak. It does not open your webcam.
 Detector selection checks: `python -m integration.test_detector_selection` and

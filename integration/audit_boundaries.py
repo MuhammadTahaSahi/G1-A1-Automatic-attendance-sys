@@ -31,8 +31,8 @@ def main():
     cv2.setNumThreads(2); detector=ScrfdDetector(); processor=QualityProcessor()
     frame_store=FrameStore(out/'originals',archive=True); face_store=ArtifactStore(out/'faces',archive=True)
     quality=QualityPipeline(processor,face_store,frame_store.root); model=OnnxEmbedder()
-    gallery=Gallery.load(ROOT/'modules/sg3_face_recognition/output/samples/demo_gallery.sqlite',model.profile)
-    original=cv2.imread(str(ROOT/'modules/sg1_face_detection/output/samples/lena.jpg')); faces=detector.detect(original)
+    gallery=Gallery.load(ROOT/'sg3_face_recognition/output/samples/demo_gallery.sqlite',model.profile)
+    original=cv2.imread(str(ROOT/'sg1_face_detection/output/samples/lena.jpg')); faces=detector.detect(original)
     assert len(faces)==1
     source=make_message(stream_id='boundary-audit',frame_id=0,timestamp_ms=0,
         frame=frame_store.put(original,0),faces=faces,detector={'name':'scrfd','model_sha256':None,'score_threshold':.5},inference_ms=0.)

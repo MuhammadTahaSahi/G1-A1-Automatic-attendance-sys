@@ -1,0 +1,20 @@
+{
+  "name": "mobilefacenet_w600k",
+  "sha256": "99f07803db1a1467b78a544edd7e4667d0a842cfa36a87a2f8dac8e7cc256363",
+  "dimension": 512,
+  "size": 112,
+  "color_space": "RGB",
+  "layout": "CHW",
+  "dtype": "float32",
+  "mean": [
+    127.5,
+    127.5,
+    127.5
+  ],
+  "std": [
+    127.5,
+    127.5,
+    127.5
+  ],
+  "alignment": "arcface_5point_scaled112"
+}

@@ -17,7 +17,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--audit-dir',type=Path,required=True);args=p.parse_args()
     audit=args.audit_dir.resolve(); out=audit/'final_tracker';out.mkdir(exist_ok=True)
     binary=ROOT/'build/attendance_tracker.exe'
-    validate=Draft202012Validator(json.loads((ROOT/'modules/sg4_tracking/schemas/output.schema.json').read_text())).validate
+    validate=Draft202012Validator(json.loads((ROOT/'sg4_tracking/schemas/output.schema.json').read_text())).validate
     cases=[]
     for name in ('known','controlled','empty','street_1','street_2','classroom'):
         inputs=audit/name/'sg3.jsonl'; output=out/f'{name}.jsonl'; start=time.perf_counter()

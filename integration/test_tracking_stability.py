@@ -92,8 +92,8 @@ def main():
     p.add_argument('--output-dir',type=Path,default=ROOT/'integration/output/sg4_stability_2026_10_06'/uuid.uuid4().hex)
     p.add_argument('--seeds',type=int,default=32)
     args=p.parse_args();out=args.output_dir.resolve();out.mkdir(parents=True,exist_ok=True)
-    configs={key:json.loads((ROOT/'modules/sg4_tracking/config'/name).read_text()) for key,name in [('legacy','default.json'),('observation','observation.json')]}
-    validator=Draft202012Validator(json.loads((ROOT/'modules/sg4_tracking/schemas/output.schema.json').read_text())).validate
+    configs={key:json.loads((ROOT/'sg4_tracking/config'/name).read_text()) for key,name in [('legacy','default.json'),('observation','observation.json')]}
+    validator=Draft202012Validator(json.loads((ROOT/'sg4_tracking/schemas/output.schema.json').read_text())).validate
     report=dict(date='2026-10-06',state='running',binary_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(),configs=configs,
                 live=[],jitter=[],crossings=[],attendance=[],legacy_equivalence=None,
                 scope='Windows CPU. Recorded geometry proxies and synthetic controls; not fresh webcam or classroom tracking accuracy.')

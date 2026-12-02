@@ -4,4 +4,4 @@ project(attendance_modules LANGUAGES C CXX)
 # SG-1 is a separate Python package and is never linked into SG-4.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 include(CTest)
-add_subdirectory(modules/sg4_tracking)
+add_subdirectory(sg4_tracking)

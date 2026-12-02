@@ -38,16 +38,16 @@ def main():
     run('tracking',[sys.executable,str(ROOT/'integration/audit_tracking.py'),'--output-dir',str(out/'tracking_after'),'--seeds','32','--soak-frames','3000'],180)
     run('boundaries',[sys.executable,str(ROOT/'integration/audit_boundaries.py'),'--output-dir',str(out/'boundaries')],60)
     run('transport',[sys.executable,str(ROOT/'integration/audit_transport.py'),'--output-dir',str(out/'transport')],60)
-    gallery=ROOT/'modules/sg3_face_recognition/output/samples/demo_gallery.sqlite'
-    harness=ROOT/'modules/sg3_face_recognition/tools/test_pipeline.py'
+    gallery=ROOT/'sg3_face_recognition/output/samples/demo_gallery.sqlite'
+    harness=ROOT/'sg3_face_recognition/tools/test_pipeline.py'
     def pipeline(name,source,extras=()):
         return run(name,[sys.executable,str(harness),'--source',str(source),'--gallery',str(gallery),
             '--output-dir',str(out/name),'--max-frames','0',*extras])
-    pipeline('known',ROOT/'modules/sg3_face_recognition/output/samples/recognition_demo.mp4',
+    pipeline('known',ROOT/'sg3_face_recognition/output/samples/recognition_demo.mp4',
         ['--archive-artifacts','--archive-source-frames','--verify-pixels','--expect-known','DEMO-001'])
     controlled=out/'controlled_inputs'
-    run('create_quality',[sys.executable,str(ROOT/'modules/sg2_face_quality/tools/create_quality_fixture.py'),
-        '--portrait',str(ROOT/'modules/sg1_face_detection/output/samples/lena.jpg'),'--output-dir',str(controlled)],30)
+    run('create_quality',[sys.executable,str(ROOT/'sg2_face_quality/tools/create_quality_fixture.py'),
+        '--portrait',str(ROOT/'sg1_face_detection/output/samples/lena.jpg'),'--output-dir',str(controlled)],30)
     pipeline('controlled',controlled/'quality_cases.mp4',['--sg1-mode','mock','--boxes',str(controlled/'boxes.json'),
         '--archive-artifacts','--verify-pixels','--expect-known','DEMO-001'])
     video=out/'blank.mp4'; writer=cv2.VideoWriter(str(video),cv2.VideoWriter_fourcc(*'mp4v'),15,(640,480))
@@ -57,7 +57,7 @@ def main():
     sources=sorted(args.video_dir.glob('*.mp4'))
     if len(sources)!=2: raise ValueError('Expected the two user-provided street recordings')
     for index,source in enumerate(sources): pipeline(f'street_{index+1}',source,['--expect-unknown'])
-    classroom=ROOT/'modules/sg1_face_detection/output/user_video_tests/2026-10-04/15861388_2160_3840_30fps/classroom_1080.mp4'
+    classroom=ROOT/'sg1_face_detection/output/user_video_tests/2026-10-04/15861388_2160_3840_30fps/classroom_1080.mp4'
     pipeline('classroom',classroom,['--expect-unknown'])
     # Measure benchmark alone, after the model worker processes have exited.
     benchmarks=[]

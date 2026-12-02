@@ -45,7 +45,7 @@ credentials.json
 *.tar
 *.gz
 *.7z
-!modules/sg4_tracking/comparison/legacy_2026_10_06/source.zip
+!sg4_tracking/comparison/legacy_2026_10_06/source.zip
 *.exe
 *.dll
 *.pyd

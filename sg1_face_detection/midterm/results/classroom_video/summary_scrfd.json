@@ -1,0 +1,97 @@
+{
+  "module": "SG1",
+  "status": "passed",
+  "handoff_status": "passed",
+  "detection_accuracy_status": "not_scored_without_independent_labels",
+  "source": "output/classroom_tests/pexels_6209575_classroom.mp4",
+  "frames": 457,
+  "dimensions": [
+    [
+      4096,
+      2160
+    ]
+  ],
+  "frames_with_faces": 457,
+  "face_observations": 2108,
+  "faces_per_frame": {
+    "min": 2,
+    "max": 6,
+    "mean": 4.612691466083151
+  },
+  "confidence": {
+    "min": 0.5044102668762207,
+    "max": 0.8665822744369507,
+    "mean": 0.6968403897995741
+  },
+  "checks": [
+    "ordered frame IDs",
+    "increasing timestamps",
+    "output schema",
+    "unique snapshot paths",
+    "readable unexpired original BGR snapshots",
+    "bounding boxes within source dimensions",
+    "exact pixels match independent source decode",
+    "publisher and consumer frame counts agree",
+    "expired snapshot cleanup"
+  ],
+  "all_leases_cleaned": true,
+  "sustained_fps": 1.9967421129470035,
+  "latency_ms": {
+    "capture_ms": {
+      "mean": 27.6906964988705,
+      "p50": 24.478899998939596,
+      "p95": 50.67604000068968,
+      "p99": 57.975648001302034
+    },
+    "inference_ms": {
+      "mean": 325.03407089706076,
+      "p50": 294.1500999950222,
+      "p95": 613.7901999987662,
+      "p99": 638.1762839993462
+    },
+    "frame_store_ms": {
+      "mean": 48.74606258230459,
+      "p50": 49.823100001958665,
+      "p95": 67.60943999688607,
+      "p99": 74.97771600348642
+    },
+    "publish_and_log_ms": {
+      "mean": 0.22066849022703774,
+      "p50": 0.20110000332351774,
+      "p95": 0.35150000039720897,
+      "p99": 0.49791199824539945
+    },
+    "capture_to_publish_ms": {
+      "mean": 402.63173654267587,
+      "p50": 368.68780000077095,
+      "p95": 726.0683199943742,
+      "p99": 763.8341959987883
+    }
+  },
+  "consumer_snapshot_load_ms": {
+    "mean": 30.269096499015102,
+    "p95": 47.54292000288842
+  },
+  "config": {
+    "score_threshold": 0.5,
+    "nms_threshold": 0.4,
+    "input_long_side": 1920,
+    "threads": 4,
+    "tile_size": 0,
+    "tile_overlap": 0.2,
+    "max_faces": 1000,
+    "top_k": 5000,
+    "refine_small_faces": false,
+    "proposal_threshold": 0.2,
+    "small_face_pixels": 48,
+    "max_refinements": 32,
+    "large_face_fallback_side": 640
+  },
+  "detector": {
+    "name": "scrfd",
+    "model_sha256": "bf228ee587ee4ef9aa183801878d9aa72b6549dfaf740372c209afed2ae0db81",
+    "score_threshold": 0.5
+  },
+  "recording": "output/classroom_tests/scrfd_idle/detections.mp4 (not in Git; see demo_link.md)",
+  "scope": "Face counts are observations, not recall or identity counts; accuracy needs independent labels. Latency ends at local publish, before SG-2."
+}
