@@ -1,5 +1,7 @@
 # SG5 — attendance decisions
 
+Implementation files: [Python package source](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance/sg5_attendance).
+
 Canonical navigation: [SG5 on main](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance).
 Use `main` for current source and documentation. The historical branch uses
 `modules/sg5_attendance/`; see the [branch guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GIT_BRANCHES.md).

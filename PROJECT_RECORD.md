@@ -1066,3 +1066,20 @@ relative-link corrections; preserved PR #49 and the original branch.
 Verification result: all 10 distinct added/updated GitHub URL targets resolved
 through the authenticated GitHub Contents API (files/directories on the stated
 branches). Git diff whitespace check passed; changed files are Markdown only.
+
+
+### SG5 navigation completion and regression - 2 December 2026
+
+Merged reviewed PR #50 (12d0a1c), fetched main, and verified the actual module
+and nested implementation directories in the authenticated Chrome session.
+Found the obsolete URL in an existing browser tab and replaced it; no occurrence
+was found across fetched branch contents, 51 issue/PR bodies or four comments.
+The Projects UI showed no linked projects. Root README navigation now opens the
+main module directory directly; the live SG5 verification report labels its
+unpublished JSON as local-only. No implementation or historical branch changes.
+Current SG5 regression passed 35/35 with native sockets and 7/7 policy controls.
+[Audit and logs](sg5_attendance/docs/navigation-2026-12-02/README.md) distinguish
+observed browser state from inferred cause. OpenAI Codex-assisted documentation.
+
+Update-history entry: 2026-12-02 - completed SG5 navigation merge, authenticated
+browser verification, stale-tab correction, link audit and regression rerun.
