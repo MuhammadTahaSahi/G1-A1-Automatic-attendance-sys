@@ -25,7 +25,7 @@ The latest [four-module deployment audit](integration/deployment_readiness.md) p
 | **SG-2** | [sg2_face_quality](sg2_face_quality/README.md) | Face ROI → quality/accept-reject and normalized RGB/tensor paths | Isolated baseline and mock implemented; 23 tests and concurrent handoffs pass; calibration/Jetson pending |
 | **SG-3** | [sg3_face_recognition](sg3_face_recognition/README.md) | Enrollment matching, unknown rejection and unchanged metadata → SG-4 | Isolated MobileFaceNet baseline, SQLite enrollment, mock/replay and open-set reports; four-module integration tested |
 | **SG-4** | [sg4_tracking](sg4_tracking/README.md) | Recognition observations → persistent tracks and confirmed identities | C++ tracking/identity module implemented |
-| **SG-5** | [sg5_attendance](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md) | Confirmed track observations → temporal attendance and evidence | CPU-only, SQLite/CSV, independent mock/replay/ZMQ and five-stage UI verified |
+| **SG-5** | [sg5_attendance](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance) | Confirmed track observations → temporal attendance and evidence | CPU-only, SQLite/CSV, independent mock/replay/ZMQ and five-stage UI verified |
 | SG-6 | Reserved | Jetson integration and deployment | Hardware verification pending |
 
 SG-1 publishes to SG-2 on port **5501** by default. SG-2 publishes normalized-face descriptors to SG-3 on **5502**. SG-4 receives SG-3 observations on **5555** and publishes to SG-5 on **5556**. SG-1 detector confidence cannot replace SG-2 quality or SG-3 similarity; those are separate signals and contracts.
@@ -104,7 +104,7 @@ Demo, local video and webcam sources; importing a student-photo folder; named
 face boxes with Present/waiting status; camera checks and resolution selection;
 attendance filters/progress; snapshots and bounded diagnostic reports.
 See [app/README.md](app/README.md)
-and the independent [SG5 module](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md).
+and the independent [SG5 module](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance).
 
 
 
