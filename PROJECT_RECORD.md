@@ -250,7 +250,7 @@ absence. SG4 v1 does not expose fresh recognition on every frame, so SG5 counts
 confirmed track observations, including cached identity. The new Observation
 tracker bounds positive-identity staleness to 1.5 seconds; preserved legacy
 behavior lacks this timeout. Neither proves every cached observation is correct.
-[SG5 guide](sg5_attendance/README.md),
+[SG5 guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md),
 [verification](integration/sg5_verification.md).
 
 ## 4. App and camera work
@@ -1025,9 +1025,9 @@ SQLite WAL/FULL commit on Windows x64 CPU. These are synthetic per-call timings,
 not camera FPS, recognition accuracy, or Jetson results. Raw samples, hashes,
 versions, exclusions and desktop-contention limitations are retained.
 
-[Reproduction and attribution](sg5_attendance/midterm/README_reproduction.md),
-[verification](sg5_attendance/midterm/verification_2026-11-22.md), and
-[advisory audit](sg5_attendance/midterm/advisory_audit.md).
+[Reproduction and attribution](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/midterm/README_reproduction.md),
+[verification](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/midterm/verification_2026-11-22.md), and
+[advisory audit](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/midterm/advisory_audit.md).
 OpenAI Codex generated the follow-up artifacts; the historical Claude disclosure
 remains unchanged. Existing SG5 issues #33–#35 were assigned to verified submitter
 `bahr4mm`, with current status/blockers documented and issues kept open. Project
@@ -1044,3 +1044,25 @@ Follow-up export check caught Windows newline translation in the new benchmark
 CSV writer. Fixed with `newline=""`, reran timing, and verified all ten CSVs.
 The final values above supersede the preliminary run; original submission files
 remain untouched.
+
+### SG5 navigation correction — 2 December 2026
+
+Documentation-only follow-up: confirmed `main` is the repository default, with
+SG5 at `sg5_attendance/`; preserved `sg5-attendance` has
+`modules/sg5_attendance/`. Normalized comparison found all 14 original files on
+main (11 identical blobs; README/test-path/platform updates account for the
+remaining three). PR #49 remains incorporated. No implementation port is needed.
+Current SG5 entry links now explicitly target main; the branch guide distinguishes
+the valid historical URL and explains GitHub's path-preserving branch-selector
+404. Corrected only the two broken app/integration hyperlinks in Bahram's
+midterm evaluation README; evaluation text and code snapshot remain intact.
+OpenAI Codex assisted this documentation fix. No algorithm/dependency changes,
+new performance claims, tests or hardware runs; link targets and Git diffs are
+checked for this documentation-only task. Historical branch/history are untouched.
+
+Update-history entry: 2026-12-02 — SG5 canonical main navigation and two midterm
+relative-link corrections; preserved PR #49 and the original branch.
+
+Verification result: all 10 distinct added/updated GitHub URL targets resolved
+through the authenticated GitHub Contents API (files/directories on the stated
+branches). Git diff whitespace check passed; changed files are Markdown only.
