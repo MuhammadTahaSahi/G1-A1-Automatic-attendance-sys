@@ -1,6 +1,6 @@
 # Attendance System — Implementation and Testing Record
 
-**Last updated: 28 October 2026.** Current Jetson workspace:
+**Last updated: 2 December 2026.** Current Jetson workspace:
 `/home/jetson/Desktop/G1-A1-Automatic-attendance-sys`; earlier Windows evidence
 retains its original `H:\CV_Project` paths.
 
@@ -1044,3 +1044,51 @@ Follow-up export check caught Windows newline translation in the new benchmark
 CSV writer. Fixed with `newline=""`, reran timing, and verified all ten CSVs.
 The final values above supersede the preliminary run; original submission files
 remain untouched.
+
+## 2 December 2026 - SG2 Lab 11 integration and Orin handoff
+
+Owners: Muhammad Taha and Abdul Rehman. Target clarified as Jetson Orin Nano
+8GB, with no SSH or physical board access during this work. SG2 remains CPU.
+Prepared root-layout SG2 against inspected main
+847d728677a39f207c8a2f44e9d67b8bd53a3f03. Read current SG1 output, SG2 input/output
+and SG3 input schemas: adjacent V1 contracts are identical as JSON. Standard
+core/defaults remain unchanged; CLI adds opt-in recovery and its profile label.
+Recovery retains V1 and applies wider provisional pose limits and bounded
+exposure correction. It is a separately evaluated alternative, not calibrated
+accuracy or an automatic fallback.
+
+Moved saved-input demo/adapter/check tools under sg2_face_quality/lab11.
+Added real-recording profiler with SG3 output validation, scoped latency, Linux
+peak process RSS and optional independent human-label scoring. It refuses mock
+detector messages. Real-input preparation preserves original pixels and supplied
+boxes; it does not constitute SG1 detector execution. Source model: existing
+pinned OpenCV YuNet, SHA256
+8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4.
+
+Windows 11 AMD64, Python 3.12.14, OpenCV 4.12.0, NumPy 2.2.6, two OpenCV threads:
+33 checks passed (includes synthetic/mock fault controls, no identification).
+Real saved-input comparison: 11 images/43 repeated observations, six photos,
+one classroom frame and four correlated controls. Standard accepted 10/43,
+mean 54.068ms/p95 148.765ms; Recovery accepted 19/43, mean 55.612ms/p95
+232.977ms. Both produced SG3-schema-valid output for all 11 frames, no missing
+frames. Latency includes first inference and SG2 load/validate/process/write;
+excludes SG1/SG3 and camera waits. Acceptance is not accuracy. No independent
+truth or Windows RSS was available. Do not pool these checks with historical
+counts or treat repeated observations as unique people.
+
+Git CLI access returned Repository not found; authenticated browser main ZIP
+downloads timed out. Used current visible GitHub source/schema contents to
+compare baseline and created a feature from main rather than merge historical
+modules/ changes. No private images, tensors, face-level predictions or model
+weights are uploaded. Aggregate evidence lives in sg2_face_quality/lab11/evidence.
+Runbook preserves JetPack OpenCV, explicitly checks Python>=3.10, and records
+stack compatibility as pending instead of guessing JetPack/CUDA versions.
+
+Pending: live shared-path/lease validation with SG1 and SG3; Orin latency/RSS;
+human-labeled accuracy and three confirmed wrong outputs; each member's own
+genuine commits; SG6 integration review/merge. No target GPU/temperature/FPS
+or accuracy result is claimed. AI use: ChatGPT/Codex assisted implementation,
+migration, documentation and checks. No board verification was performed.
+
+Update history: 2 December 2026 - SG2 root integration, V1 compatibility,
+Windows comparison, profiler/runbook and explicit hardware limitations.
