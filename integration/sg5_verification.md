@@ -40,7 +40,7 @@ mocked in these four integration runs.
 
 The four runs total **310 video frames**. SQLite rows, sample contracts, native
 tracker/model hashes, final CSVs and stage counts are retained in
-`integration/output/sg5_validation/`. [Machine-readable results](output/sg5_validation/report.json).
+`integration/output/sg5_validation/`. Machine-readable results are a local-only artifact at `output/sg5_validation/report.json`, not a file published on GitHub.
 The native SG4 binary SHA256 is
 `bda26352e070a4886c60d419ce4c9c5b19213cf73f639fa55507b632deff9cca`.
 Its implementation is unchanged by this SG5/UI build.
@@ -115,4 +115,4 @@ tool, not a publicly hosted service.
 Double-click **Start Attendance App.cmd**. For your future database, select a
 folder containing `student-ID/*.jpg` or `student-ID/*.png`, press Import photos,
 then choose Video or Webcam and Start session. See [app guide](../app/README.md)
-and [independent SG5 guide](../sg5_attendance/README.md).
+and [independent SG5 guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md).

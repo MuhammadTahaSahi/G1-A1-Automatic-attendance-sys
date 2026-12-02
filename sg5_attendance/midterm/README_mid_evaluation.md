@@ -95,8 +95,8 @@ local-filesystem requirements and synchronization behavior. Exported CSV escapes
 formula-like student IDs/names. `sg5 export --database ... --session-id ...
 --output ...` exports any stored session.
 
-The five-stage UI/orchestration lives separately in [app](../app/README.md).
-The verification report is [integration/sg5_verification.md](../integration/sg5_verification.md).
+The five-stage UI/orchestration lives separately in [app](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/README.md).
+The verification report is [integration/sg5_verification.md](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md).
 
 ## Primary and backup algorithm
 

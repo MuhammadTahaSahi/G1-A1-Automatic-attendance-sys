@@ -1,9 +1,15 @@
 # SG5 — attendance decisions
 
-Post-midterm submission: [preserved evaluation README](midterm/README_mid_evaluation.md).
+Implementation files: [Python package source](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance/sg5_attendance).
+
+Canonical navigation: [SG5 on main](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance).
+Use `main` for current source and documentation. The historical branch uses
+`modules/sg5_attendance/`; see the [branch guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/docs/GIT_BRANCHES.md).
+
+Post-midterm submission: [preserved evaluation README](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/midterm/README_mid_evaluation.md).
 For the additive 22 November advisory audit, explicit primary/backup policies,
 SG5-only setup, tests, measured synthetic latency and AI/dependency disclosure,
-see [reproduction guide](midterm/README_reproduction.md). Bahram's original
+see [reproduction guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/midterm/README_reproduction.md). Bahram's original
 submission remains unchanged; the production default below is unchanged.
 
 Independent CPU-only Python module. It consumes the exact SG4 v1 JSON contract
@@ -101,5 +107,5 @@ local-filesystem requirements and synchronization behavior. Exported CSV escapes
 formula-like student IDs/names. `sg5 export --database ... --session-id ...
 --output ...` exports any stored session.
 
-The five-stage UI/orchestration lives separately in [app](../app/README.md).
-The verification report is [integration/sg5_verification.md](../integration/sg5_verification.md).
+The five-stage UI/orchestration lives separately in [app](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/README.md).
+The verification report is [integration/sg5_verification.md](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md).

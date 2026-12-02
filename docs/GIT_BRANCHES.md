@@ -16,13 +16,30 @@ original `modules/` paths and do not update automatically with `main`.
 | [`sg2-face-quality`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg2-face-quality) | `modules/sg2_face_quality/` | Face quality, alignment and preprocessing |
 | [`sg3-face-recognition`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg3-face-recognition) | `modules/sg3_face_recognition/` | Face recognition and enrollment |
 | [`sg4-tracking`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg4-tracking) | `modules/sg4_tracking/` and root CMake entry point | Tracking and identity association |
-| [`sg5-attendance`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg5-attendance) | `modules/sg5_attendance/` | Temporal attendance policy and persistence |
+| [SG5 on `main`](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance) | `sg5_attendance/` | Current attendance implementation and documentation; use this by default |
 
 SG6 is reserved for Jetson deployment; there is no implemented SG6 module to
 upload. The original repository README is preserved verbatim in
 [ORIGINAL_INTERFACE.md](ORIGINAL_INTERFACE.md), and the original Git history is
 retained. The implemented contracts and limitations are described in each
 module's current documentation and the [project record](../PROJECT_RECORD.md).
+
+## SG5 navigation
+
+Use [current SG5 source](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/main/sg5_attendance) and the
+[current SG5 README](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md)
+for implementation, setup and advisory evidence. The repository default is `main`.
+
+The preserved [historical SG5 snapshot](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/tree/sg5-attendance/modules/sg5_attendance)
+lives at `modules/sg5_attendance/` on `sg5-attendance`. It is not the current
+implementation entry point. Switching GitHub's branch selector while viewing
+`sg5_attendance/` can retain that path and produce a 404: open the historical
+link above instead. No redirect or duplicate folder is needed.
+
+All 14 original SG5 files are represented on `main`: 11 are identical Git blobs;
+the README and two test files differ only by current documentation, relocated
+paths and cross-platform binary selection. PR #49 is incorporated on `main`.
+The historical branch and its commits remain unchanged.
 
 ## Clone the full project or one module
 
