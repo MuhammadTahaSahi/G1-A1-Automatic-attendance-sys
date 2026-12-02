@@ -115,4 +115,4 @@ tool, not a publicly hosted service.
 Double-click **Start Attendance App.cmd**. For your future database, select a
 folder containing `student-ID/*.jpg` or `student-ID/*.png`, press Import photos,
 then choose Video or Webcam and Start session. See [app guide](../app/README.md)
-and [independent SG5 guide](../sg5_attendance/README.md).
+and [independent SG5 guide](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/sg5_attendance/README.md).
