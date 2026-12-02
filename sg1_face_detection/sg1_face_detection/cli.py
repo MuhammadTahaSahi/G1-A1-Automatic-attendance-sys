@@ -53,6 +53,9 @@ def parser():
             p.add_argument("--nms-threshold", type=float, help="Default SCRFD 0.4, YuNet 0.3")
             p.add_argument("--input-long-side", type=int, default=1920, help="SCRFD caps both axes; 1920 preserves 1080p detail")
             p.add_argument("--threads", type=int, default=4, help="CPU inference thread budget")
+            p.add_argument("--backend", choices=("cpu", "tensorrt", "auto"), default="cpu",
+                           help="SCRFD: cpu (ONNX Runtime), tensorrt (Jetson GPU, fail if unavailable) or auto (GPU with CPU fallback)")
+            p.add_argument("--engine", type=Path, help="SCRFD TensorRT engine (default assets/scrfd_2.5g_fp16.engine)")
             p.add_argument("--refine-small-faces", action="store_true", help="SCRFD: bounded contextual second pass (slower)")
             p.add_argument("--max-refinements", type=int, default=32)
             p.add_argument("--max-input-width", type=int, default=1280)
@@ -92,10 +95,12 @@ def run(args):
                               input_long_side=args.input_long_side, threads=args.threads,
                               tile_size=args.tile_size, tile_overlap=args.tile_overlap, max_faces=args.max_faces,
                               refine_small_faces=args.refine_small_faces, max_refinements=args.max_refinements)
-            detector = ScrfdDetector(model, cfg)
+            detector = ScrfdDetector(model, cfg, backend=args.backend, engine=args.engine)
         else:
             if args.refine_small_faces:
                 raise ValueError("--refine-small-faces requires --detector scrfd")
+            if args.backend != "cpu" or args.engine:
+                raise ValueError("--backend tensorrt/auto and --engine currently support --detector scrfd only")
             model = args.model or DEFAULT_MODEL
             cfg = DetectorConfig(.6 if args.score_threshold is None else args.score_threshold,
                                  .3 if args.nms_threshold is None else args.nms_threshold,
@@ -198,10 +203,12 @@ def run(args):
                   "frame_store": store.usage, **profiler.report()}
         if args.command == "detect":
             report["config"] = asdict(cfg)
+            report["backend"] = getattr(detector, "backend_info", {"requested": "cpu", "active": "cpu"})
         if args.profile:
             args.profile.parent.mkdir(parents=True, exist_ok=True)
             args.profile.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        print(f"SG-1 processed {report['frames']} frames; {report['sustained_fps']:.2f} FPS. Detector: {provenance['name']}.", file=sys.stderr)
+        print(f"SG-1 processed {report['frames']} frames; {report['sustained_fps']:.2f} FPS. Detector: {provenance['name']}"
+              f"{' (' + report['backend']['active'] + ')' if 'backend' in report else ''}.", file=sys.stderr)
         return report
     finally:
         if capture:

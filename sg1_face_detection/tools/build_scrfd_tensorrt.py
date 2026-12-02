@@ -61,7 +61,7 @@ def main():
               'precision': args.precision, 'optimal_input': [1, 3, args.height, args.width],
               'preprocessing': 'RGB float32 NCHW, (pixel-127.5)/128, aspect-preserving resize and bottom/right zero-pixel padding',
               'status': 'validated-dry-run',
-              'runtime_status': 'pending Jetson TensorRT inference adapter and numerical/performance comparison'}
+              'runtime_status': 'run tools/compare_backends.py on the Jetson to verify GPU output against CPU'}
     if not args.dry_run:
         if not Path(tool).is_file():
             raise FileNotFoundError('trtexec unavailable. Compile on the target Jetson, or use --dry-run here.')
@@ -74,6 +74,7 @@ def main():
         if not args.output.is_file() or args.output.stat().st_size == 0:
             raise RuntimeError('TensorRT did not produce an engine')
         report['status'] = 'engine-built-runtime-unverified'
+        report['next_step'] = f'python tools/compare_backends.py --images <test folder> --engine {args.output}'
     report_path = args.report or (args.output.with_suffix('.engine.json') if not args.dry_run else None)
     if report_path:
         report_path.parent.mkdir(parents=True, exist_ok=True)

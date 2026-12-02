@@ -14,6 +14,8 @@ MODEL_COMMIT = "f12e12798e8314f7c074a6656816c048dcc95b7a"
 MODEL_URL = f"https://media.githubusercontent.com/media/opencv/opencv_zoo/{MODEL_COMMIT}/models/face_detection_yunet/{MODEL_NAME}"
 DEFAULT_MODEL = MODULE_ROOT / "assets" / MODEL_NAME
 DEFAULT_SCRFD_MODEL = MODULE_ROOT / "assets" / "scrfd_2.5g_dynamic.onnx"
+# Built on the Jetson by tools/build_scrfd_tensorrt.py (same default path).
+DEFAULT_SCRFD_ENGINE = MODULE_ROOT / "assets" / "scrfd_2.5g_fp16.engine"
 SCRFD_ARCHIVE_URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_m.zip"
 SCRFD_ARCHIVE_SHA256 = "d98264bd8f2dc75cbc2ddce2a14e636e02bb857b3051c234b737bf3b614edca9"
 SCRFD_RAW_SHA256 = "041f73f47371333d1d17a6fee6c8ab4e6aecabefe398ff32cca4e2d5eaee0af9"
