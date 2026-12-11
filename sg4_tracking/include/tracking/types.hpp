@@ -47,6 +47,24 @@ struct Config {
     int max_age_frames{30};
     int max_age_ms{1500};
     int max_tentative_misses{1};
+    // Seated students drop out of detection (head down, turned, briefly
+    // occluded) for longer than max_age_ms. 0 keeps the original lifetime.
+    // When positive (observation algorithm only), an established track whose
+    // recent real observations stayed within stationary_max_motion box heights
+    // may remain lost up to this long and resume only at its last real
+    // position. Identity evidence still expires after identity_max_idle_ms, so
+    // retention keeps the track ID, never attendance evidence.
+    int max_lost_stationary_ms{0};
+    // Low-resolution classroom faces give unstable embeddings: the same seated
+    // student often differs by cosine distance >0.65 between adjacent frames,
+    // so the hard appearance veto splits tracks. 0 keeps the veto everywhere.
+    // When positive (observation algorithm only), the veto is waived for a
+    // detection overlapping the track's last real box by at least this IoU
+    // within identity_max_idle_ms, unless that detection is a reliable
+    // recognition of a different student than the track's confirmed identity.
+    // Appearance distance still contributes to the assignment cost.
+    double appearance_veto_overlap{0.0};
+    double stationary_max_motion{0.5};
     int max_tracks{256};
     int max_detections{256};
     int vote_window{30};
@@ -55,6 +73,7 @@ struct Config {
     double confirmation_ratio{0.8};
     double min_vote_quality{0.5};
     double min_vote_similarity{0.65};
+    double unknown_vote_weight{1.0}; // Explicit unknown penalty; 1.0 keeps the original behaviour.
     int revoke_after_conflicts{4};
     double iou_weight{0.5};
     double appearance_weight{0.35};

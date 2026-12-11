@@ -1,6 +1,6 @@
 # Attendance System — Implementation and Testing Record
 
-**Last updated: 2 December 2026.** Current Jetson workspace:
+**Last updated: 11 December 2026.** Current Jetson workspace:
 `/home/jetson/Desktop/G1-A1-Automatic-attendance-sys`; earlier Windows evidence
 retains its original `H:\CV_Project` paths.
 
@@ -1447,3 +1447,45 @@ separate. [Setup evidence](integration/dependency_setup_2026-12-02.json) and
 Update-history entry: 2026-12-02 — SG1–SG5 dependencies and models available,
 native/frontend builds and focused operational checks passed; documented the
 remaining optional TensorRT Python ABI mismatch.
+
+### SG4 real-recording replay and classroom continuity — 11 December 2026
+
+**Request:** SG-5 asked SG-4 for a tracker replay from a real recording (not mock
+classroom/upstream data), the matching video or verified presence notes, and the
+track-ID→student mapping with recording date, frame count, gaps and occlusions.
+
+**Tools added:** [`integration/sg4_real_replay.py`](integration/sg4_real_replay.py)
+captures real SG1→SG2→SG3 output from a video (FFmpeg decode honouring the MP4 edit
+list) into the exact SG-4 v1 input stream in checkpointed chunks; per-frame
+embeddings stay in a private folder. [`integration/sg4_handoff.py`](integration/sg4_handoff.py)
+replays SG-4 and writes the tracks JSONL, track map, gap/occlusion summary, SG-5
+replay, blank ground-truth sheet, manifest and annotated review video.
+[`sg4_tracking/tools/replay_report.py`](sg4_tracking/tools/replay_report.py)
+summarizes any SG-4 output replay. Both integration scripts work with the root
+layout and the earlier `modules/` layout; without an app classroom profile they
+apply the recorded classroom quality/recognition settings (R17, 22 Oct 2026).
+
+**Run:** CR #28 busy excerpt `CR28_busy_15min_29m06s_to_44m06s.mp4`, Thursday 8 Oct
+2026; burned-in camera clock 12:24:07–12:39:06 PM. YuNet 640, classroom quality,
+MobileFaceNet with the 20-student revision-3 gallery, every second frame:
+11,250 frames, about 3 FPS upstream on a 2-vCPU Linux cloud workspace (no Windows
+or Jetson timing implied). No identity/box ground truth.
+
+**SG4 changes (opt-in, `sg4_tracking/config/classroom.json`):** `unknown_vote_weight`
+0.1, same-place appearance waiver (`appearance_veto_overlap` 0.5) and stationary
+retention (`max_lost_stationary_ms` 8000). Always on: per-component assignment
+(same optimum), cheap gates before the Mahalanobis solve, elapsed time measured at
+the current frame. Against `main`'s tracker on identical input: established tracks
+2,201 → 1,110, identity changes 0 → 0, identity segments 69 → 128 (12 students),
+and with re-entry 132 segments. 64 C++ cases pass. Details:
+[SG4 verification](sg4_tracking/docs/verification.md).
+
+**Limits:** identities are system proposals; SG-5 Present over this clip is a
+policy output, not verified attendance (five students). Recognition of small
+faces, not tracking, limits attendance. Verified presence notes still need a
+person to review the video. App session profiles are unchanged on `main`. The
+handoff output itself is local and Git-ignored (student video and names).
+
+Update-history entry: 2026-12-11 — SG4 real-recording replay/handoff tools and
+opt-in classroom continuity settings; 64 C++ cases; established tracks halved on
+the real CR28 excerpt with no identity changes.

@@ -373,5 +373,140 @@ int main() {
         rejects([] { tracking::parse_config({{"reentry_appearance_distance",0.7}}); });
         rejects([] { tracking::parse_config({{"reentry_appearance_distance",-0.1}}); });
     });
+    test("Classroom unknown penalty tolerates uncertainty but retains identity gates",[] {
+        check(tracking::parse_config(nlohmann::json::object()).unknown_vote_weight==1.,"legacy unknown penalty changed");
+        rejects([] { tracking::parse_config({{"unknown_vote_weight",-0.1}}); });
+        rejects([] { tracking::parse_config({{"unknown_vote_weight",1.1}}); });
+        tracking::Config c;c.association_algorithm="observation";c.min_vote_similarity=.45;
+        c.min_identity_votes=10;c.confirmation_ratio=.85;c.unknown_vote_weight=.1;
+        tracking::Tracker t(c);tracking::Result r;
+        for(int i=0;i<60;++i)r=t.update(frame(i,{detection(100,i%4==0 ? "UNKNOWN":"A",.9,.5)}));
+        check(r.tracks[0].student_id=="A" && r.tracks[0].confidence>=.85,"intermittent uncertainty prevented consistent identity");
+        for(int i=60;i<64;++i)r=t.update(frame(i,{detection(100,"B",.9,.5)}));
+        check(!r.tracks[0].student_id,"lower unknown penalty weakened conflict revocation");
+        tracking::Tracker pending(c);
+        for(int i=0;i<60;++i)r=pending.update(frame(i,{detection(100,i%2 ? "A":"B",.9,.5)}));
+        check(!r.tracks[0].student_id,"conflicting names confirmed");
+        tracking::Tracker stale(c);
+        for(int i=0;i<20;++i)r=stale.update(frame(i,{detection(100,"A",.9,.5)}));
+        for(int i=20;i<100;++i)r=stale.update(frame(i,{detection(100,"UNKNOWN",.9,.2)}));
+        check(!r.tracks[0].student_id,"unknown penalty retained stale identity");
+    });
+    test("Component assignment matches exhaustive search on sparse gates",[] {
+        std::mt19937 generator(11); std::uniform_real_distribution<double> random(0,1);
+        for(int trial=0;trial<400;++trial) {
+            const int rows=1+trial%6,cols=1+(trial/6)%6;
+            std::vector<std::vector<double>> costs(rows,std::vector<double>(cols));
+            for(auto& row:costs) for(auto& c:row) c=random(generator)<0.45 ? random(generator)*0.8 : INFINITY;
+            int best_count=-1; double best_cost=INFINITY;
+            std::function<void(int,int,double,int)> visit=[&](int row,int mask,double total,int count) {
+                if(row==rows) { if(count>best_count || (count==best_count && total<best_cost-1e-12)) { best_count=count; best_cost=total; } return; }
+                visit(row+1,mask,total,count);
+                for(int j=0;j<cols;++j) if(!(mask&(1<<j)) && costs[row][j]<=0.6) visit(row+1,mask|(1<<j),total+costs[row][j],count+1);
+            }; visit(0,0,0,0);
+            const auto a=tracking::assign(costs,0.6); double total=0; int count=0; std::vector<int> taken(cols,0);
+            for(int i=0;i<rows;++i) if(a[i]>=0) { check(costs[i][a[i]]<=0.6 && !taken[a[i]]++,"invalid or duplicate edge"); ++count; total+=costs[i][a[i]]; }
+            check(count==best_count && std::abs(total-best_cost)<1e-8,"component solve differs from brute force");
+        }
+    });
+    auto seated=[](std::int64_t i,double x,std::optional<std::string> id=std::nullopt) {
+        tracking::Frame f=frame(static_cast<int>(i),{detection(x+(i%3)*0.5,std::move(id),id ? 0.9:0.0)}); return f; };
+    auto empty_frame=[](std::int64_t i) { return frame(static_cast<int>(i),{}); };
+    tracking::Config retention; retention.association_algorithm="observation"; retention.max_age_ms=3000; retention.max_age_frames=60;
+    retention.max_tentative_misses=3; retention.max_lost_stationary_ms=10000;
+    test("Stationary retention keeps a seated track through a long head-down gap",[&] {
+        tracking::Tracker t(retention); tracking::Result r;
+        for(int i=0;i<30;++i) r=t.update(seated(i,100));
+        check(r.tracks.size()==1 && r.tracks[0].state=="confirmed","seated track not established");
+        for(int i=30;i<30+180;++i) { r=t.update(empty_frame(i)); check(r.deleted_track_ids.empty(),"seated track expired before retention limit"); }
+        check(r.tracks.size()==1 && r.tracks[0].state=="lost" && !r.tracks[0].observed,"retained track should be lost/unobserved");
+        r=t.update(seated(210,101));
+        check(r.tracks.size()==1 && r.tracks[0].track_id==1 && r.tracks[0].observed && r.tracks[0].frames_seen==31,"seated student did not resume original track");
+    });
+    test("Stationary retention never carries identity across the gap",[&] {
+        tracking::Tracker t(retention); tracking::Result r;
+        for(int i=0;i<30;++i) r=t.update(seated(i,100,"A"));
+        check(r.tracks[0].student_id=="A","identity not confirmed");
+        for(int i=30;i<150;++i) r=t.update(empty_frame(i));
+        r=t.update(seated(150,100,std::nullopt));
+        check(r.tracks.size()==1 && r.tracks[0].track_id==1 && !r.tracks[0].student_id && r.tracks[0].confidence==0,"stale identity survived retention");
+    });
+    test("Stationary retention resumes only at the last real position",[&] {
+        tracking::Tracker t(retention); tracking::Result r;
+        for(int i=0;i<30;++i) r=t.update(seated(i,100));
+        for(int i=30;i<130;++i) r=t.update(empty_frame(i));
+        r=t.update(seated(130,160));
+        check(r.tracks.size()==2 && !r.tracks[0].observed && r.tracks[1].track_id==2,"retained track jumped to a neighbouring seat");
+    });
+    test("Moving tracks are not retained beyond max_age",[&] {
+        tracking::Tracker t(retention); tracking::Result r;
+        for(int i=0;i<30;++i) r=t.update(frame(i,{detection(100+i*6,std::nullopt,0)}));
+        bool deleted=false;
+        for(int i=30;i<130 && !deleted;++i) { r=t.update(empty_frame(i)); deleted=!r.deleted_track_ids.empty(); }
+        check(deleted && r.tracks.empty(),"walking person retained like a seated one");
+    });
+    test("Stationary retention is opt-in and validated",[] {
+        check(tracking::parse_config(nlohmann::json::object()).max_lost_stationary_ms==0,"retention enabled by default");
+        rejects([] { tracking::parse_config({{"max_lost_stationary_ms",5000}}); });                       // legacy algorithm
+        rejects([] { tracking::parse_config({{"association_algorithm","observation"},{"max_lost_stationary_ms",1000}}); }); // < max_age_ms
+        rejects([] { tracking::parse_config({{"association_algorithm","observation"},{"max_lost_stationary_ms",5000},{"stationary_max_motion",0}}); });
+        check(tracking::parse_config({{"association_algorithm","observation"},{"max_lost_stationary_ms",8000}}).max_lost_stationary_ms==8000,"valid retention rejected");
+    });
+    test("Observation gating measures elapsed time at the current frame",[] {
+        // 2 FPS pipeline (frame skipping): a face moving 0.75 box widths per
+        // sample is plausible over 0.5 s. With moderate (not strong) appearance
+        // agreement the center-distance bound applies; measuring elapsed time
+        // at the previous frame treated the step as instantaneous and split it.
+        tracking::Config c; c.association_algorithm="observation"; tracking::Tracker t(c); tracking::Result r;
+        for(int i=0;i<8;++i) {
+            tracking::Frame f=frame(i,{detection(100+i*30,"UNKNOWN",0.9,0.3,i ? std::vector<double>{0.7,0.714}:std::vector<double>{1,0})});
+            f.timestamp_ms=i*500; r=t.update(f);
+        }
+        check(r.tracks.size()==1 && r.tracks[0].track_id==1 && r.tracks[0].frames_seen==8,"low-FPS motion fragmented the track");
+    });
+    tracking::Config waiver; waiver.association_algorithm="observation"; waiver.appearance_veto_overlap=0.5;
+    test("Same-place waiver keeps a seated face with unstable embeddings on one track",[&] {
+        tracking::Tracker plain([] { tracking::Config c; c.association_algorithm="observation"; return c; }()), t(waiver);
+        tracking::Result a,b;
+        for(int i=0;i<40;++i) {
+            // Adjacent-frame embeddings of one low-resolution face, cosine distance 1 apart.
+            const std::vector<double> e=i%2 ? std::vector<double>{0,1}:std::vector<double>{1,0};
+            a=plain.update(frame(i,{detection(100+(i%3)*0.5,"UNKNOWN",0.9,0.3,e)}));
+            b=t.update(frame(i,{detection(100+(i%3)*0.5,"UNKNOWN",0.9,0.3,e)}));
+        }
+        check(a.tracks.back().track_id>1,"control: hard veto should fragment this input");
+        check(b.tracks.size()==1 && b.tracks[0].track_id==1 && b.tracks[0].frames_seen==40,"seated face fragmented despite waiver");
+    });
+    test("Same-place waiver keeps the veto for a recognised different student",[&] {
+        tracking::Tracker t(waiver);
+        for(int i=0;i<7;++i)t.update(frame(i,{detection(100,"A",0.9,0.95,{1,0})}));
+        t.update(frame(7,{}));const auto r=t.update(frame(8,{detection(100,"B",0.9,0.95,{0,1})}));
+        check(r.tracks.size()==2 && !r.tracks[0].observed && r.tracks[1].track_id==2 && !r.tracks[1].student_id,"recognised rival took the seat's track");
+    });
+    test("Same-place waiver expires with identity freshness",[&] {
+        tracking::Config c=waiver; c.identity_max_idle_ms=300; tracking::Tracker t(c);
+        for(int i=0;i<7;++i)t.update(frame(i,{detection(100,std::nullopt,0.9,0,{1,0})}));
+        for(int i=7;i<17;++i)t.update(frame(i,{}));   // 330 ms without the face
+        const auto r=t.update(frame(17,{detection(100,"UNKNOWN",0.9,0.3,{0,1})}));
+        check(r.tracks.size()==2 && r.tracks[1].track_id==2,"waiver bridged a stale gap");
+    });
+    test("Same-place waiver preserves identities through a crossing",[&] {
+        tracking::Tracker t(waiver);
+        for(int i=0;i<80;++i) {
+            auto a=detection(100+i*3,"A",0.9,0.95,{1,0}),b=detection(340-i*3,"B",0.9,0.95,{0,1});
+            const auto r=t.update(frame(i,i%2 ? std::vector<tracking::Detection>{b,a}:std::vector<tracking::Detection>{a,b}));
+            check(r.tracks.size()==2,"crossing fragmented");
+            for(const auto& o:r.tracks) if(i>=5) {
+                check(o.student_id==(o.track_id==1 ? "A":"B"),"crossing switched identity");
+                check(std::abs(o.bbox.x-(o.track_id==1 ? 100+i*3:340-i*3))<3,"box followed the other person");
+            }
+        }
+    });
+    test("Same-place waiver is opt-in and validated",[] {
+        check(tracking::parse_config(nlohmann::json::object()).appearance_veto_overlap==0,"waiver enabled by default");
+        rejects([] { tracking::parse_config({{"appearance_veto_overlap",0.5}}); });                       // legacy algorithm
+        rejects([] { tracking::parse_config({{"association_algorithm","observation"},{"appearance_veto_overlap",0.1}}); });
+        rejects([] { tracking::parse_config({{"association_algorithm","observation"},{"appearance_veto_overlap",1.5}}); });
+    });
     std::cout<<passed<<" passed, "<<failures<<" failed\n"; return failures ? 1:0;
 }

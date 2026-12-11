@@ -34,19 +34,19 @@ Mat4 Tracker::observation_noise(const Box& b) const {
 double Tracker::observation_cost(const Track& t,const Detection& d) const {
     const double invalid=std::numeric_limits<double>::infinity();
     double appearance=-1;
+    const double last_iou=intersection_over_union(t.last_bbox,d.bbox);
     if(!t.appearance.empty() && !d.appearance.empty() && d.quality>=config_.min_vote_quality) {
         if(t.appearance.size()!=d.appearance.size()) return invalid;
         appearance=appearance_distance(t.appearance,d.appearance);
-        if(appearance>config_.max_appearance_distance) return invalid;
+        if(appearance>config_.max_appearance_distance) {
+            const bool rival=t.identity && d.student_id && *d.student_id!="UNKNOWN" &&
+                d.similarity>=config_.min_vote_similarity && *d.student_id!=*t.identity;
+            const bool same_place=config_.appearance_veto_overlap>0 && last_iou>=config_.appearance_veto_overlap &&
+                current_ms_-t.last_ms<=config_.identity_max_idle_ms;
+            if(rival || !same_place) return invalid;
+        }
     }
     const Vec4 candidate=measured(d.bbox),last=measured(t.last_bbox);
-    const Box predicted=bounds(t.x);
-    const double iou=intersection_over_union(predicted,d.bbox);
-    const double last_iou=intersection_over_union(t.last_bbox,d.bbox);
-    const Vec4 delta=candidate-t.x.head<4>();
-    const Mat4 s=t.p.topLeftCorner<4,4>()+observation_noise(d.bbox);
-    const double distance=delta.dot(s.ldlt().solve(delta));
-    const bool motion_ok=std::isfinite(distance) && distance<=config_.mahalanobis_gate;
     const double width_ratio=d.bbox.width/t.last_bbox.width,height_ratio=d.bbox.height/t.last_bbox.height;
     const double center_distance=std::hypot((candidate(0)-last(0))/std::max(d.bbox.width,t.last_bbox.width),
                                           (candidate(1)-last(1))/std::max(d.bbox.height,t.last_bbox.height));
@@ -55,14 +55,29 @@ double Tracker::observation_cost(const Track& t,const Detection& d) const {
     const bool recover=last_iou>=0.2 && center_distance<=0.65 &&
         width_ratio>=0.5 && width_ratio<=2 && height_ratio>=0.5 && height_ratio<=2;
     const bool strong_appearance=config_.appearance_weight>0 && appearance>=0 && appearance<=config_.max_recovery_appearance_distance;
-    const double elapsed=last_timestamp_ ? std::max(0.0,(*last_timestamp_-t.last_ms)/1000.0):0;
+    // Time since the last real observation, measured at the frame being
+    // associated (the previous frame's time under-counted it by one interval,
+    // which matters when the pipeline skips frames).
+    const double elapsed=std::max(0.0,(current_ms_-t.last_ms)/1000.0);
     // A drifted Kalman prediction alone cannot transport an unrecognized face
     // to a remote false-positive box. Allow bounded real movement and scale
     // change; strong appearance remains the route for disjoint recovery.
     if(!strong_appearance && (center_distance>std::max(0.65,4*elapsed) ||
         width_ratio<0.4 || width_ratio>2.5 || height_ratio<0.4 || height_ratio>2.5)) return invalid;
-    if(!motion_ok && !recover) return invalid;
+    // A track kept beyond max_age_ms by stationary retention may resume only
+    // next to its last real box; appearance alone cannot move it elsewhere.
+    if(current_ms_-t.last_ms>config_.max_age_ms && !recover) return invalid;
+    const Box predicted=bounds(t.x);
+    const double iou=intersection_over_union(predicted,d.bbox);
     if(iou<config_.min_iou && !strong_appearance && !recover) return invalid;
+    // Cheap geometric rejections run first; the 4x4 solve is only needed when
+    // the bounded last-observation fallback does not already admit the pair.
+    if(!recover) {
+        const Vec4 delta=candidate-t.x.head<4>();
+        const Mat4 s=t.p.topLeftCorner<4,4>()+observation_noise(d.bbox);
+        const double distance=delta.dot(s.ldlt().solve(delta));
+        if(!std::isfinite(distance) || distance>config_.mahalanobis_gate) return invalid;
+    }
     double sum=config_.iou_weight*(1-std::max(iou,last_iou)),weights=config_.iou_weight;
     if(appearance>=0) { sum+=config_.appearance_weight*(appearance/2); weights+=config_.appearance_weight; }
     if(t.identity && d.student_id && *d.student_id!="UNKNOWN" && d.quality>=config_.min_vote_quality && d.similarity>=config_.min_vote_similarity) {
