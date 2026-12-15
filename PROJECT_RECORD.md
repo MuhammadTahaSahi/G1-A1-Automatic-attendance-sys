@@ -1727,3 +1727,24 @@ gallery rebuild, accuracy measurement or Jetson execution.
 
 Update-history entry: 2026-12-15 — Corrected the nested photo path and
 verified exact agreement between the app inventory and tracked photos.
+
+### 2026-12-16 — SG3 class enrollment inventory
+
+Compared 57 private source JPEGs against the existing 48 app images using
+local pixel and feature comparisons and six frontal duplicate checks with the
+existing MobileFaceNet gallery. A JPG-only check missed mixed JPEG extensions,
+so the comparison was repeated using both. Removed one user-confirmed duplicate
+ID and its three redundant copies. Added five three-pose sets and three
+additional images for an existing ID. Used System.Drawing to prepare 18
+960×1280 JPEG copies, preserving originals outside the repository. Some
+originals exceeded the app's 16-megapixel limit.
+
+Windows Python 3.13.14 venv, OpenCV 5, [app inventory](app/enrollment.py)
+and [roster validation](app/roster.py) verified 20/20 CSV IDs, 63/63
+indexed images, complete three-pose coverage, distinct file hashes, successful
+decoding and app size limits. Nineteen folders have three images and one has
+six. This verifies roster discovery, not independent class completeness, model
+acceptance, attendance accuracy or Jetson performance.
+
+Update-history entry: 2026-12-16 — Consolidated class enrollment sets and
+verified app discovery against the updated roster and Git index.
