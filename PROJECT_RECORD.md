@@ -1245,6 +1245,209 @@ observed browser state from inferred cause. OpenAI Codex-assisted documentation.
 Update-history entry: 2026-12-02 - completed SG5 navigation merge, authenticated
 browser verification, stale-tab correction, link audit and regression rerun.
 
+
+### SG5 empty-enrollment startup and launcher recovery - 2 December 2026
+
+Started Attendance Studio on the Linux ARM64 workspace without restoring or
+executing the retired Amina/Lena-equivalent portrait fixture. The original
+PowerShell launcher could not execute because `pwsh` is unavailable on this
+host. Its documented Python entry point then exposed two fresh-checkout issues:
+the frontend bundle was absent, and controller startup still unconditionally
+called the retired portrait preparation when no active gallery existed.
+
+Downloaded the official Node **24.18.0** Linux ARM64 archive into the local
+`.tools` runtime and verified SHA-256
+`58c9520501f6ae2b52d5b210444e24b9d0c029a58c5011b797bc1fe7105886f6`
+against Node's public `SHASUMS256.txt`. Restored the React 19.1.1 / React DOM
+19.1.1 / Vite 6.4.3 lockfile dependencies. The first `npm ci` failed because
+the esbuild lifecycle shell could not find the project-local `node`; the fixed
+path used `npm ci --ignore-scripts` and invoked Vite directly with the verified
+binary. The production build passed with 38 transformed modules. npm reported
+one high-severity dependency advisory; no forced dependency rewrite was made.
+
+SG5 now starts idle with zero enrolled students, does not create or offer the
+portrait demo, defaults to Webcam, disables Start until enrollment, and rejects
+API session starts until a labeled student-photo folder has been imported.
+Focused `app.tests.test_app` passed **23/23**, including the new empty-install
+case. Local readiness returned `ready=true`; the homepage returned HTTP 200 and
+the controller reported idle, zero enrolled students. The server remains at
+`http://127.0.0.1:8765`. **No camera, video, detector, recognition, tracker or
+attendance frames ran; this is an operational startup pass, not accuracy or
+Jetson camera/GPU validation.** No biometric data was created or recorded.
+[Saved report](integration/output/server_launch_2026_12_02/report.json).
+
+Update-history entry: 2026-12-02 - SG5 fresh-checkout frontend restore, retired
+portrait startup dependency removed, 23 focused checks and localhost readiness.
+
+
+### ZED Mini detection, dependencies and calibration blocker — 2 December 2026
+
+**SG1 camera input / SG2 calibration prerequisite, actual Jetson:** Orin Nano,
+Ubuntu 24.04.4 ARM64, JetPack 7.2/L4T 39.2, CUDA 13.2. Existing ZED SDK
+5.4.1 and ZED Calibration/Explorer tools inspected; no SDK replacement performed.
+USB detected `2b03:f681` ZED-M HID only at 12M, with no video interface or
+`/dev/video*`; `uvcvideo` is loaded. Final USB tree places HID behind the Realtek
+hub. `nvidia-smi` now enumerates Orin, unlike the October snapshot; this is not
+a CUDA inference or performance test.
+
+**Dependencies/source/access:** installed official public ARM64 CPython 3.11
+[pyzed 5.4 wheel](https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp311-cp311-linux_aarch64.whl)
+and PyPI Cython 3.3.2 in the project `.venv`, preserving NumPy 2.2.6. Vendor
+SDK/API remain subject to Stereolabs terms; no dataset or biometric data used.
+Import reports runtime 5.4.1; `pip check` passed. System packages were not
+installed: `sudo -n true` requires an interactive password.
+
+**Executed scope/results/failures:** one SDK HD720/30 open attempt, depth NONE,
+self-calibration enabled, five-second open timeout. Enumeration returned one
+device but open returned `CAMERA STREAM FAILED TO START`; **zero captured frames**
+and zero accuracy tests. Calibration settings directory remains empty. One
+25-second bounded vendor CLI diagnostic timed out and left an empty report;
+the empty file was removed, and no diagnostic pass is claimed.
+
+**Documentation-guided next step:** the manufacturer's
+[Mini USB orientation instructions](https://support.stereolabs.com/articles/4067397457-why-is-my-zed-mini-not-detected-usb-type-c-orientation)
+match partial HID-only detection: flip the camera-side USB-C plug 180 degrees,
+use its original USB 3 cable, connect directly without a hub, and check for
+5000M video enumeration. This is a suspected physical cause, not a confirmed
+fix. [Factory/self-calibration documentation](https://docs.stereolabs.com/docs/development/zed-sdk/modules/camera/camera-calibration/)
+requires successful camera opening; calibration and attendance integration remain
+pending physical reconnection and a real video test. No factory calibration was
+overwritten and no retired portrait fixture was used.
+
+**Evidence:** [hardware/dependency report](Hardware_testing/reports/zed_mini_2026-12-02.json),
+[reproduction commands](Dependencies.txt), [camera instructions](Hardware_testing/README.md).
+
+Update-history entry: 2026-12-02 — ZED Mini partial USB detection confirmed;
+matching Python dependencies installed and import/pip checks passed; one live
+SDK opening failed, vendor diagnostic timed out, calibration blocked by missing
+video interface. Physical cable/orientation correction remains pending.
+
+Documentation verification: saved JSON parses and new relative evidence links exist.
+`git diff --check` could not run because Git object
+`09c0df4c6b149eddbfd4650ae336722379106637` is empty; repository repair was not attempted.
+
+
+### ZED Mini USB recovery and factory calibration — 2 December 2026
+
+**SG1 camera input / SG2 calibration resource, actual Orin Nano:** after the
+user's follow-up, USB now enumerates `2b03:f682` ZED-M video at **5000M** with
+`uvcvideo`, alongside HID; `/dev/video0` and `/dev/video1` exist. It remains
+behind the Realtek hub in the observed tree. The precise physical action was
+not reported, so cable rotation alone is not established as the cause.
+
+**Failure and fix:** first SDK opening after reconnection detected HD720 video
+but failed `CALIBRATION FILE NOT AVAILABLE`: the SDK downloader failed and
+EEPROM fallback contained invalid/empty calibration. Downloaded the unit's
+factory file directly by HTTPS from [Stereolabs calibration service](https://calib.stereolabs.com/),
+validated both HD focal lengths and installed it in `/usr/local/zed/settings/`
+without overwriting an existing file. SHA-256:
+`f804237df29dfae7a326e6ebc6be61ac2dedfe20a79aed0187faa249a4348b4a`.
+This is manufacturer factory calibration, not a newly fitted checkerboard
+calibration. No new packages, models or datasets were installed in this follow-up.
+
+**Executed validation:** ZED SDK 5.4.1 / pyzed 5.4, camera firmware 1523,
+HD720 (1280×720 per eye), configured 30 FPS, depth NONE, automatic
+self-calibration enabled. Second SDK opening returned SUCCESS and **60/60 live
+frame grabs succeeded**, with zero grab errors. Reported rectified intrinsics
+are finite, and baseline is approximately 62.942 mm. No images or biometric
+outputs saved. The configured 30 FPS is not a measured throughput result;
+60 frames are not 60 distinct people. No depth accuracy, checkerboard residual,
+recognition, SG2 intrinsics wiring or end-to-end attendance validation occurred.
+SDK opening with self-calibration enabled is an operational calibration check,
+not independent proof of geometric accuracy.
+
+**Evidence:** [connected camera report](Hardware_testing/reports/zed_mini_connected_2026-12-02.json).
+The earlier failed connection and missing-calibration results remain preserved.
+
+Update-history entry: 2026-12-02 — ZED Mini video recovered at USB 3 speed;
+SDK factory download failed, direct HTTPS download and validation fixed it;
+SDK open succeeded with self-calibration enabled, 60/60 real frame grabs passed,
+zero stored images. Classroom/geometry/depth accuracy remains unmeasured.
+
+
+### GitHub sync recovery and SG5 regression — 2 December 2026
+
+Git 2.43.0 sync initially failed because its GitHub credential helper referenced
+a missing temporary executable and 19 loose objects were empty. After GitHub
+CLI authentication, `gh auth setup-git` restored access. Eight blobs were
+recovered only after their contents matched their original Git hashes; 11 empty
+objects and three broken internal checkpoint references were quarantined in an
+external local backup alongside the index, refs and changed working files.
+A full refetch was stopped in favor of a successful normal fetch after repair.
+All 1,233 objects reachable from retained refs were available before the new
+commit. Unreachable historical checkpoint damage remains; a clean full fsck
+is not claimed. Remote main contained three newer dataset commits, inspected
+as Git changes only; no dataset/model accuracy test was performed.
+
+SG5 pre-sync checks: `.venv/bin/python -m unittest app.tests.test_app` passed
+23/23 using mocks and temporary placeholder files, and Node 24.18.0 / Vite
+6.4.3 production build passed with 38 modules. These repeat the earlier focused
+checks and must not be added as independent milestone coverage. Both saved
+SG1/SG2 hardware JSON reports parsed, and staged whitespace validation passed.
+No new hardware, camera, GPU inference, portrait fixture or accuracy run occurred.
+No model or application dependency version was changed for sync.
+The first push was blocked by an existing Git LFS hook with no `git-lfs`
+executable. Restored Git LFS 3.4.1 (Ubuntu ARM64 package
+`3.4.1-1ubuntu0.4`, [Ubuntu source](https://ports.ubuntu.com/ubuntu-ports/))
+under the user-local tools directory without sudo, retaining the LFS hooks.
+
+Evidence: [sync validation report](integration/github_sync_2026-12-02.json),
+[focused test code](app/tests/test_app.py), and the hardware reports linked above.
+Update-history entry: 2026-12-02 — restored GitHub credentials, recovered working
+Git history access, preserved damaged checkpoints externally, and verified SG5
+regression/build before synchronizing the pending app and hardware documentation.
+
+### SG2 model download — 2 December 2026
+
+Ran `.venv/bin/python -m sg2_face_quality download-model` successfully (exit 0).
+The SG2 YuNet March 2023 landmark asset is available at
+`sg2_face_quality/assets/face_landmarks_yunet_2023mar.onnx`; SHA-256 verified as
+`8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`.
+Source: public OpenCV Zoo asset pinned to commit
+`f12e12798e8314f7c074a6656816c048dcc95b7a`, using the URL and integrity check in
+[the SG2 downloader](sg2_face_quality/sg2_face_quality/model.py).
+Scope: one model file downloaded/verified; zero inference or camera frames.
+No failures occurred in this command; accuracy and hardware inference were not tested.
+
+Update-history entry: 2026-12-02 — completed the requested SG2 model download
+and verified the pinned asset checksum.
+
+### SG1–SG5 dependency completion — 2 December 2026
+
+Installed the combined root requirements, SG4 build tools, benchmark extras,
+SG1 Jetson/export extras and editable SG1/SG2/SG3/SG5 modules in the existing
+Linux ARM64 Python 3.11.18 `.venv`. Retained root pyzmq 27.2.0/jsonschema 4.26.0
+instead of older standalone requirement pins; both satisfy module metadata.
+PyPI timeouts/interrupted metadata recovered through pip retries and resume.
+Added Ninja 1.11.1.4, SciPy 1.15.3, pycocotools 2.0.11, tabulate 0.9.0,
+psutil 7.2.2, cuda-python/bindings 13.5.0, cuda-core 1.2.2, cuda-pathfinder
+1.9.1. Final pip compatibility check and core/benchmark/CUDA imports passed.
+
+All SG1 detector and SG2 model download commands passed. Downloaded/prepared SG3
+MobileFaceNet from the public InsightFace v0.7 buffalo_sc archive using the
+existing pinned downloader; prepared SHA-256
+`99f07803db1a1467b78a544edd7e4667d0a842cfa36a87a2f8dac8e7cc256363`
+verified and CPU OnnxEmbedder loading passed. The pretrained InsightFace assets
+retain their non-commercial-research restriction. SG5 needs no neural model.
+
+SG4 CMake Release configure/build passed using its pinned native dependencies;
+CTest **1/1** passed. SG5 unit discovery passed **35/35**. Frontend `npm ci` and
+Vite 6.4.3 build passed (38 modules, Node 24.18.0). npm warned about esbuild
+script approval; the build still succeeded. Native optional libbsd/AsciiDoc
+warnings did not block building. Existing pyzed import reports SDK 5.4.1.
+
+Remaining optional GPU limitation: installed TensorRT 10.16.2.10 bindings target
+system Python 3.12, not the project's Python 3.11. Compatible bindings and a
+target engine remain necessary. CUDA imports alone do not establish GPU runtime
+compatibility. Zero camera or face-model inference frames ran; these setup
+checks do not measure accuracy or throughput. Historical test counts remain
+separate. [Setup evidence](integration/dependency_setup_2026-12-02.json) and
+[reproduction commands](Dependencies.txt).
+
+Update-history entry: 2026-12-02 — SG1–SG5 dependencies and models available,
+native/frontend builds and focused operational checks passed; documented the
+remaining optional TensorRT Python ABI mismatch.
+
 ### 2026-12-13 — SG1–SG3 CR-28 enrollment diagnostic
 
 Private local classroom MP4 (2254×1502, 30 fps), gallery and enrollment photos.

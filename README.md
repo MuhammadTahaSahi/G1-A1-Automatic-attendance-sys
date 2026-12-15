@@ -100,7 +100,7 @@ The existing SG-4 C++ binary stays at `build\attendance_tracker.exe` for compati
 # SG5 and the local testing UI
 
 Double-click **Start Attendance App.cmd** to open Attendance Studio. It supports
-Demo, local video and webcam sources; importing a student-photo folder; named
+local video and webcam sources; importing a student-photo folder; named
 face boxes with Present/waiting status; camera checks and resolution selection;
 attendance filters/progress; snapshots and bounded diagnostic reports.
 See [app/README.md](app/README.md)

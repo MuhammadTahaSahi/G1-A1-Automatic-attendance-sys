@@ -13,7 +13,7 @@ import threading
 import time
 from urllib.parse import urlparse, parse_qs
 import uuid
-from .common import ROOT, DATA, PHOTO_ROOT, DEMO_VIDEO, atomic_json, read_json
+from .common import ROOT, DATA, atomic_json, read_json
 from .trackers import DEFAULT_TRACKER, validate_tracker, tracker_config
 from .quality_profiles import DEFAULT_QUALITY_PROFILE, quality_config
 from sg5_attendance import AttendanceEngine, Policy
@@ -35,12 +35,10 @@ class Controller:
         self.camera_check = None
         DATA.mkdir(parents=True, exist_ok=True)
         if not self.library:
-            from .demo import prepare
-            from .enrollment import import_folder
-            prepare()
-            from .detectors import DEFAULT_DETECTOR
-            self.library = import_folder(PHOTO_ROOT, DATA/'galleries'/uuid.uuid4().hex, detector=DEFAULT_DETECTOR)
-            atomic_json(DATA/'active_library.json', self.library)
+            # New checkouts start without enrollment. Do not silently recreate
+            # the retired portrait demo; import labeled student photos instead.
+            self.library = dict(source_folder='', gallery='', gallery_digest='',
+                                roster={}, students=0, photo_counts={})
         if self.latest:
             workspace = Path(self.latest['workspace'])
             status = read_json(workspace/'status.json', {})
@@ -84,7 +82,7 @@ class Controller:
             return dict(library=self.library, session=self.latest, status=status, attendance=attendance,
                         busy=self.busy(), job_mode=self.job['mode'] if self.busy() else None,
                         importing=imported, camera_check=camera_check, preview_context=context,
-                         defaults=dict(photo_folder=str(PHOTO_ROOT), demo_video=str(DEMO_VIDEO), detector=DEFAULT_DETECTOR,tracker=DEFAULT_TRACKER,quality_profile=DEFAULT_QUALITY_PROFILE,camera_backend='auto',
+                         defaults=dict(photo_folder='', detector=DEFAULT_DETECTOR,tracker=DEFAULT_TRACKER,quality_profile=DEFAULT_QUALITY_PROFILE,camera_backend='auto',
                         camera_backends=['auto','dshow','msmf'] if os.name=='nt' else ['auto'],
                         policy=dict(min_frames=60,min_duration_ms=3000,min_confidence=.8)),
                         settings=read_json(DATA/'settings.json', {}))
@@ -280,21 +278,23 @@ class Controller:
             selected_tracker = validate_tracker(value.get('tracker',DEFAULT_TRACKER))
             selected_quality = value.get('quality_profile', DEFAULT_QUALITY_PROFILE)
             effective_quality = quality_config(selected_quality)
+            if not self.library.get('gallery') or not self.library.get('roster'):
+                raise ValueError('Import labeled student photos before starting a session')
             if not isinstance(value['photo_folder'],str) or Path(value['photo_folder']).expanduser().resolve() != Path(self.library['source_folder']).resolve():
                 raise ValueError('Import the selected photo folder before starting a session')
             label = value['label']
             if not isinstance(label,str) or not 1 <= len(label.strip()) <= 128:
                 raise ValueError('Enter a session name of 1..128 characters')
             source_type = value['source_type']
-            if source_type not in ('demo','video','webcam'):
-                raise ValueError('Choose Demo, Video or Webcam')
+            if source_type not in ('video','webcam'):
+                raise ValueError('Choose Video or Webcam')
             self.validate_camera(value)
             expected=value.get('expected_faces',None)
             if expected is not None and (type(expected) is not int or not 0<=expected<=256):
                 raise ValueError('Expected visible faces must be 0..256 or left blank')
             if type(value.get('diagnostics',True)) is not bool:
                 raise ValueError('Diagnostics must be enabled or disabled')
-            source = str(DEMO_VIDEO) if source_type == 'demo' else value['source']
+            source = value['source']
             if source_type != 'webcam':
                 if not isinstance(source,str) or not Path(source).is_file():
                     raise ValueError('Video file does not exist')

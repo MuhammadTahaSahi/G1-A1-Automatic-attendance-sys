@@ -16,9 +16,9 @@ built UI. Alternatively, from the project root:
 .\.venv\Scripts\python.exe -m app.server --open-browser
 ```
 
-Use **Demo → Start session** for the prepared 12-second portrait recording.
-The same photo is explicitly enrolled as DEMO001. Camera access starts only
-when **Check camera** or **Start session** is pressed. Choose index 0 first;
+The retired prepared portrait demo is not created or offered by the live app.
+Import a labeled student-photo folder before starting a video or webcam session.
+Camera access starts only when **Check camera** or **Start session** is pressed. Choose index 0 first;
 try 1 for a second camera. Select 1080p, 720p or 640×480. **Check camera** shows
 one image, reports the actual resolution and releases the device without
 recording attendance. The actual mode is chosen by the camera driver; OpenCV

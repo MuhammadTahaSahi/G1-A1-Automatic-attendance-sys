@@ -41,10 +41,10 @@ class ControllerTests(unittest.TestCase):
         self.video=self.data/'demo.mp4';self.video.write_bytes(b'test')
         library=dict(source_folder=str(self.photos),gallery='not-used',gallery_digest='demo',roster={'A':'A'},students=1)
         (self.data/'active_library.json').write_text(json.dumps(library))
-        self.patches=[patch('app.server.DATA',self.data),patch('app.server.DEMO_VIDEO',self.video)]
+        self.patches=[patch('app.server.DATA',self.data)]
         for item in self.patches:item.start()
         self.controller=Controller()
-        self.request=dict(label='Test',source_type='demo',source='',camera=0,photo_folder=str(self.photos),
+        self.request=dict(label='Test',source_type='video',source=str(self.video),camera=0,photo_folder=str(self.photos),
                           policy=dict(min_frames=60,min_duration_ms=3000,min_confidence=.8))
 
     def tearDown(self):
@@ -54,8 +54,21 @@ class ControllerTests(unittest.TestCase):
     def test_invalid_source_and_folder_block_start(self):
         self.request['source_type']='video';self.request['source']='missing.mp4'
         with self.assertRaises(ValueError):self.controller.start(self.request)
-        self.request['source_type']='demo';self.request['photo_folder']=str(self.data/'other')
+        self.request['source']=str(self.video);self.request['photo_folder']=str(self.data/'other')
         with self.assertRaises(ValueError):self.controller.start(self.request)
+
+    def test_empty_install_starts_idle_and_requires_enrollment(self):
+        self.controller.close()
+        (self.data/'active_library.json').unlink()
+        controller=Controller()
+        try:
+            state=controller.state()
+            self.assertEqual(state['library']['students'],0)
+            self.assertEqual(state['defaults']['photo_folder'],'')
+            with self.assertRaisesRegex(ValueError,'Import labeled student photos'):
+                controller.start(self.request)
+        finally:
+            controller.close()
 
     def test_busy_blocks_reenrollment_and_restart(self):
         with patch.object(self.controller,'busy',return_value=True):

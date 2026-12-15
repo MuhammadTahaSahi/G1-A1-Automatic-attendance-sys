@@ -122,3 +122,75 @@ and `nvarguscamerasrc` exist, but the bounded Argus probe failed with
 failed for the same GPU-access reason. Fix the NVIDIA device/driver exposure and
 connect a camera before rerunning; do not treat the current result as a camera,
 detector-accuracy, or TensorRT pass.
+
+## ZED Mini Python dependency addition — 2 December 2026
+
+Existing system SDK: 5.4.1; JetPack 7.2 / L4T 39.2 / CUDA 13.2.
+Installed into the project Python 3.11 .venv (no sudo required):
+
+```bash
+.venv/bin/python -m pip install 'numpy==2.2.6' 'https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp311-cp311-linux_aarch64.whl'
+.venv/bin/python -m pip check
+```
+
+Resolved pyzed 5.4 and Cython 3.3.2; existing NumPy 2.2.6 retained.
+Import succeeded, runtime reports SDK 5.4.1, pip check passed. SDK enumeration
+found one device, but one HD720/30 open attempt with depth NONE and automatic
+self-calibration enabled returned CAMERA STREAM FAILED TO START. No video nodes,
+frames or calibration files were available. nvidia-smi now detects Orin; this
+supersedes the earlier GPU enumeration failure only, not inference validation.
+Evidence: Hardware_testing/reports/zed_mini_2026-12-02.json.
+
+Follow-up, 2 December 2026: USB video is now available at 5000M. The SDK's
+factory-calibration download failed; a direct HTTPS download from
+https://calib.stereolabs.com/ for this camera was validated and installed in
+`/usr/local/zed/settings/`. SDK 5.4.1 opened successfully with automatic
+self-calibration enabled, HD720/30 configured and depth NONE: 60/60 live frame
+grabs passed without saving images. This supersedes the connection blocker
+above, but does not measure calibration accuracy or attendance performance.
+Evidence: `Hardware_testing/reports/zed_mini_connected_2026-12-02.json` (relative
+to repository root).
+
+## Complete SG1–SG5 dependency setup — 2 December 2026
+
+Use the root requirements for this combined environment: standalone module
+requirements pin older pyzmq/jsonschema versions. The root pins satisfy all
+four editable Python packages' declared version ranges.
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt \
+  -r sg4_tracking/requirements-build.txt -r benchmarks/requirements.txt \
+  -r sg1_face_detection/requirements-jetson.txt \
+  -r sg1_face_detection/requirements-tensorrt-export.txt \
+  -e sg1_face_detection -e sg2_face_quality \
+  -e sg3_face_recognition -e sg5_attendance
+
+.venv/bin/python -m sg1_face_detection download-model --detector yunet
+.venv/bin/python -m sg1_face_detection download-model --detector scrfd
+.venv/bin/python -m sg2_face_quality download-model
+.venv/bin/python -m sg3_recognition download-model
+.venv/bin/python -m pip check
+```
+
+SG4's CMake build above resolves its pinned native dependencies. SG5 has no
+separate neural model. The UI uses Node 24.18.0 in
+`.tools/node-v24.18.0-linux-arm64/bin`; add that directory to PATH, then run
+`npm ci` and `npm run build` from `app/frontend`.
+
+TensorRT caveat observed on this host: JetPack's TensorRT 10.16.2.10 Python
+bindings are installed for Python 3.12 under `/usr/lib/python3.12/dist-packages`.
+The project's Python 3.11 cannot import them. Installing `cuda-python` does not
+resolve that ABI mismatch. The default CPU pipeline uses ONNX Runtime; the
+optional TensorRT backend still needs compatible bindings and a target engine.
+Do not recreate or replace the working project environment just to expose the
+system bindings.
+
+Completed on 2 December 2026: combined pip installation and final `pip check`
+passed. Added Ninja 1.11.1.4, SciPy 1.15.3, pycocotools 2.0.11, tabulate 0.9.0,
+psutil 7.2.2, cuda-python/bindings 13.5.0, cuda-core 1.2.2 and cuda-pathfinder
+1.9.1. All four Python modules were installed editable. All required ONNX assets
+are present; SG3's checksum and CPU model loading passed. SG4 Release build and
+CTest 1/1 passed; SG5 tests 35/35 passed; frontend locked install/build passed.
+Core/benchmark/CUDA imports passed. Downloads recovered from PyPI timeouts via
+pip retries. No camera or inference frames were processed.
+Evidence: `integration/dependency_setup_2026-12-02.json`.
