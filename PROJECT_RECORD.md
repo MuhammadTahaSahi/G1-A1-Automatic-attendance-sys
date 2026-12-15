@@ -1681,3 +1681,49 @@ was unavailable. No SG4 or SG5 changes, DVR or RTSP work.
 
 Update-history entry: 2026-12-13 — Recorded two user-reported SG3 webcam
 matches and the SG3 regression result with its optional integration skip.
+
+### 2026-12-15 — SG3 ONNX Runtime provider selection and enrollment inventory
+
+Merged origin/main 2f5d96d locally as df83dc9. Both parent histories remain
+in this record. [SG3 provider settings](sg3_face_recognition/README.md#choose-an-onnx-runtime-provider)
+apply to enrollment and recognition. [OnnxEmbedder](sg3_face_recognition/sg3_recognition/model.py)
+filters advertised providers and retries session initialization in preference
+order. SG3_BACKEND overrides CLI JSON. CLI reports, audits and app provenance
+expose the session's first provider separately from gallery and wire metadata.
+
+Windows CPU, supplied Python 3.13.14 venv, ONNX Runtime 1.30.0,
+[local MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+(research-only). Runtime advertised Azure and CPU. All four preferences
+selected CPU and produced unit-length 512-vectors on one repeated synthetic
+zero tensor per setting. App startup with stub detector and CLI process with
+zero frames reported CPU. [Backend tests](sg3_face_recognition/tests/test_backend.py)
+cover mocked TensorRT/CUDA choices, configuration, unavailable providers and
+initialization failure. Full SG3 pytest run after merge: 36 passed, 1 skipped
+in 4.69 s. [Optional C++ IPC](sg3_face_recognition/tests/test_ipc.py) skipped
+because build/attendance_tracker.exe was absent. No actual GPU or Jetson
+inference, performance measurement or accuracy test.
+
+[App inventory](app/enrollment.py) and [roster validation](app/roster.py)
+found 45 photos across 15 IDs under resources/Class_dataset/pictures.
+Three further tracked JPEGs sit two directories deep and are skipped by
+the one-level scan. The 18-ID private gallery uses different ID strings.
+No import, photo relocation or data transfer performed. Main already tracks
+all 48 photos and the CSV. New JPEGs and generated galleries remain ignored.
+
+Update-history entry: 2026-12-15 — Merged both records, added optional SG3
+GPU selection with CPU fallback, verified CPU behavior and audited the app
+enrollment layout.
+
+### 2026-12-15 — SG3 enrollment folder correction
+
+Moved the three previously nested JPEGs into their existing student ID folder
+directly under the pictures root. Git detected three 100% renames with the
+same blobs as origin/main. Rechecked [inventory](app/enrollment.py) and
+[roster handling](app/roster.py) using the Windows Python 3.13.14 venv.
+All 48 tracked images were discovered across 16 IDs, three per ID, up from
+45 across 15 IDs. The CSV remains unchanged. The added ID uses the folder
+name as its display name. This checks discovery only, with no face import,
+gallery rebuild, accuracy measurement or Jetson execution.
+
+Update-history entry: 2026-12-15 — Corrected the nested photo path and
+verified exact agreement between the app inventory and tracked photos.

@@ -6,6 +6,33 @@ An isolated implementation of the recognition requirements in `H:\SG3.txt`. SG-3
 
 Implemented: independent mock publication, SG-2 SUB/PULL ingestion, prompt bounded tensor loading, CPU ONNX inference, batched 512-dimensional MobileFaceNet embeddings, transactional SQLite enrollment, normalized per-student centroids, exact cosine matching, threshold/ambiguity rejection, unchanged box/quality forwarding to C++ SG-4, diagnostic JSONL, offline replay, finite open-set evaluation and calibration reports. [Verification](docs/verification.md), [interface](docs/interface.md), [fact-checked decisions](docs/decisions.md), and [Jetson tasks](docs/JETSON_DEPLOYMENT_TODO.md) record the scope and remaining work.
 
+## Choose an ONNX Runtime provider
+
+Set `SG3_BACKEND` before starting the app or SG-3 CLI. The environment
+overrides the optional `backend` field in SG-3 CLI JSON configuration.
+
+| Setting | Provider preference |
+| --- | --- |
+| `auto` (default), `tensorrt` | TensorRT, CUDA, CPU |
+| `cuda` | CUDA, CPU |
+| `cpu` | CPU only |
+
+Only providers advertised by the installed ONNX Runtime are requested.
+If session creation fails, SG-3 retries the remaining choices in order.
+Use a GPU-capable runtime compatible with the target to enable GPU execution.
+The model, gallery and wire format stay the same.
+
+For a Jetson check, run this from the package directory with the model installed.
+
+```sh
+SG3_BACKEND=auto python -c "from sg3_recognition.model import OnnxEmbedder; print(OnnxEmbedder().provider)"
+```
+
+Check the CLI's stderr, the `provider` field in SG-3 reports and audits,
+or `recognition_provider` in app run provenance and import reports.
+This reports the session's first registered provider. Confirm per-operation GPU
+execution and performance separately on the target.
+
 ## Install and test independently
 
 From `H:\CV_Project`:

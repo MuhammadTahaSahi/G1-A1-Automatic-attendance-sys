@@ -1,4 +1,4 @@
-"""Warm CPU embedding throughput measurements, separate from full-pipeline timing."""
+"""Warm ONNX Runtime embedding throughput, separate from full-pipeline timing."""
 import argparse
 import json
 from pathlib import Path
@@ -25,7 +25,8 @@ def main():
         for _ in range(args.iterations):
             start=time.perf_counter();model.embed(tensors);elapsed.append((time.perf_counter()-start)*1000)
         results.append({'batch':batch,'iterations':args.iterations,'mean_ms':float(np.mean(elapsed)),'p95_ms':float(np.percentile(elapsed,95)),'faces_per_second':1000*batch/float(np.mean(elapsed))})
-    report={'backend':model.backend,'model':model.profile,'threads':args.threads,'batches':results,'scope':'Warm CPU embedding wrapper, including output L2 normalization. Excludes file load, JSON, IPC, SG1/SG2/SG4; not Jetson TensorRT timing.'}
+    report={'backend':model.backend,'provider':model.provider,'model':model.profile,'threads':args.threads,
+            'batches':results,'scope':'Warm ONNX Runtime embedding including L2 normalization. Excludes file load, JSON, IPC and other stages.'}
     args.report.parent.mkdir(parents=True,exist_ok=True);args.report.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 

@@ -92,6 +92,7 @@ def import_folder(folder, workspace, status=None, stop_file=None, *, detector='s
                                           accepted=sum(accepted.values()), reasons=dict(reasons)))
         missing = sorted(set(counts)-set(accepted))
         report = dict(source_folder=str(root), detector=models.provenance, detector_config=models.detector_config,
+                      recognition_provider=models.embedder.provider,
                       photos=len(photos), accepted_photos=sum(accepted.values()),
                       students=dict(accepted), rejection_counts=dict(reasons), rejected_photos=rejected,
                       missing_students=missing)

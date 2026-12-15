@@ -75,6 +75,7 @@ class Pipeline:
                 details[index].update(match, status='known' if match['student_id'] != 'UNKNOWN' else 'unknown')
         validate_output(output)
         audit = {'module':'SG3', 'mode':'recognition', 'backend':self.embedder.backend,
+                 'provider':getattr(self.embedder, 'provider', None),
                  'model':profile, 'gallery_digest':self.gallery.digest,
                  'policy':{'threshold':self.config.threshold,'margin':self.config.margin,'calibrated':False},
                  'stream_id':message['stream_id'],'frame_id':message['frame_id'], 'timestamp_ms':message['timestamp_ms'],

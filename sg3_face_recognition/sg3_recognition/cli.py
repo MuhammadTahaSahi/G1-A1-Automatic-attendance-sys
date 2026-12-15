@@ -204,7 +204,8 @@ def stream_run(args, config=None, embedder=None, gallery=None):
               'mean_ms':{key:value/max(1,counts['frames']) for key,value in totals.items()},
               'receive_to_publish_ms':{'mean':float(np.mean(times)) if times else 0.,'p95':float(np.percentile(times,95)) if times else 0.,'window_frames':len(times)},
               'config':config.as_dict() if config else None, 'model':embedder.profile if embedder else None,
-              'gallery_digest':gallery.digest if gallery else None, 'scope':'ONNX Runtime CPU including JSON/IPC; host-specific, not TensorRT or capture-to-attendance timing'}
+              'provider':embedder.provider if embedder else None,
+              'gallery_digest':gallery.digest if gallery else None, 'scope':'SG-3 processing including JSON/IPC on this host'}
     if args.profile: write_json(args.profile,report)
     print(json.dumps(report,allow_nan=False),file=sys.stderr)
     return 0
@@ -221,7 +222,8 @@ def run(args):
         gallery = Gallery.load(args.gallery,profile)
         print(json.dumps({'students':gallery.sample_counts,'gallery_digest':gallery.digest,'model':profile},indent=2)); return 0
     config = RecognitionConfig.load(args.config)
-    embedder = OnnxEmbedder(args.model,profile,config.threads)
+    embedder = OnnxEmbedder(args.model,profile,config.threads,backend=config.backend)
+    print(f"SG-3 backend={config.backend} provider={embedder.provider}", file=sys.stderr)
     if args.command in ('serve','process'):
         return stream_run(args,config,embedder,Gallery.load(args.gallery,profile))
     rows,tensors,hashes = manifest_tensors(args,profile)
@@ -242,6 +244,7 @@ def run(args):
         labels = [r['student_id'] for r in rows]
         report = calibrate(gallery,vectors,labels,args.target_fpir,config.margin,config.threshold) if args.command=='calibrate' else evaluate(gallery,vectors,labels,config.threshold,config.margin)
         report.update(module='SG3',model=profile,manifest_sha256=hashlib.sha256(args.manifest.read_bytes()).hexdigest(),probe_sha256=hashes,enrollment_overlap=overlap)
+    report.update(backend=config.backend,provider=embedder.provider)
     if args.report: write_json(args.report,report)
     print(json.dumps(report,indent=2,allow_nan=False))
     return 0
