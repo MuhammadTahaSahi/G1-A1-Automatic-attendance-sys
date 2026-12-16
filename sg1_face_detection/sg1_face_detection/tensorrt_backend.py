@@ -59,6 +59,16 @@ def onnx_output_names(onnx_path):
     return [output.name for output in model.graph.output]
 
 
+def _tensorrt():
+    """JetPack's package is `tensorrt` (Python 3.12 only). NVIDIA's pip package for
+    other Python versions, e.g. our 3.11 venv, is imported as `tensorrt_bindings`."""
+    try:
+        import tensorrt as trt
+    except ImportError:
+        import tensorrt_bindings as trt
+    return trt
+
+
 def _cudart():
     try:
         from cuda.bindings import runtime as cudart  # cuda-python >= 12.6
@@ -76,9 +86,10 @@ class TensorRTBackend:
             raise FileNotFoundError(f"TensorRT engine missing: {engine_path}. "
                                     "Build it on the Jetson with tools/build_scrfd_tensorrt.py.")
         try:
-            import tensorrt as trt
+            trt = _tensorrt()
         except ImportError as error:
-            raise RuntimeError("The tensorrt Python package is not installed (it ships with JetPack)") from error
+            raise RuntimeError("TensorRT cannot be imported in this Python: pip install -r requirements-jetson.txt "
+                               f"({error})") from error
         try:
             cudart = _cudart()
         except ImportError as error:

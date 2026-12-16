@@ -1,5 +1,7 @@
 # Extra packages for the TensorRT (GPU) backend, on the Jetson only.
-# TensorRT itself comes with JetPack (use a venv created with --system-site-packages).
+# The TensorRT libraries come with JetPack, but its Python package is only for Python 3.12.
+# This one is for our Python 3.11 venv and uses the JetPack libraries (keep the same 10.16.x).
+tensorrt-cu13-bindings==10.16.1.11
 # Pick the cuda-python major version that matches the Jetson's CUDA (JetPack 7.2 = CUDA 13).
 cuda-python>=13,<14
 psutil>=5.9
