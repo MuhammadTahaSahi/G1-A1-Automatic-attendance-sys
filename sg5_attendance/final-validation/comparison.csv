@@ -1,0 +1,5 @@
+student_id,automatic,manual,outcome,cause,qualifying_frames,average_confidence,first_seen_ms,last_seen_ms,track_segments,best_streak_frames,best_streak_duration_ms,session_state,diagnostics
+ABSENT,Absent,Absent,TN,,0,,,,0,0,0,completed,[]
+GHOST,Absent,Present,FN,unknown,3,0.9499999999999998,0,200,1,3,200,completed,[]
+SOLID,Present,Present,TP,,530,0.9499999999999921,0,352900,1,400,39900,completed,[]
+WANDERER,Present,Absent,FP,unknown,200,0.9499999999999976,0,352900,2,130,12900,completed,[]

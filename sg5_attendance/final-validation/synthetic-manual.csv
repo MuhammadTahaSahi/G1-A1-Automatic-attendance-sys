@@ -1,0 +1,5 @@
+session_id,scope,student_id,status
+synthetic,full,ABSENT,Absent
+synthetic,full,GHOST,Present
+synthetic,full,SOLID,Present
+synthetic,full,WANDERER,Absent

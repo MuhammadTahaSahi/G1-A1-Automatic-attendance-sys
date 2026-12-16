@@ -109,3 +109,5 @@ formula-like student IDs/names. `sg5 export --database ... --session-id ...
 
 The five-stage UI/orchestration lives separately in [app](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/app/README.md).
 The verification report is [integration/sg5_verification.md](https://github.com/itx-hdr/G1-A1-Automatic-attendance-sys/blob/main/integration/sg5_verification.md).
+
+See [final validation](final-validation/README.md) for policy replay, independent roll-call scoring, synthetic results and the proposed teacher workflow.

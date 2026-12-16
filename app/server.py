@@ -400,6 +400,16 @@ class Handler(BaseHTTPRequestHandler):
                 if preview and preview.exists():
                     return self.send(preview.read_bytes(), 'image/jpeg')
                 return self.send(dict(error='No preview yet'), status=404)
+            if path in ('/api/review', '/api/reviewed.csv'):
+                from .review import review, export
+                snapshot = controller.state()['attendance']
+                journal = review(DATA/'reviews.sqlite', snapshot)
+                if path == '/api/review':
+                    return self.send(journal)
+                if parse_qs(urlparse(self.path).query).get('session') != [journal['session']]:
+                    raise ValueError('Session changed')
+                return self.send(export(snapshot, journal).encode('utf-8-sig'),
+                                 'text/csv; charset=utf-8', download_name='reviewed.csv')
             if path == '/api/export':
                 state = controller.state()
                 if not state['attendance']:
@@ -425,6 +435,13 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= size <= limit:
                 raise ValueError('Request too large')
             data = json.loads(self.rfile.read(size)) if size else {}
+            if path == '/api/review':
+                from .review import review
+                if not isinstance(data, dict):
+                    raise ValueError('Expected review object')
+                with self.server.controller.lock:
+                    snapshot = self.server.controller.state()['attendance']
+                    return self.send(review(DATA/'reviews.sqlite', snapshot, data))
             if path == '/api/start':
                 self.server.controller.start(data)
             elif path == '/api/import':
