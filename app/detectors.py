@@ -37,7 +37,10 @@ def create_detector(name):
     # Keep SG1's strict public contract; profile parameters live in app provenance.
     provenance = dict(name='yunet' if name=='yunet_classroom' else name, model_sha256=hashlib.sha256(model.read_bytes()).hexdigest(),
                       score_threshold=config.score_threshold)
+    detector_config = asdict(config)
     if name == 'scrfd':
         # Records what actually ran (tensorrt or cpu, and why it fell back) in every run's provenance.
-        provenance['backend'] = detector.backend_info
-    return detector, provenance, asdict(config)
+        # Kept out of `provenance`: that dict is the SG1 wire `detector` object, whose schema
+        # forbids extra keys, so adding `backend` there rejected every SCRFD frame.
+        detector_config['backend'] = detector.backend_info
+    return detector, provenance, detector_config
