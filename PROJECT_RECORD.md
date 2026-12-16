@@ -1854,3 +1854,4 @@ for SG3 on the Jetson, and no classroom recognition match.
 Update-history entry: 2026-12-16 — laptop CPU CR-28 pipeline run completed with
 zero recognitions; fixed SCRFD provenance schema break; three students'
 photos block enrollment.
+Update-history entry: 2026-12-16 — SG5 added offline policy replay and roll-call scoring plus a separate Studio review journal. See sg5_attendance/final-validation/README.md. Synthetic checks passed. Classroom evidence and teacher approval remain pending for #33, #34 and #35.

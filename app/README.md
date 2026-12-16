@@ -240,3 +240,7 @@ native SG4 and demo/negative fixtures; the live test simulates capture without
 opening a physical webcam. The selection test requires DEMO001 in the active
 gallery and the existing user street recording. Outputs go to
 `integration/output/detector_selection/`.
+
+## Proposed attendance review
+
+After a session, review every proposal, record corrections and finalize before exporting reviewed attendance. Automatic results remain separate. Teacher approval is pending. See the [walkthrough and limitations](../sg5_attendance/final-validation/README.md#teacher-walkthrough).
