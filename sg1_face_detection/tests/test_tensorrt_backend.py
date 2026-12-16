@@ -186,6 +186,20 @@ def fake_modules(engine_hw, output_order):
     return trt, cudart
 
 
+class TensorRTImportTests(unittest.TestCase):
+    def test_uses_pip_bindings_when_jetpack_package_is_missing(self):
+        from sg1_face_detection import tensorrt_backend as tb
+        bindings = types.SimpleNamespace(__version__="fake")
+        with mock.patch.dict(sys.modules, {"tensorrt": None, "tensorrt_bindings": bindings}):
+            self.assertIs(tb._tensorrt(), bindings)
+
+    def test_prefers_jetpack_package(self):
+        from sg1_face_detection import tensorrt_backend as tb
+        jetpack = types.SimpleNamespace(__version__="fake")
+        with mock.patch.dict(sys.modules, {"tensorrt": jetpack, "tensorrt_bindings": None}):
+            self.assertIs(tb._tensorrt(), jetpack)
+
+
 class TensorRTRunPlumbingTests(unittest.TestCase):
     def test_run_pads_copies_and_returns_heads_in_onnx_order(self):
         from sg1_face_detection import tensorrt_backend as tb
