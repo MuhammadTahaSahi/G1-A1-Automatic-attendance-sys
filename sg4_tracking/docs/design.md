@@ -30,6 +30,49 @@ Without it, a student who is absent longer than the maximum track age returns on
 
 The new track still needs `min_track_hits` observations, the 80% vote ratio and unique ownership before confirmation. It always gets a new `track_id`, and the old ID is still published in `deleted_track_ids`, so SG-5's no-reuse rule and the version-1 wire contract are unchanged. The [controlled experiment](reentry_experiment.md) measures the latency gain and its look-alike failure case.
 
+## Classroom continuity options (11 December 2026)
+
+Two opt-in observation-mode settings came from replaying real CR28 classroom
+evidence (real SG1–SG3 output) through the tracker. Both default to off; the
+standalone `config/classroom.json` enables them, together with `unknown_vote_weight`
+0.1 (UNKNOWN votes weigh less than rival names; 1.0 is the original behaviour).
+Re-entry memory is independent and can be combined with them. Neither changes the wire contract or any identity rule.
+
+* **Same-place appearance waiver** (`appearance_veto_overlap`, 0.5 in the
+  classroom profile). On 40–80 px faces, MobileFaceNet embeddings of the same
+  seated student often differ by cosine distance 0.66–0.97 between adjacent
+  frames, so the hard `max_appearance_distance` veto rejected the true match and
+  a duplicate track was born on top of a track lost for one frame. The veto is now
+  waived when the detection overlaps the track's last real box by at least this
+  IoU within `identity_max_idle_ms`, unless the detection is a reliable
+  recognition of a different student than the track's confirmed identity. The
+  appearance distance still enters the assignment cost, so crossings keep their
+  correct pairing (covered by tests). A detection without an embedding was
+  already associated on geometry alone; this makes embedding-bearing detections
+  no stricter than that at the same spot.
+* **Stationary retention** (`max_lost_stationary_ms`, 8000 ms in the classroom
+  profile; `stationary_max_motion` 0.5 box heights). An established track whose
+  last (up to 16) real observations stayed within half a box height may remain
+  `lost` up to this long instead of `max_age_ms`. The frame budget scales by the
+  same ratio. A track kept past `max_age_ms` can resume only through the bounded
+  last-observation fallback next to its last real box; appearance alone cannot
+  move it. Identity votes still expire after `identity_max_idle_ms`, so retention
+  preserves the track ID, never attendance evidence: SG-5 receives `observed=false`
+  while it is lost, and a returning face must earn its identity again.
+
+Observation gating now measures time since the last real observation at the frame
+being associated. It previously used the previous frame's time, which treated a
+one-interval move as instantaneous and split tracks when the pipeline skips frames.
+
+Assignment solves each connected component of the gated cost graph separately.
+The objective (most valid matches, then least total cost) is a sum over
+components, so the optimum is unchanged; the regression suite checks it against
+exhaustive search on 400 sparse random matrices. Cheap geometric rejections now
+run before the 4×4 Mahalanobis solve in both algorithms. With retention and the
+waiver off, the rebuilt tracker produced output identical to the previous build
+on 1,500 real classroom frames except one frame where the elapsed-time fix
+continued a track instead of creating a duplicate.
+
 ## Performance and scope
 
 The C++ core runs only on the CPU. Eigen handles fixed-size matrices; there is no GPU model dependency. State and detections are bounded, and voting buffers are bounded. Dense assignment is roughly cubic in track count, so measure realistic class sizes and avoid configuring thousands of faces without profiling.

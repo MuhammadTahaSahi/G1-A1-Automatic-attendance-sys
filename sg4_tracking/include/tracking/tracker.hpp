@@ -41,6 +41,9 @@ private:
     std::uint64_t next_id_{1};
     std::optional<std::int64_t> last_frame_, last_timestamp_;
     std::string stream_id_;
+    std::int64_t current_ms_{}; // capture time of the frame being associated
+    bool retainable(const Track& track) const;
+    bool expired(const Track& track, const Frame& frame) const;
     void predict(Track& track, double dt) const;
     void correct(Track& track, const Detection& detection) const;
     void observe(Track& track, const Detection& detection, const Frame& frame);

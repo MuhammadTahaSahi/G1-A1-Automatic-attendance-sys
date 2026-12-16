@@ -45,7 +45,7 @@ void Config::validate() const {
         vote_window < 1 || vote_window > 10000 || min_identity_votes < 1 || min_identity_votes > vote_window ||
         revoke_after_conflicts < 1 || !std::isfinite(min_identity_weight) || min_identity_weight <= 0 ||
         min_identity_weight > vote_window || !unit(confirmation_ratio) || confirmation_ratio <= 0.5 ||
-        !unit(min_vote_quality) || !unit(min_vote_similarity) || !unit(iou_weight) || !unit(appearance_weight) ||
+        !unit(min_vote_quality) || !unit(min_vote_similarity) || !unit(unknown_vote_weight) || !unit(iou_weight) || !unit(appearance_weight) ||
         !unit(identity_weight) || iou_weight + appearance_weight + identity_weight <= 0 || !unit(min_iou) ||
         !unit(max_assignment_cost) || !std::isfinite(mahalanobis_gate) || mahalanobis_gate <= 0 ||
         !std::isfinite(max_appearance_distance) || max_appearance_distance < 0 || max_appearance_distance > 2 ||
@@ -56,7 +56,11 @@ void Config::validate() const {
         !unit(appearance_ema) || appearance_ema <= 0 ||
         reentry_window_ms < 0 || reentry_window_ms > 600000 || max_reentry_records < 1 || max_reentry_records > 4096 ||
         !std::isfinite(reentry_appearance_distance) || reentry_appearance_distance < 0 ||
-        reentry_appearance_distance > max_appearance_distance)
+        reentry_appearance_distance > max_appearance_distance ||
+        max_lost_stationary_ms < 0 || max_lost_stationary_ms > 600000 ||
+        (max_lost_stationary_ms > 0 && (association_algorithm != "observation" || max_lost_stationary_ms < max_age_ms)) ||
+        !std::isfinite(stationary_max_motion) || stationary_max_motion <= 0 || stationary_max_motion > 5 ||
+        !unit(appearance_veto_overlap) || (appearance_veto_overlap > 0 && (association_algorithm != "observation" || appearance_veto_overlap < 0.3)))
         throw std::invalid_argument("invalid tracker configuration");
 }
 void validate_frame(const Frame& f, const Config& c) {
@@ -87,6 +91,24 @@ double intersection_over_union(const Box& a, const Box& b) {
     return uni > 0 ? inter/uni : 0;
 }
 Tracker::Tracker(Config c) : config_(c) { config_.validate(); }
+bool Tracker::retainable(const Track& t) const {
+    // Only a settled, mostly motionless track (a seated student) qualifies.
+    if(config_.max_lost_stationary_ms<=0 || !t.established || t.observations.size()<8) return false;
+    const Box& last=t.observations.back().bbox;
+    const double cx=last.x+last.width/2,cy=last.y+last.height/2,limit=config_.stationary_max_motion*last.height;
+    for(const auto& o:t.observations)
+        if(std::hypot(o.bbox.x+o.bbox.width/2-cx,o.bbox.y+o.bbox.height/2-cy)>limit) return false;
+    return true;
+}
+bool Tracker::expired(const Track& t,const Frame& f) const {
+    const std::int64_t ms=f.timestamp_ms-t.last_ms,frames=f.frame_id-t.last_frame;
+    if(ms<=config_.max_age_ms && frames<=config_.max_age_frames) return false;
+    if(!retainable(t)) return true;
+    // Scale the frame budget with the time budget so frame-skipping streams
+    // and full-rate streams retain for the same wall-clock duration.
+    const double scale=static_cast<double>(config_.max_lost_stationary_ms)/config_.max_age_ms;
+    return ms>config_.max_lost_stationary_ms || frames>static_cast<std::int64_t>(std::ceil(config_.max_age_frames*scale));
+}
 void Tracker::reset() { tracks_.clear(); retired_.clear(); last_frame_.reset(); last_timestamp_.reset(); stream_id_.clear(); /* IDs never reused in this process. */ }
 void Tracker::predict(Track& t, double dt) const {
     Mat8 f = Mat8::Identity(), q = Mat8::Zero();
@@ -123,22 +145,21 @@ double Tracker::cost(const Track& t, const Detection& d) const {
         appearance = cosine_distance(t.appearance,d.appearance);
         if (appearance > config_.max_appearance_distance) return invalid;
     }
+    // Reliable appearance can bridge a disjoint prediction after an occlusion.
+    // The motion gate still applies; geometry-only tracks require IoU. This also
+    // permits initialization at low capture FPS, where adjacent boxes can be disjoint.
+    // Both rejections are independent, so the cheap IoU test runs before the
+    // 4x4 Mahalanobis solve; the accepted pairs and their costs are unchanged.
+    const double iou = intersection_over_union(box(t.x),d.bbox);
+    const bool recovery_appearance = appearance >= 0 && config_.appearance_weight > 0 &&
+        appearance <= config_.max_recovery_appearance_distance;
+    if (iou < config_.min_iou && !recovery_appearance) return invalid;
     const Vec4 delta = measurement(d.bbox)-t.x.head<4>();
     const Mat4 s = t.p.topLeftCorner<4,4>()+Mat4::Identity()*config_.measurement_noise*noise_scale(t.x(3),config_)/std::max(0.1,d.quality);
     const double distance = delta.dot(s.ldlt().solve(delta));
     if (!std::isfinite(distance) || distance > config_.mahalanobis_gate) return invalid;
-    const double iou = intersection_over_union(box(t.x),d.bbox);
     double sum = config_.iou_weight*(1-iou), weights = config_.iou_weight;
-    bool recovery_appearance = false;
-    if (appearance >= 0) {
-        recovery_appearance = config_.appearance_weight > 0 &&
-            appearance <= config_.max_recovery_appearance_distance;
-        sum += config_.appearance_weight*(appearance/2); weights += config_.appearance_weight;
-    }
-    // Reliable appearance can bridge a disjoint prediction after an occlusion.
-    // The motion gate still applies; geometry-only tracks require IoU. This also
-    // permits initialization at low capture FPS, where adjacent boxes can be disjoint.
-    if (iou < config_.min_iou && !recovery_appearance) return invalid;
+    if (appearance >= 0) { sum += config_.appearance_weight*(appearance/2); weights += config_.appearance_weight; }
     if (t.identity && known(d.student_id) && d.quality >= config_.min_vote_quality && d.similarity >= config_.min_vote_similarity) {
         sum += config_.identity_weight*(*t.identity == *d.student_id ? 0 : 1); weights += config_.identity_weight;
     }
@@ -172,7 +193,7 @@ void Tracker::observe(Track& t, const Detection& d, const Frame& f) {
         if (t.conflicts >= config_.revoke_after_conflicts) { t.identity.reset(); t.votes.clear(); t.conflicts=0; t.remembered.reset(); }
     }
     const std::string id = reliable ? *d.student_id : "UNKNOWN";
-    t.votes.push_back({id,d.quality*(reliable ? d.similarity : 1.0)});
+    t.votes.push_back({id,d.quality*(reliable ? d.similarity : config_.unknown_vote_weight)});
     while (t.votes.size() > static_cast<std::size_t>(config_.vote_window)) t.votes.pop_front();
     resolve_reentry(t,f.timestamp_ms);
 }
@@ -292,10 +313,11 @@ Result Tracker::update(const Frame& f) {
         throw std::invalid_argument("appearance dimensions changed within the stream");
     Result out; out.stream_id=f.stream_id; out.frame_id=f.frame_id; out.timestamp_ms=f.timestamp_ms;
     const double dt=last_timestamp_ ? (f.timestamp_ms-*last_timestamp_)/1000.0 : 0;
+    current_ms_=f.timestamp_ms;
     tracks_.erase(std::remove_if(tracks_.begin(),tracks_.end(),[&](const Track& t) {
-        const bool expired=f.timestamp_ms-t.last_ms>config_.max_age_ms || f.frame_id-t.last_frame>config_.max_age_frames;
-        if(expired) { out.deleted_track_ids.push_back(t.id); retire(t); }
-        return expired;
+        const bool gone=expired(t,f);
+        if(gone) { out.deleted_track_ids.push_back(t.id); retire(t); }
+        return gone;
     }),tracks_.end());
     for(auto& t:tracks_) predict(t,dt);
     auto detections=f.detections;
@@ -316,6 +338,7 @@ Result Tracker::update(const Frame& f) {
                 if((pass==0 && fresh) || (pass==1 && !fresh && tracks_[i].established) || (pass==2 && !fresh && !tracks_[i].established)) rows.push_back(i);
             }
             for(std::size_t j=0;j<detections.size();++j) if(!assigned[j]) columns.push_back(j);
+            if(rows.empty() || columns.empty()) continue;
             std::vector<std::vector<double>> costs(rows.size(),std::vector<double>(columns.size()));
             for(std::size_t i=0;i<rows.size();++i) for(std::size_t j=0;j<columns.size();++j)
                 costs[i][j]=observation_cost(tracks_[rows[i]],detections[columns[j]]);

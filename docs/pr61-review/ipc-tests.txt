@@ -1,0 +1,11 @@
+test_default_pub_sub_contract (test_integration.IntegrationTests.test_default_pub_sub_contract) ... ok
+test_ipc_skips_bad_and_multipart_frames (test_integration.IntegrationTests.test_ipc_skips_bad_and_multipart_frames) ... ok
+test_observation_profile_runs_independently_over_zmq (test_integration.IntegrationTests.test_observation_profile_runs_independently_over_zmq) ... ok
+test_recorded_video_camera_adapter (test_integration.IntegrationTests.test_recorded_video_camera_adapter) ... skipped 'Run tools/run_demo.py --video first'
+test_replay_matches_ipc_recording (test_integration.IntegrationTests.test_replay_matches_ipc_recording) ... ok
+test_replay_rejects_malformed_frame_with_line_number (test_integration.IntegrationTests.test_replay_rejects_malformed_frame_with_line_number) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.190s
+
+OK (skipped=1)

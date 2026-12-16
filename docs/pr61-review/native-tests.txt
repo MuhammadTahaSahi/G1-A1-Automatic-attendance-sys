@@ -1,0 +1,88 @@
+Internal ctest changing into directory: C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build
+UpdateCTestConfiguration  from :C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build/DartConfiguration.tcl
+Parse Config file:C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build/DartConfiguration.tcl
+Parse Config file:C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build/DartConfiguration.tcl
+Test project C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: tracking_core
+
+1: Test command: C:\Users\hamza\.codex\worktrees\review-pr61\CV_Project\build\tracking_tests.exe
+1: Working Directory: C:/Users/hamza/.codex/worktrees/review-pr61/CV_Project/build/sg4_tracking
+1: Test timeout computed to be: 1500
+1: PASS Hungarian optimal assignment
+1: PASS Hungarian gates before solving
+1: PASS Hungarian rectangular and forbidden
+1: PASS Hungarian agrees with exhaustive search
+1: PASS IoU geometry
+1: PASS Tentative to confirmed identity
+1: PASS Unknown and missing recognition stay pending
+1: PASS Low quality and low similarity cannot enroll
+1: PASS Conflicting votes remain pending
+1: PASS Unknown evidence lowers confidence
+1: PASS One erroneous recognition preserves identity
+1: PASS Sustained conflict revokes then reconfirms
+1: PASS Duplicate student identity has one owner
+1: PASS Short occlusion preserves ID and observed count
+1: PASS Long absence expires and reentry gets fresh track
+1: PASS Elapsed time expires even without many frames
+1: PASS Tentative tracks expire quickly
+1: PASS Crossing detections retain track identities
+1: PASS Motion gate rejects distant detections
+1: PASS Low quality appearance falls back to geometry
+1: PASS Bad frame is rejected without state changes
+1: PASS Embedding dimensions validated atomically
+1: PASS Capacity remains bounded
+1: PASS Appearance bridges disjoint short occlusion
+1: PASS Disjoint recovery requires reliable strong appearance
+1: PASS Strong appearance cannot bypass motion gate
+1: PASS Lost tracks yield capacity to fresh observations
+1: PASS Capacity eviction preserves matched current tracks
+1: PASS Recovery gate configuration is bounded
+1: PASS Low FPS disjoint startup learns motion and identity
+1: PASS Disjoint startup cannot use absent or contradictory appearance
+1: PASS Motion covariance follows image scale
+1: PASS Legacy covariance remains configurable
+1: PASS Config rejects unsafe values and misspelled keys
+1: PASS Wire contract round trip and malformed data
+1: PASS Reset starts fresh session without reusing track IDs
+1: PASS Algorithm selection preserves legacy and validates observation settings
+1: PASS Observation tracking tolerates stationary head and box jitter without embeddings
+1: PASS Observation recovery tolerates turn after short occlusion without virtual hits
+1: PASS Observation appearance veto survives geometric recovery
+1: PASS Observation confirmed identity expires while geometry remains
+1: PASS Observation crosses identified people with distinct appearance
+1: PASS Observation late reentry starts a new track
+1: PASS Observation absent geometry cannot revive a remote track
+1: PASS Re-entry memory restores identity after one fresh agreement
+1: PASS Re-entry memory helps when recognition is sparse
+1: PASS Re-entry memory needs fresh agreeing recognition
+1: PASS Re-entry memory cannot outvote fresh unknown evidence
+1: PASS Re-entry memory rejects contradictory appearance
+1: PASS Re-entry memory expires and stays bounded
+1: PASS Re-entry configuration is disabled by default and bounded
+1: PASS Classroom unknown penalty tolerates uncertainty but retains identity gates
+1: PASS Component assignment matches exhaustive search on sparse gates
+1: PASS Stationary retention keeps a seated track through a long head-down gap
+1: PASS Stationary retention never carries identity across the gap
+1: PASS Stationary retention resumes only at the last real position
+1: PASS Moving tracks are not retained beyond max_age
+1: PASS Stationary retention is opt-in and validated
+1: PASS Observation gating measures elapsed time at the current frame
+1: PASS Same-place waiver keeps a seated face with unstable embeddings on one track
+1: PASS Same-place waiver keeps the veto for a recognised different student
+1: PASS Same-place waiver expires with identity freshness
+1: PASS Same-place waiver preserves identities through a crossing
+1: PASS Same-place waiver is opt-in and validated
+1: 64 passed, 0 failed
+1/1 Test #1: tracking_core ....................   Passed    0.27 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.34 sec

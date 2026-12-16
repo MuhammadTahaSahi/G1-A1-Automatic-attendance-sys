@@ -1,5 +1,34 @@
 # Attendance system: tracking and identity (SG-4)
 
+## Real-recording replay and classroom continuity (11 December 2026)
+
+SG-5 asked for tracker output from a real recording, not mocks. SG-4 now ships
+two tools: `integration/sg4_real_replay.py` captures real SG1→SG2→SG3 output from
+a video into the exact SG-4 v1 input stream, and `integration/sg4_handoff.py`
+replays SG-4 over it and writes the SG-5 handoff (tracks JSONL, track→student map,
+gaps/occlusions, SG-5 replay, a blank ground-truth sheet, a manifest and an
+annotated review video). `tools/replay_report.py` summarizes any SG-4 output.
+
+Measured on the busy CR28 classroom excerpt (11,250 real frames), three opt-in
+observation-mode settings, all off by default, are collected in
+`config/classroom.json`:
+
+* `unknown_vote_weight` (0.1): UNKNOWN recognitions count less than rival names
+  (classroom calibration of 22 Oct 2026; 1.0 keeps the original behaviour).
+* `appearance_veto_overlap` (0.5): same-place waiver. Low-resolution embeddings of
+  the same seated face often exceed the 0.65 cosine veto between adjacent frames;
+  the veto is waived where the box overlaps the track's last real box within the
+  identity-freshness window, unless a reliable recognition names a different student.
+* `max_lost_stationary_ms` (8000): seated, motionless tracks stay `lost` (never
+  `observed`) longer and resume only next to their last real box. Identity still
+  expires after 1.5 s, so this keeps track IDs, never attendance evidence.
+
+Assignment is now solved per connected component (same optimum, checked against
+exhaustive search), cheap gates run before the Mahalanobis solve, and observation
+gating measures elapsed time at the current frame. Re-entry memory works unchanged
+alongside these settings. See [design](docs/design.md) and [verification](docs/verification.md).
+Rebuild with `scripts\build_windows.ps1` (64 C++ cases).
+
 ## Lab 11 summary (2 December 2026)
 
 **Members:** Hamza Al Zuhair (456299), Hamza Yaqoob (465444).
