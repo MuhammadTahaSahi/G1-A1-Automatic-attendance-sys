@@ -1748,3 +1748,41 @@ acceptance, attendance accuracy or Jetson performance.
 
 Update-history entry: 2026-12-16 — Consolidated class enrollment sets and
 verified app discovery against the updated roster and Git index.
+
+### SG1–SG5 laptop CR-28 video run and SCRFD provenance fix — 16 December 2026
+
+**All stages, Windows laptop CPU (not Jetson):** Python 3.12.4 project `.venv`,
+ONNX Runtime 1.30.0 (CPU and Azure providers only; no GPU provider), NVIDIA
+Quadro P2000 present but unused. Main at merged PRs #54/#55/#56. Input: a
+1-minute screen recording of the CR-28 class video (2254×1502, 30 fps, 1,141
+frames), kept locally and not committed. App enrollment and `app.worker.run`
+used YuNet, standard SG2 quality, the Observation tracker and default SG5 policy,
+with no real-time frame skipping.
+
+**Enrollment failure:** the repository photo folder (20 students, 63 photos)
+was rejected as a whole. Alveena (front blurry), HamzaAlZuhair and Talal (front
+pitch) had no acceptable photo, and almost all left/right photos failed pose
+checks. A temporary local copy without those three enrolled 17 students from
+19 photos. The repository folder was not changed.
+
+**Result (operational, not accuracy):** run completed in 311 s (3.7 frames/s).
+Mean per-frame stage time: SG1 24.9 ms, SG2 79.3 ms, SG3 80.1 ms, SG4 0.23 ms,
+SG5 17.8 ms. 28,707 detections, of which SG2 accepted 3,193 (17,500 rejected as
+too small). SG3 matched **0** of 3,193 to an enrolled student; 0 students were
+marked present. This repeats SG3's 13 December finding of no classroom matches.
+Detections are repeated across frames, not unique people.
+
+**Failure and fix:** PR #55 added SCRFD `backend_info` to the SG1 wire
+`detector` object, whose schema forbids extra keys, so every SCRFD frame failed
+validation. It was moved to `detector_config` ([app/detectors.py](app/detectors.py)).
+A SCRFD frame then validated, with CPU fallback (no engine on the laptop), and
+`app.tests.test_app` passed 23/23. The laptop's editable module installs still
+pointed at the pre-28-October `modules/` paths, so the app could not import
+`sg3_recognition`. They were reinstalled with `--no-deps` from the root folders.
+
+Remaining: no Jetson end-to-end run, no TensorRT engine, no GPU ONNX Runtime
+for SG3 on the Jetson, and no classroom recognition match.
+
+Update-history entry: 2026-12-16 — laptop CPU CR-28 pipeline run completed with
+zero recognitions; fixed SCRFD provenance schema break; three students'
+photos block enrollment.
