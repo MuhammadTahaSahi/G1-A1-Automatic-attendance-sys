@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 from collections import Counter
 from .common import atomic_json
-from .models import Models
+from .models import Models, DEFAULT_RECOGNIZER
 
 FORMATS = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
 
@@ -35,7 +35,7 @@ def inventory(folder):
     return root, photos, counts
 
 
-def import_folder(folder, workspace, status=None, stop_file=None, *, detector='scrfd'):
+def import_folder(folder, workspace, status=None, stop_file=None, *, detector='scrfd', recognizer=None, quality_config=None):
     import cv2
     import numpy as np
     from sg2_face_quality.storage import load_artifact
@@ -50,7 +50,14 @@ def import_folder(folder, workspace, status=None, stop_file=None, *, detector='s
     source_hashes = set()
     reasons = Counter()
     try:
-        models = Models(workspace, detector=detector)
+        if quality_config is None:
+            # Reference photos: the strict session gate (blur 80 / pitch 35)
+            # rejected 7 of 20 CR28 students. This profile relaxes only blur and
+            # pitch; detection, landmark and alignment checks stay on.
+            from dataclasses import replace
+            from sg2_face_quality.config import QualityConfig
+            quality_config = replace(QualityConfig(), min_blur_variance=30., max_pitch_deg=45.)
+        models = Models(workspace, detector=detector, quality_config=quality_config, recognizer=recognizer or DEFAULT_RECOGNIZER)
         for index, (identity, path) in enumerate(photos):
             if stop_file and Path(stop_file).exists():
                 raise RuntimeError('Photo import cancelled; previous gallery retained')
@@ -92,7 +99,7 @@ def import_folder(folder, workspace, status=None, stop_file=None, *, detector='s
                                           accepted=sum(accepted.values()), reasons=dict(reasons)))
         missing = sorted(set(counts)-set(accepted))
         report = dict(source_folder=str(root), detector=models.provenance, detector_config=models.detector_config,
-                      recognition_provider=models.embedder.provider,
+                      recognition_provider=models.embedder.provider, recognizer=models.embedder.profile['name'],
                       photos=len(photos), accepted_photos=sum(accepted.values()),
                       students=dict(accepted), rejection_counts=dict(reasons), rejected_photos=rejected,
                       missing_students=missing)
@@ -103,6 +110,7 @@ def import_folder(folder, workspace, status=None, stop_file=None, *, detector='s
         enroll(gallery_path, models.embedder.profile, samples)
         gallery = Gallery.load(gallery_path, models.embedder.profile)
         result = dict(gallery=str(gallery_path.resolve()), gallery_digest=gallery.digest,
+                      recognizer=models.embedder.profile['name'],
                       enrollment_detector=models.provenance, detector_config=models.detector_config,
                       source_folder=str(root), roster={identity:names[identity] for identity in gallery.ids},
                       students=len(gallery.ids), accepted_photos=len(samples), photo_counts=dict(accepted),

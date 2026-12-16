@@ -1854,3 +1854,56 @@ for SG3 on the Jetson, and no classroom recognition match.
 Update-history entry: 2026-12-16 — laptop CPU CR-28 pipeline run completed with
 zero recognitions; fixed SCRFD provenance schema break; three students'
 photos block enrollment.
+
+### SG3 ArcFace R50 recognizer fixes zero classroom matches — 16 December 2026
+
+**Cause:** classroom faces are ~30–70 px tall. SG3's MobileFaceNet
+(`w600k_mbf`) never reached its 0.65 cosine threshold on CR-28 (maximum 0.637
+over 31,324 attempts in the 22 October survey), which matches the zero-match laptop
+run above.
+
+**Change:** SG3 gains a second named profile, `arcface_r50_w600k` (InsightFace
+buffalo_l `w600k_r50.onnx`, SHA-256 `4c06341c…9e43`,
+[v0.7 release](https://github.com/deepinsight/insightface/releases/tag/v0.7);
+non-commercial research licence, like the existing weights). It uses the same
+112×112 RGB input, 5-point alignment and normalization, so SG1/SG2 and the SG3→SG4
+contract are unchanged. MobileFaceNet remains the standalone SG3 default.
+- The app reads each gallery's stored contract to choose the embedder, so old
+  galleries and saved sessions keep their recognizer.
+- New imports default to R50 with a reference photo profile (blur 30, pitch 45);
+  detection, landmark and alignment checks are unchanged.
+- R50 sessions use threshold 0.32 / margin 0.06. The session's frozen SG4
+  `min_vote_similarity` is set to the same value, otherwise accepted matches
+  could never vote.
+- New standalone tools: [`integration/r50_attendance.py`](integration/r50_attendance.py)
+  (SCRFD-10G + R50, all photo views, IoU tracks, track voting, `--rescore`) and
+  [`integration/activate_r50_gallery.py`](integration/activate_r50_gallery.py).
+
+**Executed test (Windows CPU, Ryzen 5 7430U, not Jetson):** first 5:00 of the
+busy CR-28 15-minute excerpt at 1 FPS: 301 frames, 12,435 face observations, 381
+IoU tracks, 917 s. Of 20 enrolled students, **17 Present, 1 Review, 2 Absent**.
+- Each Present student has a confirmed track at one seat, with 44–100% of that
+  track's sightings voting for them.
+- The evidence sheet's crops visually match the enrollment photos.
+- The Review student had one track with low votes (mean cosine 0.318, 13% of its
+  sightings), below the 30% track-support rule.
+- A 61-second 2 FPS pass showed zero within-track disagreements for votes at
+  cosine ≥0.30 / margin ≥0.06 across 16 identified tracks; the app uses 0.32 for
+  headroom.
+
+**Checks:**
+- `app.tests.test_app`: 25 passed (23 existing + 2 new for R50 gates and for
+  libraries that keep MobileFaceNet).
+- SG3 module suite: 37 passed, 1 skipped.
+- Importing `resources/Class_dataset/pictures` with the new reference profile
+  enrolled all 19 student folders (29 photos).
+- A real SG1→SG2→SG3 app pipeline matched front probes.
+
+**Limits:** no identity ground truth, five minutes only, and non-enrolled people
+are in view (zero observed disagreements is not proof of zero false matches).
+About 3 s per 2560×1440 frame on CPU; Jetson/TensorRT is untested. No photos,
+embeddings, galleries or video are committed.
+
+Update-history entry: 2026-12-16 — Added the ArcFace R50 SG3 profile with
+gallery-driven model selection, R50 match/vote thresholds and standalone tools.
+CR-28 first five minutes: 17 Present, 1 Review, 2 Absent of 20.

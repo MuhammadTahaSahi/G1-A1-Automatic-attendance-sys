@@ -15,6 +15,7 @@ from urllib.parse import urlparse, parse_qs
 import uuid
 from .common import ROOT, DATA, atomic_json, read_json
 from .trackers import DEFAULT_TRACKER, validate_tracker, tracker_config
+from .models import recognizer_of, tracker_for_recognizer
 from .quality_profiles import DEFAULT_QUALITY_PROFILE, quality_config
 from sg5_attendance import AttendanceEngine, Policy
 from sg5_attendance.engine import csv_text, read_session
@@ -308,7 +309,7 @@ class Controller:
             config = dict(session_id=session, label=label.strip(), source_type=source_type, source=source,
                           camera=value['camera'], camera_resolution=value.get('camera_resolution','1920x1080'),camera_backend=value.get('camera_backend','auto'),
                            expected_faces=expected,diagnostics=value.get('diagnostics',True),detector=detector,
-                           tracker=selected_tracker,tracker_config=tracker_config(selected_tracker),
+                           tracker=selected_tracker,tracker_config=tracker_for_recognizer(tracker_config(selected_tracker),recognizer_of(self.library)),
                            quality_profile=selected_quality,quality_config=effective_quality,
                           policy=asdict(policy), library=copy.deepcopy(self.library),
                           database=str(DATA/'attendance.sqlite'), workspace=str(workspace), realtime=True)

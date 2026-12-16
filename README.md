@@ -1,5 +1,21 @@
 # Attendance system modules
 
+## Recognition fix — ArcFace R50 (16 Dec 2026)
+
+MobileFaceNet never matched the small classroom faces: its best cosine on CR-28 was
+0.637 against a 0.65 threshold, so every face was UNKNOWN. SG3 now also offers
+ArcFace ResNet-50 (`arcface_r50_w600k`, InsightFace buffalo_l; the weights download
+and are checksum-verified on first use). On the first five minutes of the busy CR-28
+excerpt it marked 17 of 20 enrolled students Present, 1 for review and 2 absent. See
+the 16 December R50 entry in [PROJECT_RECORD](PROJECT_RECORD.md).
+
+- **Attendance Studio:** new photo imports use R50, and the existing galleries keep
+  their recognizer. With the app stopped, `.venv\Scripts\python.exe integration\activate_r50_gallery.py resources\Class_dataset\pictures`
+  re-enrolls a folder with R50 and makes it the active gallery.
+- **Standalone video check:** `.venv\Scripts\python.exe integration\r50_attendance.py --video <video> --photos resources\Class_dataset\pictures --max-seconds 300 --fps 1`
+  writes `attendance.csv`, `evidence_sheet.jpg` (enrolment photo beside matched video
+  crops), `review.mp4` and `summary.json` under `integration\output\`.
+
 The complete project is on `main`; SG1–SG5 each have a module-only branch.
 See the [GitHub branch map and checkout guide](docs/GIT_BRANCHES.md). The
 repository's original instructions are preserved in
