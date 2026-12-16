@@ -1,0 +1,35 @@
+test_failed_encoder_is_not_reported_as_success (integration.test_sg4_replay_tools.ReplayToolTests.test_failed_encoder_is_not_reported_as_success) ... ok
+test_real_ffmpeg_review_uses_frames_five_seven_and_nine (integration.test_sg4_replay_tools.ReplayToolTests.test_real_ffmpeg_review_uses_frames_five_seven_and_nine) ... C:\Users\hamza\.codex\worktrees\review-pr61\CV_Project\integration\test_sg4_replay_tools.py:79: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  count = sg4_handoff.review_video(video, tracks, review, 10, 2, None, {}, ffmpeg,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_resume_requires_identical_inputs_and_effective_configuration (integration.test_sg4_replay_tools.ReplayToolTests.test_resume_requires_identical_inputs_and_effective_configuration) ... ok
+test_review_filter_preserves_nonzero_source_start_and_stride (integration.test_sg4_replay_tools.ReplayToolTests.test_review_filter_preserves_nonzero_source_start_and_stride) ... ok
+test_busy_blocks_reenrollment_and_restart (app.tests.test_app.ControllerTests.test_busy_blocks_reenrollment_and_restart) ... ok
+test_camera_driver_is_validated_forwarded_and_saved (app.tests.test_app.ControllerTests.test_camera_driver_is_validated_forwarded_and_saved) ... ok
+test_classroom_options_are_validated_and_persisted (app.tests.test_app.ControllerTests.test_classroom_options_are_validated_and_persisted) ... ok
+test_current_preview_waits_without_resource_errors (app.tests.test_app.ControllerTests.test_current_preview_waits_without_resource_errors) ... ok
+test_detector_default_selection_and_frozen_session (app.tests.test_app.ControllerTests.test_detector_default_selection_and_frozen_session) ... ok
+test_empty_install_starts_idle_and_requires_enrollment (app.tests.test_app.ControllerTests.test_empty_install_starts_idle_and_requires_enrollment) ... ok
+test_hung_camera_open_is_supervised_and_attendance_finalized (app.tests.test_app.ControllerTests.test_hung_camera_open_is_supervised_and_attendance_finalized) ... ok
+test_invalid_detector_cannot_spawn_run_or_import (app.tests.test_app.ControllerTests.test_invalid_detector_cannot_spawn_run_or_import) ... ok
+test_invalid_source_and_folder_block_start (app.tests.test_app.ControllerTests.test_invalid_source_and_folder_block_start) ... ok
+test_job_stays_busy_until_result_publication (app.tests.test_app.ControllerTests.test_job_stays_busy_until_result_publication) ... ok
+test_names_use_existing_ids_and_frozen_session_roster (app.tests.test_app.ControllerTests.test_names_use_existing_ids_and_frozen_session_roster) ... ok
+test_new_sessions_default_to_observation_tracker (app.tests.test_app.ControllerTests.test_new_sessions_default_to_observation_tracker) ... ok
+test_old_quality_config_remains_standard (app.tests.test_app.ControllerTests.test_old_quality_config_remains_standard) ... ok
+test_photo_import_uses_selected_detector (app.tests.test_app.ControllerTests.test_photo_import_uses_selected_detector) ... ok
+test_preview_cannot_cross_session_contexts (app.tests.test_app.ControllerTests.test_preview_cannot_cross_session_contexts) ... ok
+test_quality_frozen_settings_replay_and_invalid_config_rejected (app.tests.test_app.ControllerTests.test_quality_frozen_settings_replay_and_invalid_config_rejected) ... ok
+test_quality_profile_is_validated_frozen_and_persisted (app.tests.test_app.ControllerTests.test_quality_profile_is_validated_frozen_and_persisted) ... ok
+test_recovery_marks_unfinished_session_interrupted (app.tests.test_app.ControllerTests.test_recovery_marks_unfinished_session_interrupted) ... ok
+test_start_snapshots_library_and_settings (app.tests.test_app.ControllerTests.test_start_snapshots_library_and_settings) ... ok
+test_tracker_selection_is_validated_and_frozen (app.tests.test_app.ControllerTests.test_tracker_selection_is_validated_and_frozen) ... ok
+test_empty_reserved_and_capacity_rejected (app.tests.test_app.FolderTests.test_empty_reserved_and_capacity_rejected) ... ok
+test_folder_and_flat_file_ids (app.tests.test_app.FolderTests.test_folder_and_flat_file_ids) ... ok
+test_missing_folder (app.tests.test_app.FolderTests.test_missing_folder) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.932s
+
+OK

@@ -81,6 +81,19 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def validate_resume(previous, capture):
+    """Never combine completed chunks from different inputs or effective settings."""
+    keys = ('stream_id', 'start_frame', 'end_frame', 'step', 'chunk_frames',
+            'profile', 'detector', 'quality_config', 'recognition_config',
+            'gallery_sha256', 'frame_id_rule', 'timestamp_rule')
+    for key in keys:
+        if previous.get(key) != capture.get(key):
+            raise SystemExit(f'Existing capture differs in {key}; use a new --output')
+    for key in ('path', 'bytes', 'sha256', 'width', 'height', 'fps', 'presented_frames'):
+        if previous.get('video', {}).get(key) != capture['video'].get(key):
+            raise SystemExit(f'Existing capture differs in video.{key}; use a new --output')
+
+
 def ffmpeg_executable(explicit=None):
     if explicit:
         return explicit
@@ -192,9 +205,7 @@ def main():
     manifest_path = out/'capture.json'
     if manifest_path.exists():
         previous = json.loads(manifest_path.read_text(encoding='utf-8'))
-        for key in ('stream_id', 'start_frame', 'end_frame', 'step', 'chunk_frames', 'profile', 'detector'):
-            if previous[key] != capture[key]:
-                raise SystemExit(f'Existing capture differs in {key}; use a new --output')
+        validate_resume(previous, capture)
         capture['started_unix'] = previous['started_unix']
     manifest_path.write_text(json.dumps(capture, indent=1), encoding='utf-8')
 

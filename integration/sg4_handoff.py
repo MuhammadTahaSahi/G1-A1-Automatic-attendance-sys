@@ -139,21 +139,22 @@ def ground_truth_template(path, roster, snapshot, clock_start):
         writer.writerow(['UNLISTED-1', '(anyone present who is not on the roster)', '', '', '', '', '', '', '', '', '', '', ''])
 
 
-def review_video(video, tracks, out_path, fps, step, clock_start, roster, ffmpeg, width=1280, crf=30):
+def review_video(video, tracks, out_path, fps, step, clock_start, roster, ffmpeg, width=1280, crf=30,
+                 start_frame=0):
     """Downscaled annotated copy for a human reviewer: every processed frame, its SG-4 boxes and IDs."""
     import cv2
     import numpy as np
     src_w, src_h = 2560, 1440
     probe = subprocess.run([ffmpeg, '-hide_banner', '-i', str(video)], capture_output=True, text=True, errors='replace').stderr
     import re
-    found = re.search(r'Video:.*?(\d{3,5})x(\d{3,5})', probe)
+    found = re.search(r'Video:.*?(\d{2,5})x(\d{2,5})', probe)
     if found:
         src_w, src_h = int(found.group(1)), int(found.group(2))
     height = round(width*src_h/src_w/2)*2
     scale = width/src_w
     out_fps = fps/step
     decoder = subprocess.Popen([ffmpeg, '-v', 'error', '-nostdin', '-i', str(video), '-map', '0:v:0',
-                                '-vf', f'select=not(mod(n\\,{step})),scale={width}:{height}', '-fps_mode', 'passthrough',
+                                '-vf', f'select=gte(n\\,{start_frame})*not(mod(n-{start_frame}\\,{step})),scale={width}:{height}', '-fps_mode', 'passthrough',
                                 '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     encoder = subprocess.Popen([ffmpeg, '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{width}x{height}',
                                 '-r', f'{out_fps}', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf),
@@ -189,6 +190,9 @@ def review_video(video, tracks, out_path, fps, step, clock_start, roster, ffmpeg
         encoder.stdin.close()
         encoder.wait()
         decoder.kill()
+        decoder.wait()
+    if encoder.returncode != 0:
+        raise SystemExit(f'Review video encoder failed with exit code {encoder.returncode}')
     return frames
 
 
@@ -259,7 +263,8 @@ def main():
         ffmpeg = ffmpeg_executable(args.ffmpeg)
         video = Path(args.video or capture['video']['path'])
         review = out/'review_annotated.mp4'
-        frames = review_video(video, tracks, review, capture['video']['fps'], capture['step'], clock_start, roster, ffmpeg)
+        frames = review_video(video, tracks, review, capture['video']['fps'], capture['step'], clock_start, roster, ffmpeg,
+                              start_frame=capture['start_frame'])
         if frames != capture['processed_frames']:
             raise SystemExit('Review video frame count mismatch')
 

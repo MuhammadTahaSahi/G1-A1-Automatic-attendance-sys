@@ -1,5 +1,31 @@
 # Attendance System — Implementation and Testing Record
 
+### SG4 PR 61 review and replay-tool corrections — 16 December 2026
+
+Reviewed the SG4 continuity/replay change at PR head `7519afa` against main
+`22e592a` in an isolated Windows checkout, with user authorization to review and
+merge. Corrected capture-resume provenance checks (effective quality/recognition
+settings, gallery hash and video identity/geometry/timing), nonzero-start review
+frame alignment, two-digit video geometry parsing and encoder-failure reporting.
+The first 26-case Python run had one geometry-fixture failure; after correction,
+the 23 app cases plus four replay regressions passed. The FFmpeg regression uses
+12 plain-color frames and verifies rendered source frames 5/7/9; no face fixture,
+camera, gallery, inference or Jetson test was executed. A fresh Release native
+build uses w64devkit GCC 15.2, CMake/Ninja and cached pinned Eigen/JSON/ZeroMQ
+sources; CTest passes 1/1 with 64 internal cases. These overlapping checks are
+not an additional classroom accuracy measurement. Source hashing remains
+optional under the existing explicit `--skip-hash` flag. GitHub reported no CI
+check runs or status contexts; desktop diagnostics were unavailable, so REST
+was used. [Review and saved logs](docs/pr61-review/README.md).
+
+The freshly built tracker also passed the 180-frame synthetic IPC demo's eight
+checks and five IPC tests; one optional video-camera adapter case skipped because
+its synthetic video was not generated. The controls test geometry/contracts and
+synthetic identities, not measured biometrics.
+
+Update-history entry: 2026-12-16 — reviewed SG4 PR 61, corrected replay provenance
+and source-frame alignment, and verified native/app/focused controls on Windows.
+
 **Last updated: 16 December 2026.** Current Jetson workspace:
 `/home/jetson/Desktop/G1-A1-Automatic-attendance-sys`; earlier Windows evidence
 retains its original `H:\CV_Project` paths.
