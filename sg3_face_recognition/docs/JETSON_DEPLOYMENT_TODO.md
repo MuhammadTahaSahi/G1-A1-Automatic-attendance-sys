@@ -6,7 +6,7 @@
 - [x] `tools/build_tensorrt.py` prepares target-local FP16 engine compilation with batch profiles 1 / 4 / 8; dry run verified.
 - [ ] Record actual Orin SKU, JetPack, CUDA, TensorRT, power/clocks and memory budget.
 - [ ] Build the engine on that GPU/SDK. Check the installed `trtexec` precision flags; strongly typed versions may need a converted FP16 graph.
-- [ ] Implement/verify a TensorRT execution adapter behind the same embedding interface. Current CLI execution is ONNX Runtime CPU; a build command is not engine inference.
+- [ ] Verify [ONNX Runtime provider selection](../README.md#choose-an-onnx-runtime-provider) and actual GPU inference on Jetson. The TensorRT execution provider and a standalone trtexec engine are separate deployment paths.
 - [ ] Use CUDA event timing/synchronization to measure target inference correctly, including separately measured copies and wrapper overhead.
 - [ ] Compare raw heads/normalized embeddings/cosine decisions with the FP32 ONNX baseline over batch sizes 1..8 and representative faces. Recalibrate after precision/model changes.
 - [ ] Run SG-1 detection, SG-2 CPU quality, SG-3 recognition and SG-4 CPU tracking concurrently. Measure sustained throughput, capture-to-recognition age, lost frames/files, GPU/CPU memory and thermals under the 8GB budget.

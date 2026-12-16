@@ -1,6 +1,6 @@
 # Attendance System — Implementation and Testing Record
 
-**Last updated: 11 December 2026.** Current Jetson workspace:
+**Last updated: 16 December 2026.** Current Jetson workspace:
 `/home/jetson/Desktop/G1-A1-Automatic-attendance-sys`; earlier Windows evidence
 retains its original `H:\CV_Project` paths.
 
@@ -1489,3 +1489,342 @@ handoff output itself is local and Git-ignored (student video and names).
 Update-history entry: 2026-12-11 — SG4 real-recording replay/handoff tools and
 opt-in classroom continuity settings; 64 C++ cases; established tracks halved on
 the real CR28 excerpt with no identity changes.
+
+### 2026-12-13 — SG1–SG3 CR-28 enrollment diagnostic
+
+Private local classroom MP4 (2254×1502, 30 fps), gallery and enrollment photos.
+Windows CPU, Python 3.13.14, OpenCV 5.0.0, ONNX Runtime 1.30.0. Used
+[pinned YuNet](sg2_face_quality/sg2_face_quality/model.py) for detection
+(default DetectorConfig) and standard landmarks, [MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+(local research-only weights) with [SG3 process](sg3_face_recognition/sg3_recognition/cli.py).
+25 rounded evenly spaced indices 0–1140, intentional gaps. 800 observations,
+708 quality skips (477 too small), 92 scored, all below 0.65. Top-1
+min/median/max 0.002944/0.124028/0.431742, median gap 0.011129, only
+one gap >=0.08. [Local scores](sg3_face_recognition/output/cr28_diag_dec13/scores.csv)
+are ignored and omit identities. No unique-person or accuracy claims.
+
+SQLite integrity and model profile passed. All 57 source hashes and re-embeddings
+agreed (cosine >=0.9999999), but all arrays reproduced by whole-photo RGB
+resize, bypassing [alignment](sg2_face_quality/sg2_face_quality/geometry.py).
+Video tensor comparison against SG3 RGB normalization had zero max difference.
+54 singleton IDs plus a three-sample nonstudent centroid, never top two.
+Same 92 probes reused in memory. Original exceeded SG1 64 MiB limit, retried
+at <=1500 px long side. Excluded three nonstudent samples, two multi-detection
+photos and 19 alignment failures. 33 aligned references grouped by filename
+pose suffix into 18 provisional centroids gave median/max 0.161075/0.546179,
+zero passes. No gallery changes. Verify labels, rebuild with quality-accepted
+aligned photos and validate held-out camera probes before calibration.
+
+Update-history entry: 2026-12-13 — Recorded SG1–SG3 CR-28 baseline and
+in-memory enrollment comparison. RTSP deferred. No Jetson or SG4–SG5 run.
+
+### 2026-12-13 — SG1–SG3 aligned enrollment and CR-28 profile comparison
+
+[Enrollment tool](sg3_face_recognition/tools/prepare_classroom_enrollment.py)
+used the same local private inputs, Windows CPU venv and pinned models as above.
+YuNet at 0.6 after proportional resizing to <=1500 px, SG2 five-point alignment
+(12 px RMS cap), SG3 enroll with l2_normalized_centroid_v1. Of 57 photos,
+3 excluded, 2 multi-face flagged and 19 side views failed alignment (10 left,
+9 right, estimated absolute yaw 64.48–82.74°, RMS 12.11–15.64 px).
+All 18 fronts passed. Verified 33 distinct samples, every 112×112 RGB uint8
+crop and source hash, SQLite integrity, suffix parsing and overwrite refusal.
+Only geometric alignment was required for enrollment, not full video quality gates.
+[Local photo log](sg3_face_recognition/output/aligned_enrollment/photos.jsonl)
+and gallery are ignored. Identity assignments follow filenames, pending verification.
+
+SG3 process replayed the same 25 spaced frames per condition with standard SG2
+or [classroom-recovery-v1](sg2_face_quality/sg2_face_quality/recovery.py).
+Local ignored CSV links give raw scores and skips. Replays overlap.
+
+| YuNet width / SG2 | Detected | Scored | Median top-1 / top-2 / gap | Max top-1 | Review hits 0.45/0.20 |
+|---|---:|---:|---|---:|---:|
+| [1280 standard](sg3_face_recognition/output/aligned_enrollment/standard.csv) | 800 | 92 | .1611 / .1331 / .0293 | .5462 | 6 |
+| [1280 recovery](sg3_face_recognition/output/aligned_enrollment/recovery.csv) | 800 | 173 | .1584 / .1263 / .0261 | .5462 | 10 |
+| [2254 standard](sg3_face_recognition/output/aligned_enrollment/native_standard.csv) | 777 | 95 | .1736 / .1258 / .0449 | .5307 | 5 |
+| [2254 recovery](sg3_face_recognition/output/aligned_enrollment/native_recovery.csv) | 777 | 158 | .1600 / .1181 / .0337 | .5548 | 6 |
+
+Zero matches at 0.65/0.08. Temporary review policy returned only one candidate
+ID across conditions. Stricter 0.50/0.30 subset retained 3/5/3/4 observations
+respectively. No labeled known/unknown probes for calibration or accuracy.
+No policy changes, attendance writes, Jetson or live tests.
+
+Update-history entry: 2026-12-13 — Built separate aligned classroom gallery,
+verified all FRONT templates, compared four CR-28 profiles and recorded
+review-only threshold results. Original gallery preserved.
+
+### 2026-12-13 — SG1–SG4 CR-28 small faces and continuous tracking
+
+Same private video, aligned 18-ID gallery, Windows CPU venv and pinned YuNet
+and MobileFaceNet models as above. SG1 width 1280, classroom-recovery-v1,
+SG3 0.45 similarity and 0.20 margin. Same 25 spaced frames per run.
+Local ignored evidence gives shorter bounding-box side, scores and reasons.
+
+| SG2 minimum and SG1 tiles | Detections | Too small | Scored | Matches | Candidate IDs |
+|---|---:|---:|---:|---:|---:|
+| [32 px](sg3_face_recognition/output/cr28_small/size32_tile0.csv) | 800 | 477 | 173 | 10 | 1 |
+| [24 px](sg3_face_recognition/output/cr28_small/size24_tile0.csv) | 800 | 54 | 339 | 15 | 2 |
+| [20 px](sg3_face_recognition/output/cr28_small/size20_tile0.csv) | 800 | 0 | 350 | 15 | 2 |
+| [20 px, 960 tiles with 20% overlap](sg3_face_recognition/output/cr28_small/size20_tile960.csv) | 859 | 6 | 376 | 16 | 2 |
+
+24 px yielded five additional candidates for one extra ID. Of 54 untiled
+detections at 20–<24 px, only 11 scored, maximum 0.2849. SCRFD refinement
+inspected only. SG2 also uses minimum size when calculating quality.
+
+[Continuous scores](sg3_face_recognition/output/cr28_small/segment.csv)
+cover frames 100–349 inclusive (250 sequential, chosen to include repeat
+candidates), untiled 24 px recovery at SG3 0.50/0.25. 8,023 observations,
+3,911 skipped, 3,954 below threshold and 158 matches split 133/25 across
+two IDs. Peak 0.564766. Avoided adjacent mock build. Compiled repository
+[C++ replay](sg4_tracking/src/main.cpp) without IPC using checksum-verified
+[w64devkit 2.4.0](sg4_tracking/scripts/build_windows.ps1) and
+[pinned Eigen 3.4.0 and JSON 3.12.0](sg4_tracking/CMakeLists.txt).
+[SG4 replay results](sg3_face_recognition/output/cr28_small/tracks.json)
+show 90 observation and 115 legacy track IDs. Default 0.65 vote floor blocked
+all identity votes. Temporary 0.50 floor yielded one resolved track in each
+replay, confirmed in 76 frame outputs including any predictions. Same input,
+not additive. No verified identity labels, accuracy estimate, attendance writes,
+production changes or Jetson run.
+
+Update-history entry: 2026-12-13 — Compared small-face thresholds and tiling,
+then verified SG4 vote-floor effects on the same continuous SG3 outputs.
+
+### 2026-12-13 — SG1–SG5 CR-28 full diagnostic and classroom_live_v1
+
+[Optional profile](sg3_face_recognition/configs/classroom_live_v1.json) and
+[stage exporter](sg3_face_recognition/tools/export_classroom_profile.py)
+use workspace-relative gallery and tracker paths. Verified SG1 arguments,
+SG2/3 process and serve parsing, SG4 native config loading and refusal to
+overwrite an export. The preset does not provide DVR transport.
+
+Private local CR-28 clip and aligned 18-ID gallery, Windows CPU Python 3.13.14,
+OpenCV 5.0.0 [YuNet](sg2_face_quality/sg2_face_quality/model.py) 1280 untiled,
+classroom-recovery-v1 24×24 minimum, ONNX Runtime 1.30.0
+[MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+(research-only) 0.50/0.25, same native C++ Observation replay build as above
+with vote floor 0.50, stock [SG5 policy](sg5_attendance/sg5_attendance/engine.py).
+SG1–3 processed frame ranges in parallel, then one ordered SG4 replay and
+one isolated SG5 session using the gallery as roster. Verified all 1,141 frame
+IDs and timestamps (0–1140), zero gaps, 18 roster rows and SQLite integrity.
+
+[Local summary](sg3_face_recognition/output/cr28_full_run/summary.json)
+records 38,533 detections, 22,139 skipped, 16,114 unknown and 280 candidate
+observations across two IDs. Of 236 track IDs one was identity-confirmed for
+170 outputs including one prediction. [SG5 export](sg3_face_recognition/output/cr28_full_run/attendance.csv)
+has zero Present. Longest qualifying streak 63 frames / 2,067 ms cleared 60
+frames but missed the 3,000 ms duration. Absent is an engine label only.
+
+[Segment votes](sg3_face_recognition/output/cr28_full_run/segment_votes.csv)
+and [full votes](sg3_face_recognition/output/cr28_full_run/full_votes.csv)
+come from an ignored diagnostic C++ copy, checked against original replay
+outputs excluding timing. The second candidate stayed on one track per replay.
+All 25 segment matches passed quality. Best weighted share after count and
+weight gates was 30.07% (36.74% across the full video), below 80%. No change
+to default gates. Local diagnostic outputs contain private data and stay ignored.
+Replays overlap. No ground-truth validation, production attendance writes,
+Jetson, DVR or live test.
+
+Update-history entry: 2026-12-13 — Verified full SG1–SG5 classroom replay,
+isolated track vote and attendance streak failures, added opt-in preset export.
+
+### 2026-12-13 — Standalone SG3 cross-pose verification
+
+[Proof script](sg3_face_recognition/tools/generate_sg3_proof.py) used private
+aligned enrollment files, read-only SQLite and the local research-only
+[MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+on Windows CPU (Python 3.13.14, ONNX Runtime 1.30.0, OpenCV 5.0.0, Pillow).
+Used classroom_live_v1 similarity 0.50 and margin 0.25. Source hashes verified,
+33 distinct RGB crops re-embedded. All 33 self checks passed across 18 IDs.
+Seven singleton IDs lacked independent poses. Recomputing the affected centroid
+without each probe gave correct rank one for 26/26 folds across 11 IDs.
+16/26 accepted correctly, nine below threshold, one ambiguous, zero wrong ID
+acceptances. Removing the entire probe identity yielded UNKNOWN on 33/33
+controls. These overlapping, filename-labeled photos do not establish field
+accuracy or independent false acceptance rates.
+
+[Local results](sg3_face_recognition/output/sg3_proof/verification.csv),
+[summary](sg3_face_recognition/output/sg3_proof/summary.json) and
+[private montage](sg3_face_recognition/output/sg3_proof/sg3_proof_matches.png)
+are ignored. Re-decoded selected CR-28 frame 142 with SG1 YuNet 1280 and
+SG2 recovery 24 px. 31 detections, 15 scored, two predictions without truth
+labels. Checked PNG and CSV and tested annotated capture and V1 stdout/file
+equality with the same recorded frame via a mocked camera adapter and real
+inference. No physical webcam, SG4, SG5, RTSP or hardware deployment test.
+
+Update-history entry: 2026-12-13 — Added standalone SG3 proof script,
+cross-pose and exclusion checks, private comparison grid and opt-in capture.
+
+### 2026-12-13 — SG2/SG3 webcam proof warm-up and retries
+
+The user reported a skipped first webcam detection (null identity and zero
+quality). V1 alone did not identify the rejection reason. The [proof tool](sg3_face_recognition/tools/generate_sg3_proof.py)
+now discards 20 reads and checks up to 30 more, stopping at the first SG2
+accepted positive-quality crop. Rejections and per-face top-three cosine
+scores with adjacent margins go to stderr, leaving stdout as one V1 record.
+Same CPU venv, models and classroom policy as above. Two mock camera sequences
+tested with real SG2/SG3 code. A forced dark ROI and no-face frame were skipped
+before real CR-28 frame 142 at capture index 22. Validated V1 stdout/file
+equality and three scores per embedded face. Exhaustion after 50 reads emitted
+no V1, invoked no embedding and released the camera. No physical webcam test.
+[Offline rerun](sg3_face_recognition/output/sg3_proof/summary.json) reproduced
+33/33 self, 26/26 held-out rank one, 16/26 accepted and 33/33 exclusions.
+Same samples as above, no new independent accuracy evidence.
+
+Update-history entry: 2026-12-13 — Added bounded webcam retries and score
+diagnostics, checked both exit paths and refreshed the [per-pose table](sg3_face_recognition/output/sg3_proof/verification.csv).
+
+### 2026-12-13 — SG2/SG3 webcam blur fallback
+
+User webcam run rejected 30/30 post-warm-up frames for blur, some also
+underexposed. [Proof script](sg3_face_recognition/tools/generate_sg3_proof.py)
+already used classroom-recovery-v1, which inherits a blur variance minimum
+of 80. Webcam only now uses 30 from the [camera-tolerant settings](app/quality_profiles.py).
+If no face passes, retain the highest face ROI Laplacian variance among blur
+rejections, warn and attempt five-point alignment and local inference only.
+Preserve original quality and SG3 0.50/0.25. Invalid alignment still stops.
+
+Same Windows CPU venv and pinned models as above. Three mocked camera
+sequences with real SG2/SG3 code passed. No face for 30 attempts yielded no
+record. A dark ROI and empty frame followed by recorded CR-28 frame 142
+produced a normal record at index 22. For 30 blurred attempts using two
+softness levels from one classroom crop, real YuNet selected index 37
+(7.05 vs 4.69), one embedding call, top three, PNG and validated V1 matching
+stdout. Temporary outputs only. No live retest or accuracy claim.
+
+Update-history entry: 2026-12-13 — Added diagnostic-only webcam sharpest-frame
+retry and verified normal, blur and empty capture paths.
+
+### 2026-12-13 — SG3 live webcam verification and regression tests
+
+The user reported two successful live captures of one enrolled person using
+the [SG3 webcam proof tool](sg3_face_recognition/tools/generate_sg3_proof.py),
+the private aligned gallery and local [MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+weights (research-only). Both cleared the [classroom preset](sg3_face_recognition/configs/classroom_live_v1.json)
+minimum cosine of 0.50 and top-two margin of 0.25.
+
+| Webcam pose | Cosine similarity | Margin | SG3 decision |
+|---|---:|---:|---|
+| Frontal | 0.618 | 0.437 | Matched |
+| Side-turned | 0.522 | 0.372 | Matched |
+
+These user-operated results follow the earlier blur rejection and webcam
+recovery changes. Whether either used the blur fallback was not reported.
+Two poses of one person establish an operational check only. No independent
+camera rerun, classroom accuracy estimate or deployment claim.
+
+Windows CPU regression with the supplied Python 3.13.14 venv and workspace
+package first on PYTHONPATH. Copied the checksum-verified prepared ONNX model
+to the ignored SG3 assets path for the real-model test. Ran
+`python -B -m pytest sg3_face_recognition/tests -q -rs -p no:cacheprovider`.
+[Recognition tests](sg3_face_recognition/tests/test_recognition.py) and
+[IPC tests](sg3_face_recognition/tests/test_ipc.py) yielded 27 passed,
+1 skipped, 0 failed in 3.26 s. The optional C++ IPC test skipped because
+build/attendance_tracker.exe was absent. The optional raw-weight comparison
+was unavailable. No SG4 or SG5 changes, DVR or RTSP work.
+
+Update-history entry: 2026-12-13 — Recorded two user-reported SG3 webcam
+matches and the SG3 regression result with its optional integration skip.
+
+### 2026-12-15 — SG3 ONNX Runtime provider selection and enrollment inventory
+
+Merged origin/main 2f5d96d locally as df83dc9. Both parent histories remain
+in this record. [SG3 provider settings](sg3_face_recognition/README.md#choose-an-onnx-runtime-provider)
+apply to enrollment and recognition. [OnnxEmbedder](sg3_face_recognition/sg3_recognition/model.py)
+filters advertised providers and retries session initialization in preference
+order. SG3_BACKEND overrides CLI JSON. CLI reports, audits and app provenance
+expose the session's first provider separately from gallery and wire metadata.
+
+Windows CPU, supplied Python 3.13.14 venv, ONNX Runtime 1.30.0,
+[local MobileFaceNet W600K](sg3_face_recognition/assets/mobilefacenet_w600k.source.json)
+(research-only). Runtime advertised Azure and CPU. All four preferences
+selected CPU and produced unit-length 512-vectors on one repeated synthetic
+zero tensor per setting. App startup with stub detector and CLI process with
+zero frames reported CPU. [Backend tests](sg3_face_recognition/tests/test_backend.py)
+cover mocked TensorRT/CUDA choices, configuration, unavailable providers and
+initialization failure. Full SG3 pytest run after merge: 36 passed, 1 skipped
+in 4.69 s. [Optional C++ IPC](sg3_face_recognition/tests/test_ipc.py) skipped
+because build/attendance_tracker.exe was absent. No actual GPU or Jetson
+inference, performance measurement or accuracy test.
+
+[App inventory](app/enrollment.py) and [roster validation](app/roster.py)
+found 45 photos across 15 IDs under resources/Class_dataset/pictures.
+Three further tracked JPEGs sit two directories deep and are skipped by
+the one-level scan. The 18-ID private gallery uses different ID strings.
+No import, photo relocation or data transfer performed. Main already tracks
+all 48 photos and the CSV. New JPEGs and generated galleries remain ignored.
+
+Update-history entry: 2026-12-15 — Merged both records, added optional SG3
+GPU selection with CPU fallback, verified CPU behavior and audited the app
+enrollment layout.
+
+### 2026-12-15 — SG3 enrollment folder correction
+
+Moved the three previously nested JPEGs into their existing student ID folder
+directly under the pictures root. Git detected three 100% renames with the
+same blobs as origin/main. Rechecked [inventory](app/enrollment.py) and
+[roster handling](app/roster.py) using the Windows Python 3.13.14 venv.
+All 48 tracked images were discovered across 16 IDs, three per ID, up from
+45 across 15 IDs. The CSV remains unchanged. The added ID uses the folder
+name as its display name. This checks discovery only, with no face import,
+gallery rebuild, accuracy measurement or Jetson execution.
+
+Update-history entry: 2026-12-15 — Corrected the nested photo path and
+verified exact agreement between the app inventory and tracked photos.
+
+### 2026-12-16 — SG3 class enrollment inventory
+
+Compared 57 private source JPEGs against the existing 48 app images using
+local pixel and feature comparisons and six frontal duplicate checks with the
+existing MobileFaceNet gallery. A JPG-only check missed mixed JPEG extensions,
+so the comparison was repeated using both. Removed one user-confirmed duplicate
+ID and its three redundant copies. Added five three-pose sets and three
+additional images for an existing ID. Used System.Drawing to prepare 18
+960×1280 JPEG copies, preserving originals outside the repository. Some
+originals exceeded the app's 16-megapixel limit.
+
+Windows Python 3.13.14 venv, OpenCV 5, [app inventory](app/enrollment.py)
+and [roster validation](app/roster.py) verified 20/20 CSV IDs, 63/63
+indexed images, complete three-pose coverage, distinct file hashes, successful
+decoding and app size limits. Nineteen folders have three images and one has
+six. This verifies roster discovery, not independent class completeness, model
+acceptance, attendance accuracy or Jetson performance.
+
+Update-history entry: 2026-12-16 — Consolidated class enrollment sets and
+verified app discovery against the updated roster and Git index.
+
+### SG1–SG5 laptop CR-28 video run and SCRFD provenance fix — 16 December 2026
+
+**All stages, Windows laptop CPU (not Jetson):** Python 3.12.4 project `.venv`,
+ONNX Runtime 1.30.0 (CPU and Azure providers only; no GPU provider), NVIDIA
+Quadro P2000 present but unused. Main at merged PRs #54/#55/#56. Input: a
+1-minute screen recording of the CR-28 class video (2254×1502, 30 fps, 1,141
+frames), kept locally and not committed. App enrollment and `app.worker.run`
+used YuNet, standard SG2 quality, the Observation tracker and default SG5 policy,
+with no real-time frame skipping.
+
+**Enrollment failure:** the repository photo folder (20 students, 63 photos)
+was rejected as a whole. Alveena (front blurry), HamzaAlZuhair and Talal (front
+pitch) had no acceptable photo, and almost all left/right photos failed pose
+checks. A temporary local copy without those three enrolled 17 students from
+19 photos. The repository folder was not changed.
+
+**Result (operational, not accuracy):** run completed in 311 s (3.7 frames/s).
+Mean per-frame stage time: SG1 24.9 ms, SG2 79.3 ms, SG3 80.1 ms, SG4 0.23 ms,
+SG5 17.8 ms. 28,707 detections, of which SG2 accepted 3,193 (17,500 rejected as
+too small). SG3 matched **0** of 3,193 to an enrolled student; 0 students were
+marked present. This repeats SG3's 13 December finding of no classroom matches.
+Detections are repeated across frames, not unique people.
+
+**Failure and fix:** PR #55 added SCRFD `backend_info` to the SG1 wire
+`detector` object, whose schema forbids extra keys, so every SCRFD frame failed
+validation. It was moved to `detector_config` ([app/detectors.py](app/detectors.py)).
+A SCRFD frame then validated, with CPU fallback (no engine on the laptop), and
+`app.tests.test_app` passed 23/23. The laptop's editable module installs still
+pointed at the pre-28-October `modules/` paths, so the app could not import
+`sg3_recognition`. They were reinstalled with `--no-deps` from the root folders.
+
+Remaining: no Jetson end-to-end run, no TensorRT engine, no GPU ONNX Runtime
+for SG3 on the Jetson, and no classroom recognition match.
+
+Update-history entry: 2026-12-16 — laptop CPU CR-28 pipeline run completed with
+zero recognitions; fixed SCRFD provenance schema break; three students'
+photos block enrollment.

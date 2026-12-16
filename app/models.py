@@ -9,20 +9,21 @@ class Models:
         from sg2_face_quality.storage import ArtifactStore
         from sg2_face_quality.pipeline import Pipeline as QualityPipeline
         from sg3_recognition.model import OnnxEmbedder
+        from sg3_recognition.config import RecognitionConfig
+        recognition_config = RecognitionConfig()
         self.detector, self.provenance, self.detector_config = create_detector(detector)
         # Same-process consumers finish before leases expire. No lecture-length archives.
         self.frames = FrameStore(workspace/'frames', max_frames=128, max_bytes=128*1024*1024, retention_seconds=2.)
         self.faces = ArtifactStore(workspace/'faces', max_files=4096, max_bytes=64*1024*1024)
         from sg2_face_quality.config import QualityConfig
         self.quality = QualityPipeline(QualityProcessor(quality_config or QualityConfig()), self.faces, self.frames.root)
-        self.embedder = OnnxEmbedder()
+        self.embedder = OnnxEmbedder(threads=recognition_config.threads, backend=recognition_config.backend)
         self.recognition = None
         if gallery:
             from sg3_recognition.gallery import Gallery
-            from sg3_recognition.config import RecognitionConfig
             from sg3_recognition.pipeline import Pipeline as RecognitionPipeline
             self.gallery = Gallery.load(gallery, self.embedder.profile)
-            self.recognition = RecognitionPipeline(self.embedder, self.gallery, RecognitionConfig(), self.faces.root)
+            self.recognition = RecognitionPipeline(self.embedder, self.gallery, recognition_config, self.faces.root)
 
     def detect_and_filter(self, image, frame_id, timestamp_ms, stream):
         import time

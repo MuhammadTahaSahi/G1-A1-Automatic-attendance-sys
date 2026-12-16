@@ -1,7 +1,16 @@
 """Provisional matching policy; scores are cosine similarities, not probabilities."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 import json
 import math
+import os
+
+
+def backend_setting(value=None):
+    if value is None:
+        value = os.getenv("SG3_BACKEND", "auto")
+    if not isinstance(value, str) or value.strip().lower() not in ("auto", "tensorrt", "cuda", "cpu"):
+        raise ValueError("SG3_BACKEND must be auto, tensorrt, cuda or cpu")
+    return value.strip().lower()
 
 
 @dataclass(frozen=True)
@@ -14,8 +23,10 @@ class RecognitionConfig:
     max_detections: int = 256
     emit_appearance: bool = True
     allow_mock_input: bool = False
+    backend: str = field(default_factory=backend_setting)
 
     def __post_init__(self):
+        object.__setattr__(self, "backend", backend_setting(self.backend))
         for name in ('threshold', 'margin'):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1:
@@ -32,7 +43,10 @@ class RecognitionConfig:
         if path is None:
             return cls()
         try:
-            return cls(**json.loads(path.read_text(encoding='utf-8')))
+            settings = json.loads(path.read_text(encoding='utf-8'))
+            if 'SG3_BACKEND' in os.environ:
+                settings['backend'] = backend_setting()
+            return cls(**settings)
         except TypeError as error:
             raise ValueError('Unknown or invalid recognition configuration') from error
 
