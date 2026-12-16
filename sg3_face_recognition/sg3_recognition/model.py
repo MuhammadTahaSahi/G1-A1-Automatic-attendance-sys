@@ -1,11 +1,17 @@
-"""Pinned official MobileFaceNet ONNX asset, explicit preprocessing and CPU backend."""
+"""Pinned MobileFaceNet ONNX asset, explicit preprocessing and provider selection."""
 import hashlib
 import json
+import logging
 from pathlib import Path
 import tempfile
 import urllib.request
 import zipfile
 import numpy as np
+from .config import backend_setting
+
+LOG = logging.getLogger(__name__)
+PROVIDERS = {"tensorrt": "TensorrtExecutionProvider",
+             "cuda": "CUDAExecutionProvider", "cpu": "CPUExecutionProvider"}
 
 MODULE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = MODULE_ROOT/'assets/mobilefacenet_w600k.onnx'
@@ -130,7 +136,7 @@ def rgb_tensor(rgb, profile):
 
 
 class OnnxEmbedder:
-    def __init__(self, path=DEFAULT_MODEL, profile=None, threads=2):
+    def __init__(self, path=DEFAULT_MODEL, profile=None, threads=2, backend=None):
         import onnxruntime as ort
         self.profile = validate_profile(profile or default_profile())
         path = Path(path)
@@ -141,7 +147,27 @@ class OnnxEmbedder:
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
-        self.session = ort.InferenceSession(str(path), sess_options=options, providers=['CPUExecutionProvider'])
+        self.requested_backend = backend_setting(backend)
+        available = set(ort.get_available_providers())
+        order = {"auto": ("tensorrt", "cuda", "cpu"), "tensorrt": ("tensorrt", "cuda", "cpu"),
+                 "cuda": ("cuda", "cpu"), "cpu": ("cpu",)}[self.requested_backend]
+        providers = [PROVIDERS[name] for name in order if PROVIDERS[name] in available]
+        if not providers:
+            raise RuntimeError(f"No compatible SG-3 ONNX Runtime provider for {self.requested_backend}")
+        # An installed GPU provider can still fail to load its native libraries.
+        while True:
+            try:
+                self.session = ort.InferenceSession(str(path), sess_options=options, providers=providers)
+                break
+            except Exception:
+                # ORT builds use different native exception classes. Never
+                # suppress the final provider's error (e.g. an invalid model).
+                if len(providers) == 1:
+                    raise
+                LOG.warning("SG-3 session initialization failed with %s first, retrying with %s",
+                            providers[0], providers[1])
+                providers = providers[1:]
+        LOG.info("SG-3 requested=%s provider=%s", self.requested_backend, self.provider)
         inputs, outputs = self.session.get_inputs(), self.session.get_outputs()
         if len(inputs) != 1 or len(outputs) != 1 or inputs[0].type != 'tensor(float)' or outputs[0].type != 'tensor(float)':
             raise ValueError('Expected one FP32 input and embedding output')
@@ -152,7 +178,15 @@ class OnnxEmbedder:
         if self.fixed_batch not in (None, 1):
             raise ValueError('Fixed models must use batch one')
         self.input_name, self.output_name = inputs[0].name, outputs[0].name
-        self.backend = 'onnxruntime_cpu'
+
+    @property
+    def provider(self):
+        # Read live session state, including any ORT-managed runtime fallback.
+        return self.session.get_providers()[0]
+
+    @property
+    def backend(self):
+        return 'onnxruntime_' + self.provider.removesuffix('ExecutionProvider').lower()
 
     def embed(self, tensors):
         tensors = np.asarray(tensors)

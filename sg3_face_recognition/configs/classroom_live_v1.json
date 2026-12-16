@@ -1,0 +1,22 @@
+{
+  "name": "classroom_live_v1",
+  "sg1": {
+    "detector": "yunet",
+    "max_input_width": 1280,
+    "tile_size": 0
+  },
+  "sg2": {
+    "profile": "classroom-recovery-v1",
+    "min_width": 24,
+    "min_height": 24
+  },
+  "sg3": {
+    "gallery": "sg3_face_recognition/output/aligned_enrollment/aligned_gallery.sqlite",
+    "threshold": 0.50,
+    "margin": 0.25
+  },
+  "sg4": {
+    "base": "sg4_tracking/config/observation.json",
+    "min_vote_similarity": 0.50
+  }
+}

@@ -97,6 +97,7 @@ def run(config, workspace):
         tracker_path=workspace/'tracker_config.json'
         atomic_json(tracker_path,effective_tracker)
         provenance = dict(detector=models.provenance, detector_config=models.detector_config, recognition=models.embedder.profile,
+                          recognition_provider=models.embedder.provider,
                           quality_profile=config.get('quality_profile',DEFAULT_QUALITY_PROFILE),
                           quality_config=asdict(effective_quality),
                           gallery_digest=models.gallery.digest, tracker_sha256=hashlib.sha256(TRACKER.read_bytes()).hexdigest(),
@@ -168,6 +169,7 @@ def run(config, workspace):
                 timings[0] += sg1['inference_ms']
                 timings[1] += sg2['processing_ms']
                 sg3, audit = models.recognition.process(sg2)
+                provenance['recognition_provider'] = models.embedder.provider
                 timings[2] += audit['processing_ms']
                 tracker.stdin.write(json.dumps(sg3, separators=(',', ':'), allow_nan=False)+'\n')
                 tracker.stdin.flush()
