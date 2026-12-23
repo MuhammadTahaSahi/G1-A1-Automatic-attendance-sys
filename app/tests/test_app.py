@@ -104,6 +104,25 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.start(dict(self.request,tracker=None))
 
+    def test_r50_library_lowers_identity_vote_gate_to_its_threshold(self):
+        from app.models import R50_MATCH
+        from app.trackers import tracker_config
+        self.controller.library=dict(self.controller.library,recognizer='arcface_r50_w600k')
+        for selected in ('observation','reentry','legacy'):
+            with self.subTest(tracker=selected),patch.object(self.controller,'spawn') as spawn:
+                self.controller.start(dict(self.request,tracker=selected))
+                config=spawn.call_args.args[1]
+                self.assertEqual(config['tracker_config']['min_vote_similarity'],R50_MATCH['threshold'])
+                expected=dict(tracker_config(selected),min_vote_similarity=R50_MATCH['threshold'])
+                self.assertEqual(config['tracker_config'],expected)
+                self.assertEqual(config['library']['recognizer'],'arcface_r50_w600k')
+
+    def test_libraries_without_recognizer_keep_mobilefacenet_settings(self):
+        from app.models import recognizer_of, recognition_settings
+        self.assertEqual(recognizer_of(dict(gallery='x')),'mobilefacenet_w600k')
+        self.assertEqual(recognition_settings('mobilefacenet_w600k'),{})
+        self.assertEqual(recognition_settings('arcface_r50_w600k'),dict(threshold=.32,margin=.06))
+
     def test_new_sessions_default_to_observation_tracker(self):
         with patch.object(self.controller,'spawn') as spawn:
             self.controller.start(self.request)

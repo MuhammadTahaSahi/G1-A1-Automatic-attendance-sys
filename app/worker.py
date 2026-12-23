@@ -52,7 +52,7 @@ def run(config, workspace):
     import cv2
     from sg5_attendance import AttendanceEngine, Policy
     from sg5_attendance.engine import csv_text
-    from .models import Models
+    from .models import Models, tracker_for_recognizer
     workspace = Path(workspace).resolve()
     workspace.mkdir(parents=True, exist_ok=True)
     capture = models = tracker = engine = latest_camera = diagnostic = None
@@ -91,13 +91,14 @@ def run(config, workspace):
         # freeze the chosen profile in their config rather than reading a mutable
         # default midway through the run.
         selected_tracker=validate_tracker(config.get('tracker','legacy'))
-        effective_tracker=config.get('tracker_config',tracker_config(selected_tracker))
+        effective_tracker=config.get('tracker_config',tracker_for_recognizer(tracker_config(selected_tracker),config['library'].get('recognizer','mobilefacenet_w600k')))
         if effective_tracker.get('association_algorithm','legacy')!=TRACKER_ALGORITHMS[selected_tracker]:
             raise ValueError('Tracker profile and configuration disagree')
         tracker_path=workspace/'tracker_config.json'
         atomic_json(tracker_path,effective_tracker)
         provenance = dict(detector=models.provenance, detector_config=models.detector_config, recognition=models.embedder.profile,
                           recognition_provider=models.embedder.provider,
+                          recognition_config=models.recognition_config.as_dict(),
                           quality_profile=config.get('quality_profile',DEFAULT_QUALITY_PROFILE),
                           quality_config=asdict(effective_quality),
                           gallery_digest=models.gallery.digest, tracker_sha256=hashlib.sha256(TRACKER.read_bytes()).hexdigest(),

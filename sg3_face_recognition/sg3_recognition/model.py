@@ -92,8 +92,61 @@ def write_source(destination):
     }, indent=2)+'\n', encoding='utf-8')
 
 
-def default_profile():
-    return {'name': 'mobilefacenet_w600k', 'sha256': MODEL_SHA256, 'dimension': 512,
+# Stronger optional recognizer (16 Dec 2026). MobileFaceNet never reached its
+# 0.65 threshold on ~30-70 px CR28 classroom faces; ArcFace ResNet-50 from the
+# same InsightFace release uses the identical 112x112 RGB input, 5-point
+# alignment and normalization, so SG1/SG2 and the SG3 output contract are unchanged.
+R50_ARCHIVE_URL = 'https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip'
+R50_SHA256 = '4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43'
+R50_MODEL = MODULE_ROOT/'assets/buffalo_l/w600k_r50.onnx'
+MOBILEFACENET, ARCFACE_R50 = 'mobilefacenet_w600k', 'arcface_r50_w600k'
+MODEL_FILES = {MOBILEFACENET: DEFAULT_MODEL, ARCFACE_R50: R50_MODEL}
+MODEL_HASHES = {MOBILEFACENET: MODEL_SHA256, ARCFACE_R50: R50_SHA256}
+
+
+def model_path(profile):
+    """Installed weights for a named profile (an explicit path still overrides)."""
+    return MODEL_FILES.get(profile['name'], DEFAULT_MODEL)
+
+
+def download_r50(destination=R50_MODEL):
+    """Fetch buffalo_l and keep only the checksum-verified ResNet-50 recognizer."""
+    import io
+    destination = Path(destination).resolve()
+    if destination.exists() and digest_file(destination) == R50_SHA256:
+        return destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    request = urllib.request.Request(R50_ARCHIVE_URL, headers={'User-Agent': 'attendance-sg3/0.2'})
+    buffer = io.BytesIO()
+    with urllib.request.urlopen(request, timeout=120) as response:
+        while block := response.read(1024*1024):
+            buffer.write(block)
+            if buffer.tell() > 400_000_000:
+                raise RuntimeError('Recognition archive too large')
+    with zipfile.ZipFile(buffer) as package:
+        member = next(m for m in package.namelist() if m.endswith('w600k_r50.onnx'))
+        data = package.read(member)
+    if hashlib.sha256(data).hexdigest() != R50_SHA256:
+        raise RuntimeError('ResNet-50 recognizer checksum mismatch')
+    with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False, suffix='.download') as file:
+        temporary = Path(file.name)
+        file.write(data)
+    try:
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    destination.with_suffix('.source.json').write_text(json.dumps({
+        'url': R50_ARCHIVE_URL, 'member': 'w600k_r50.onnx', 'sha256': R50_SHA256,
+        'transformation': 'none', 'license': 'Non-commercial research only',
+        'license_url': 'https://github.com/deepinsight/insightface/blob/master/python-package/README.md#license'
+    }, indent=2)+'\n', encoding='utf-8')
+    return destination
+
+
+def default_profile(name=MOBILEFACENET):
+    if name not in MODEL_HASHES:
+        raise ValueError('Unknown recognition model '+repr(name))
+    return {'name': name, 'sha256': MODEL_HASHES[name], 'dimension': 512,
             'size': 112, 'color_space': 'RGB', 'layout': 'CHW', 'dtype': 'float32',
             'mean': [127.5]*3, 'std': [127.5]*3, 'alignment': 'arcface_5point_scaled112'}
 
@@ -136,10 +189,10 @@ def rgb_tensor(rgb, profile):
 
 
 class OnnxEmbedder:
-    def __init__(self, path=DEFAULT_MODEL, profile=None, threads=2, backend=None):
+    def __init__(self, path=None, profile=None, threads=2, backend=None):
         import onnxruntime as ort
         self.profile = validate_profile(profile or default_profile())
-        path = Path(path)
+        path = Path(path) if path is not None else model_path(self.profile)
         if not path.is_file():
             raise ValueError('Recognition model missing; run sg3 download-model')
         if digest_file(path) != self.profile['sha256']:
@@ -147,6 +200,7 @@ class OnnxEmbedder:
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
+        options.log_severity_level = 3  # R50 declares output batch 1 but runs batched
         self.requested_backend = backend_setting(backend)
         available = set(ort.get_available_providers())
         order = {"auto": ("tensorrt", "cuda", "cpu"), "tensorrt": ("tensorrt", "cuda", "cpu"),
