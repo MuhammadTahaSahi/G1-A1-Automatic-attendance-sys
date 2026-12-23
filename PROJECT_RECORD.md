@@ -1855,3 +1855,23 @@ Update-history entry: 2026-12-16 — laptop CPU CR-28 pipeline run completed wit
 zero recognitions; fixed SCRFD provenance schema break; three students'
 photos block enrollment.
 Update-history entry: 2026-12-16 — SG5 added offline policy replay and roll-call scoring plus a separate Studio review journal. See sg5_attendance/final-validation/README.md. Synthetic checks passed. Classroom evidence and teacher approval remain pending for #33, #34 and #35.
+
+### Final deliverables folder — 23 December 2026
+
+**Scope: SG6 / whole project, packaging only.** No module code, model or
+configuration changed and no pipeline test was run. Added `deliverables/` with
+the System Engineering Document (copied unchanged) and one end-to-end demo video.
+
+The video joins a 15 s phone clip of the hardware and a 44 s Attendance Studio
+screen recording on the CR-28 video (dated 17 December 2026). FFmpeg 9.0.2 from
+the `imageio-ffmpeg` package encoded it as 1920×1080, 30 fps, H.264/AAC. The
+result is 59.5 s and 17.8 MB. All 1,784 frames decoded without errors. The
+recording shows 16 of 20 enrolled identities marked Present; this is an
+operational demo, not an accuracy measurement.
+
+Limitations: the screen recording has no audio. The Jetson build shown (SCRFD-10G
+and ArcFace R50 classroom mode) and the R26–R28 and `integration/jetson_deploy/`
+evidence cited by the document were not found on any fetched branch on this date.
+
+Update-history entry: 2026-12-23 — added final deliverables folder, stitched
+end-to-end demo video and root README paths.

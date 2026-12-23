@@ -5,6 +5,14 @@ See the [GitHub branch map and checkout guide](docs/GIT_BRANCHES.md). The
 repository's original instructions are preserved in
 [docs/ORIGINAL_INTERFACE.md](docs/ORIGINAL_INTERFACE.md).
 
+## Final deliverables
+
+| Deliverable | Path |
+|---|---|
+| Complete end-to-end demo video | [deliverables/End_to_End_Demo_Video_FINAL.mp4](deliverables/End_to_End_Demo_Video_FINAL.mp4) |
+| System Engineering Document | [deliverables/System_Engineering_Document_FINAL.docx](deliverables/System_Engineering_Document_FINAL.docx) |
+| SG-6 demo video | [sg6_jetson_deployment/midterm/SG-6.mp4](sg6_jetson_deployment/midterm/SG-6.mp4) |
+
 The implementation is divided into named modules. Each module owns its code, schema, tools, tests, documentation, and generated output.
 
 The living [project implementation and testing record](PROJECT_RECORD.md) collects
