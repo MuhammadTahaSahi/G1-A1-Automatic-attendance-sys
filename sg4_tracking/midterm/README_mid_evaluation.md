@@ -55,7 +55,7 @@ reproduction of OC-SORT.
 students has been tested for tracking accuracy; the constant-velocity model can
 fail on fast, sudden movement.
 
-Latency details: [latency.md](latency.md) · Demo video: [demo_link.md](demo_link.md)
+Latency details: [latency.md](latency.md) · Final demo video: [SG4_Demo_Video_FINAL.mp4](SG4_Demo_Video_FINAL.mp4) · Midterm video: [demo_link.md](demo_link.md)
 
 ---
 
