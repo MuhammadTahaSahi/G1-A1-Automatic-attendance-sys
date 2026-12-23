@@ -27,6 +27,7 @@ repository's original instructions are preserved in
 |---|---|
 | Complete end-to-end demo video | [deliverables/End_to_End_Demo_Video_FINAL.mp4](deliverables/End_to_End_Demo_Video_FINAL.mp4) |
 | System Engineering Document | [deliverables/System_Engineering_Document_FINAL.docx](deliverables/System_Engineering_Document_FINAL.docx) |
+| SG-4 demo video | [sg4_tracking/midterm/SG4_Demo_Video_FINAL.mp4](sg4_tracking/midterm/SG4_Demo_Video_FINAL.mp4) |
 | SG-6 demo video | [sg6_jetson_deployment/midterm/SG-6.mp4](sg6_jetson_deployment/midterm/SG-6.mp4) |
 
 The implementation is divided into named modules. Each module owns its code, schema, tools, tests, documentation, and generated output.
