@@ -1869,9 +1869,12 @@ result is 59.5 s and 17.8 MB. All 1,784 frames decoded without errors. The
 recording shows 16 of 20 enrolled identities marked Present; this is an
 operational demo, not an accuracy measurement.
 
-Limitations: the screen recording has no audio. The Jetson build shown (SCRFD-10G
-and ArcFace R50 classroom mode) and the R26–R28 and `integration/jetson_deploy/`
-evidence cited by the document were not found on any fetched branch on this date.
+Limitations: the screen recording has no audio. It runs from a folder named
+`a9f062c`, the commit in open PR #64 (ArcFace R50 app integration), which is not
+yet on `main`. The recording also shows a sampled classroom mode with viewer FPS
+and recognition-rate counters. That code, the PC webcam launchers, and the
+R26–R28 and `integration/jetson_deploy/` evidence cited by the document were not
+found on any branch or PR on this date.
 
 Update-history entry: 2026-12-23 — added final deliverables folder, stitched
 end-to-end demo video and root README paths.
